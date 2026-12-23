@@ -100,8 +100,8 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 #ev{position:absolute;left:-14px;top:0;bottom:0;width:9px;background:#fff;border-radius:3px;overflow:hidden;border:1px solid #777}#ev[hidden]{display:none}
 #ev div{background:#000;transition:height .25s}
 #arrow{position:absolute;inset:0;width:100%;height:100%;z-index:3}
-.tag{position:absolute;top:3%;right:3%;z-index:2;min-width:34%;height:34%;border-radius:50%;display:grid;place-items:center;font:800 clamp(13px,2.2vw,17px)/1 Figtree,sans-serif;color:#000;border:2px solid #000}
-.chip{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;font:800 13px/1 Figtree,sans-serif;color:#000;margin-right:6px;flex:none}
+.tag{position:absolute;top:2%;right:2%;z-index:4;width:38%;height:38%}.board .tag svg{position:static;width:100%;height:100%}
+.chip{display:inline-block;width:24px;height:24px;margin-right:7px;flex:none;vertical-align:middle}.chip svg{width:100%;height:100%}#moves .chip{padding:0}
 #coach{border:1px solid #555;border-radius:10px;padding:12px}#coach[hidden],#sum[hidden],#rbar[hidden]{display:none}
 #coach b{display:flex;align-items:center;font-size:18px}#coach p+p{color:#bbb;font-size:15px;margin-top:4px}
 #sum{display:grid;gap:12px}#sum table{width:100%;border-collapse:collapse;font-size:15px}#sum td,#sum th{padding:3px 4px;text-align:center}#sum td:first-child{text-align:left;white-space:nowrap}
@@ -564,7 +564,7 @@ function draw(){
   cells.forEach((e,i)=>{
     const s=view(i),c=b[s],r=s/5|0,f=s%5,to=can.some(m=>m.t===s);
     e.className=[(r+f)%2?'d':'',last&&(last.f===s||last.t===s)?'last':'',sel===s?'sel':'',to?'to':'',to&&c!=='.'?'cap':'',chk&&c===(w?'K':'k')?'chk':''].join(' ');
-    e.innerHTML=(i%5?'':`<i class="r">${5-r}</i>`)+(i<20?'':`<i class="f">${'abcde'[f]}</i>`)+(c==='.'?'':svg(c))+(rv&&last&&last.t===s?`<em class="tag" style="background:${KIND[rv.moves[at-1].c][2]};font-style:normal">${KIND[rv.moves[at-1].c][1]}</em>`:'');
+    e.innerHTML=(i%5?'':`<i class="r">${5-r}</i>`)+(i<20?'':`<i class="f">${'abcde'[f]}</i>`)+(c==='.'?'':svg(c))+(rv&&last&&last.t===s?`<em class="tag">${icon(rv.moves[at-1].c)}</em>`:'');
     e.style.touchAction=ready()&&own(c,w)?'none':'';
     e.setAttribute('aria-label',sq(s)+(c==='.'?' empty':` ${isW(c)?'white':'black'} ${NAME[c.toLowerCase()]}`)+(to?', can move here':''));
   });
@@ -606,18 +606,25 @@ function draw(){
 }
 // Review: label, symbol, colour, what it means.
 const KIND={
-brilliant:['Brilliant','!!','#26c2a3','A piece sacrifice that works, from a position that was not already won.'],
-great:['Great','!','#7fb2e0','The one move that mattered. Everything else was clearly worse.'],
-best:['Best','\u2605','#9bc95f',"The engine's top choice."],
-excellent:['Excellent','\u2713\u2713','#b5d98a','Almost as good as the best move. Up to 2% lost.'],
-good:['Good','\u2713','#cfdcb8','Fine, but there was better. 2 to 5% lost.'],
-tricky:['Tricky','!?','#c8a2ff','Not the best, but hard to answer: a sacrifice, a fork or a mate threat.'],
-forced:['Forced','\u2192','#bdbdbd','The only legal move.'],
-inaccuracy:['Inaccuracy','?!','#f7cf45','A weak move. 5 to 10% lost.'],
-mistake:['Mistake','?','#ffa459','A bad move. 10 to 20% lost.'],
-miss:['Miss','\u2715','#ff9a8d','Failed to punish a mistake, but still in the game.'],
-blunder:['Blunder','??','#ff5a47','A very bad move. Over 20% lost.']};
-const chip=k=>`<span class="chip" style="background:${KIND[k][2]};color:#000;padding:0 4px">${KIND[k][1]}</span>`;
+brilliant:['Brilliant','!!','#1baca6','A piece sacrifice that works, from a position that was not already won.'],
+great:['Great','!','#5b8baf','The one move that mattered. Everything else was clearly worse.'],
+best:['Best','star','#81b64c',"The engine's top choice."],
+excellent:['Excellent','thumb','#81b64c','Almost as good as the best move. Up to 2% lost.'],
+good:['Good','check','#77a05a','Fine, but there was better. 2 to 5% lost.'],
+tricky:['Tricky','!?','#a77bd6','Not the best, but hard to answer: a sacrifice, a fork or a mate threat.'],
+forced:['Forced','arrow','#8f8f8f','The only legal move.'],
+inaccuracy:['Inaccuracy','?!','#f0b82a','A weak move. 5 to 10% lost.'],
+mistake:['Mistake','?','#f08a34','A bad move. 10 to 20% lost.'],
+miss:['Miss','cross','#ff7769','Failed to punish a mistake, but still in the game.'],
+blunder:['Blunder','??','#fa412d','A very bad move. Over 20% lost.']};
+const DRAW={
+star:'<path fill="#fff" d="M12 4.500L14.200 9.300L19.400 9.900L15.500 13.400L16.600 18.500L12 15.900L7.400 18.500L8.500 13.400L4.600 9.900L9.800 9.300Z"/>',
+thumb:'<path fill="#fff" d="M5.500 11H8.500V18H5.500ZM9.500 11L12 5C13.800 5 14.300 6.300 14 7.600L13.500 10H17.300C18.500 10 19 11 18.700 12L17.300 16.700C17 17.600 16.400 18 15.500 18H9.500Z"/>',
+check:'<path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M6.500 12.500L10.300 16.300L17.500 8.300"/>',
+cross:'<path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M8 8L16 16M16 8L8 16"/>',
+arrow:'<path fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" d="M6.500 12H17M13 7.800L17.200 12L13 16.200"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" role="img" aria-label="${KIND[k][0]}"><circle cx="12" cy="12.700" r="11.300" fill="#0007"/><circle cx="12" cy="11.800" r="11.300" fill="${KIND[k][2]}"/>${DRAW[KIND[k][1]]||`<text x="12" y="17.500" text-anchor="middle" fill="#fff" stroke="#0005" stroke-width=".7" paint-order="stroke" style="font:800 16px Figtree,Arial,sans-serif">${KIND[k][1]}</text>`}</svg>`;
+const chip=k=>`<span class="chip">${icon(k)}</span>`;
 $('key').innerHTML=Object.entries(KIND).map(([k,v])=>`<div style="display:flex;align-items:flex-start">${chip(k)}<span><b>${v[0]}.</b> ${v[3]}</span></div>`).join('');
 let rev=null,rjob=null;
 const sig=()=>JSON.stringify(S.moves.map(m=>[m.f,m.t,m.p||0]));

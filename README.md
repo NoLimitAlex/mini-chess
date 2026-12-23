@@ -8,6 +8,9 @@ Chess on a 5x5 board: one of each piece and five pawns a side (Gardner minichess
 - **Play against a person:** create a game and send the link or code
 - **Pass and play:** two people, one screen
 - Profile with an Elo rating, progress graph and replayable game history
+- Game review: every move labelled from Brilliant to Blunder, with accuracy, the better move and an explanation
+- Hints, undo and move-by-move replay
+- Badges to earn and wear
 - Six boards and five piece sets
 
 ## Run it
@@ -27,3 +30,7 @@ Players can sign in with Google (Firebase Authentication). Their rating and game
 ## Rules
 
 Normal chess, except pawns move one square only (no en passant) and there is no castling.
+
+## How the review works
+
+The review searches every position with its own engine and measures how much each move lowered the chance of winning. The labels follow the expected-points bands chess.com describes (0.02, 0.05, 0.10, 0.20). Its rules for Brilliant, Great, Miss and Tricky are not published in full, so those are approximations. Move accuracy uses the Lichess formula. There is no Book label, because this variant has no opening book here.

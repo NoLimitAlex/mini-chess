@@ -2,19 +2,25 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mini chess</title>
-<meta name="claude:search" content="A playable chess game on a small 5x5 board, with one of each piece and five pawns a side. Has a main menu, a computer opponent at three levels, two-player mode on one screen, undo, move review, and a choice of board colours and piece styles. Pure black and white design with a side menu, player bars and move list, like a chess website. Also known as Gardner minichess.">
+<meta name="claude:search" content="A playable chess game on a small 5x5 board, with one of each piece and five pawns a side. The front page is a board and a Play button that opens bot and friend options. Has three bot levels, a profile with a rating graph and game history, and a choice of board colours and piece styles. Pure black and white, laid out like a chess website. Also known as Gardner minichess.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M24%201H36A11%2011%200%200%201%2047%2012V36A11%2011%200%200%201%2036%2047H24Z%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22/%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M24%206H21.500V9H18.500V14H21.500V17C15%2013%208%2017%209.500%2024C10.500%2028.500%2014%2030.500%2014.500%2034H24ZM12.500%2036.500H24V41H12.500Z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M24%206H26.500V9H29.500V14H26.500V17C33%2013%2040%2017%2038.500%2024C37.500%2028.500%2034%2030.500%2033.500%2034H24ZM35.500%2036.500H24V41H35.500Z%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}html{scroll-padding-top:120px}
-body{margin:0;background:#000;color:#fff;font:400 16px/1.5 Figtree,"Segoe UI",sans-serif;overflow-x:clip;display:grid;grid-template:minmax(0,1fr)/190px minmax(0,1fr)}
-nav{border-right:1px solid #333;padding:18px 10px;display:flex;flex-direction:column;gap:4px}
-nav b{font-size:20px;white-space:nowrap;font-weight:800;padding:0 12px 14px;display:flex;align-items:center;gap:6px}
-nav b svg{width:34px}
-nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;min-height:44px}
-nav a:hover{background:#1c1c1c}nav a[aria-current]{background:#fff;color:#000}
-main{padding:20px;max-width:1160px;width:100%;margin:0 auto}
+body{margin:0;background:#000;color:#fff;font:400 16px/1.5 Figtree,"Segoe UI",sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:10px 16px;gap:8px;border-bottom:1px solid #2a2a2a}
+header a{color:#fff;text-decoration:none;width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+header a svg{width:28px;height:28px}
+#face,#gear{border:1px solid #555}#face:hover,#gear:hover{border-color:#fff}
+header a[aria-current]:not(#logo){background:#fff;color:#000}
+#logo{width:auto;border-radius:8px;display:flex;gap:10px;font-size:24px;font-weight:800;justify-self:center;padding:0 8px}
+#logo svg{width:40px;height:40px}
+main{padding:20px 16px;max-width:1160px;width:100%;margin:0 auto;flex:1}
+input{font:600 16px Figtree,"Segoe UI",sans-serif;min-height:44px;border:1px solid #555;border-radius:8px;padding:8px 12px;background:#000;color:#fff;width:100%}
+label{display:grid;gap:6px;font-weight:600}
+small{font-size:14px;color:#bbb}
 section[hidden]{display:none!important}
 h1{font-size:clamp(36px,5vw,52px);line-height:1.05;font-weight:800;margin:0}
 h2{font-size:18px;font-weight:800;margin:0 0 10px}
@@ -27,8 +33,17 @@ button.main{background:#fff;color:#000;border-color:#fff;font-size:20px;font-wei
 :focus-visible{outline:3px solid #ffd447;outline-offset:2px}
 [aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
 .row{display:flex;gap:8px}.row>*{flex:1}
-#menu{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 40px)}
-#menu>div:last-child,.stack{display:grid;gap:12px}
+#menu{display:grid;gap:20px;justify-items:center;align-content:center;min-height:100%}
+#menu .board,#go,#drop{width:min(100%,520px,calc(100vh - 220px));min-width:min(100%,280px)}
+#go{font-size:24px;min-height:66px;display:flex;justify-content:center;align-items:center;gap:10px}
+#go::after{content:"";width:10px;height:10px;border:solid #000;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
+#go[aria-expanded=true]::after{transform:translateY(3px) rotate(225deg)}
+#drop{display:grid;gap:10px;margin-bottom:20px}#drop[hidden],.sub[hidden]{display:none}
+#drop>button{font-size:18px;min-height:54px}
+.sub{display:grid;gap:14px;border:1px solid #333;border-radius:10px;padding:16px}
+#invite{display:grid;gap:10px;border:1px solid #fff;border-radius:10px;padding:14px}#invite[hidden]{display:none}
+#code{font-size:34px;font-weight:800;letter-spacing:.12em;line-height:1.1}
+.note{color:#ffd447}
 fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:6px;overflow:hidden;border:1px solid #444}
 .board>*{all:unset;box-sizing:border-box;aspect-ratio:1;position:relative;background:var(--l);color:var(--d);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -45,7 +60,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 .r{left:5px;top:5px}.f{right:5px;bottom:5px}
 .w{--a:#fff;--b:#000;--s:#bbb}.b{--a:#000;--b:#fff;--s:#777}
 #play{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:stretch}
-#left{width:100%;max-width:min(680px,calc(100vh - 160px));min-width:min(100%,320px);margin:auto}
+#left{width:100%;max-width:min(680px,calc(100vh - 230px));min-width:min(100%,320px);margin:auto}
 #frame{position:relative}
 .bar{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0}
 .bar>span{width:40px;height:40px;border-radius:6px;background:#888;flex:none;padding:2px}
@@ -63,45 +78,66 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 #promo[hidden]{display:none}#promo button{padding:4px;background:#888}#promo svg{width:52px;height:52px}
 #ghost{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-60%)}
 #style{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 36px;align-items:start}
-#style h1,#rules h1{grid-column:1/-1}
+#style h1,.tabs{grid-column:1/-1}.tabs{max-width:320px}
+#style [hidden]{display:none!important}#look{display:contents}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
 .pick button{padding:8px;display:grid;gap:6px;justify-items:center;font-size:15px}
 .sw{width:100%;height:56px;border-radius:5px;background:conic-gradient(var(--d) 25%,var(--l) 0 50%,var(--d) 0 75%,var(--l) 0) 0 0/28px 28px}
 .pv{width:100%;height:56px;border-radius:5px;display:flex;justify-content:center;align-items:center;background:#888}.pv svg{width:44px;height:44px}
-#rules{display:grid;gap:20px;max-width:68ch}#rules h2{margin:0 0 2px}
-@media(max-width:1000px){#play{grid-template-columns:minmax(0,1fr)}#left{max-width:min(620px,calc(100vh - 200px))}#moves{max-height:190px}}
-@media(max-width:860px){
-body{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
-nav{flex-direction:row;border:0;border-bottom:1px solid #333;padding:6px 10px;gap:2px}
-nav b{display:none}nav a{flex:1;text-align:center;padding:10px 4px;font-size:15px}
-main{padding:14px 16px 28px}#menu{min-height:0;gap:26px}}
-@media(max-width:620px){#menu,#style{grid-template-columns:minmax(0,1fr)}#menu .board{width:min(100%,300px);margin:auto}#style .board{width:min(100%,280px)}#menu{gap:18px}#left{max-width:none}}
+#rules{display:grid;gap:20px;max-width:68ch;grid-column:1/-1}#rules h2{margin:0 0 2px}
+#profile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px 40px;align-items:start}
+#who{display:grid;gap:18px}#elo{font-size:76px;font-weight:800;line-height:1}
+#stats{display:flex;gap:24px}#stats b{display:block;font-size:26px;line-height:1.1}
+#chart{position:relative}#chart svg{width:100%;height:240px;pointer-events:auto;touch-action:pan-y;overflow:visible}
+#chart text{fill:#bbb;font:400 13px Figtree,sans-serif}
+#tip{position:absolute;top:0;background:#fff;color:#000;border-radius:6px;padding:4px 10px;font-size:14px;pointer-events:none;white-space:nowrap}
+#hist{list-style:none;margin:0;padding:0;border-top:1px solid #333}
+#hist button{width:100%;border:0;border-bottom:1px solid #333;border-radius:0;display:grid;grid-template-columns:52px 1fr auto;gap:10px;text-align:left;align-items:center;min-height:56px;padding:8px 4px}
+#hist button:hover{background:#141414}#hist small{display:block;font-weight:400}
+@media(max-width:1000px){#play{grid-template-columns:minmax(0,1fr)}#left{max-width:min(620px,calc(100vh - 260px))}#moves{max-height:190px}}
+@media(max-width:700px){header{grid-template-columns:58px 1fr 58px;padding:10px 14px}#face,#gear{width:58px;height:58px}#face svg,#gear svg{width:36px;height:36px}#logo{font-size:22px;padding:0}#style,#profile{grid-template-columns:minmax(0,1fr)}#look .board{width:min(100%,280px)}#left{max-width:none}main{padding:14px 16px 28px}#menu{align-content:start}}
 </style></head><body>
-<nav aria-label="Main"><b id="logo">Mini chess</b><a href="#menu">Menu</a><a href="#play">Play</a><a href="#style">Style</a><a href="#rules">Rules</a></nav>
+<header><a id="face" href="#profile" aria-label="Your profile"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.500"/><path d="M3 21C3 15.500 7 14 12 14S21 15.500 21 21Z"/></svg></a>
+<a id="logo" href="#menu"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#fff"/><path d="M24 1H36A11 11 0 0 1 47 12V36A11 11 0 0 1 36 47H24Z" fill="#000"/><rect x="1" y="1" width="46" height="46" rx="11" fill="none" stroke="#fff" stroke-width="2"/><path fill="#000" d="M24 6H21.500V9H18.500V14H21.500V17C15 13 8 17 9.500 24C10.500 28.500 14 30.500 14.500 34H24ZM12.500 36.500H24V41H12.500Z"/><path fill="#fff" d="M24 6H26.500V9H29.500V14H26.500V17C33 13 40 17 38.500 24C37.500 28.500 34 30.500 33.500 34H24ZM35.500 36.500H24V41H35.500Z"/></svg>Mini chess</a>
+<a id="gear" href="#style" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.200"/><circle cx="12" cy="12" r="7"/><path stroke-width="3.500" d="M12 1.500V5M12 19V22.500M1.500 12H5M19 12H22.500M4.600 4.600L7 7M17 17L19.400 19.400M4.600 19.400L7 17M17 7L19.400 4.600"/></svg></a></header>
 <main>
 <section id="menu"><div class="board demo" aria-hidden="true"></div>
-<div><h1>Mini chess</h1><p>Five squares wide. One of each piece, five pawns a side.</p>
-<button id="resume" hidden>Resume game</button>
-<fieldset><legend>Computer level</legend><div class="row" id="level"><button data-v="1">Easy</button><button data-v="2">Medium</button><button data-v="3">Hard</button></div></fieldset>
+<button class="main" id="go" aria-expanded="false" aria-controls="drop">Play</button>
+<div id="drop" hidden><button id="resume" hidden>Resume game</button>
+<button id="obot" aria-expanded="false">Play against a bot</button>
+<div class="sub" id="sbot" hidden>
+<fieldset><legend>Level</legend><div class="row" id="level"><button data-v="1">Easy</button><button data-v="2">Medium</button><button data-v="3">Hard</button></div></fieldset>
 <fieldset><legend>Your colour</legend><div class="row" id="side"><button data-v="w">White</button><button data-v="b">Black</button></div></fieldset>
-<button class="main" id="cpu">Play computer</button>
-<button id="two">Two players, one screen</button></div></section>
+<small>Bot games are saved to your history but don't change your rating.</small><button class="main" id="cpu">Start</button></div>
+<button id="ofriend" aria-expanded="false">Play against a person</button>
+<div class="sub" id="sfriend" hidden>
+<p id="offline" hidden>Playing on two devices only works on the game's own website: <a style="color:#fff" href="https://nolimitalex.github.io/mini-chess/">nolimitalex.github.io/mini-chess</a></p>
+<div id="online" class="stack" style="display:grid;gap:14px"><button class="main" id="host">Create a game</button>
+<form id="jf"><label for="jc">Got a code from a friend?</label><div class="row" style="margin-top:6px"><input id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="AB2CD"><button>Join</button></div></form></div>
+</div>
+<button id="two">Pass and play</button></div></section>
 <section id="play" hidden><div id="left"><div class="bar" id="top"></div>
 <div id="frame"><div class="board" id="board" role="group" aria-label="Chess board"></div>
 <div id="promo" role="dialog" aria-label="Choose a promotion" hidden><b>Promote to</b><div class="row"></div></div></div>
 <div class="bar" id="bot"></div></div>
-<div id="panel"><p id="status" role="status"></p><ol id="moves"></ol>
+<div id="panel"><p id="status" role="status"></p><p id="gain" class="note" hidden></p>
+<div id="invite" hidden><b>Send this to your friend</b><span id="code"></span><button id="copy">Copy link</button><small>Keep this page open while you wait. You both need to stay on it to play.</small></div><ol id="moves"></ol>
 <div class="row"><button id="prev">Prev</button><button id="next">Next</button></div>
 <div class="row"><button id="undo">Undo</button><button id="flip">Flip</button><button id="resign">Resign</button></div>
 <button class="main" id="again">New game</button></div></section>
-<section id="style" hidden><h1>Board and pieces</h1><div class="board demo" aria-hidden="true"></div>
-<div><h2>Board</h2><div class="pick" id="boards"></div><h2>Pieces</h2><div class="pick" id="sets"></div></div></section>
-<section id="rules" hidden><h1>How to play</h1>
+<section id="style" hidden><h1>Settings</h1><div class="row tabs"><button id="t1" aria-pressed="true">Style</button><button id="t2" aria-pressed="false">Rules</button></div>
+<div id="look"><div class="board demo" aria-hidden="true"></div>
+<div><h2>Board</h2><div class="pick" id="boards"></div><h2>Pieces</h2><div class="pick" id="sets"></div></div></div>
+<div id="rules" hidden>
 <div><h2>Goal</h2><p>Checkmate the king, same as normal chess. Every piece moves the way it normally does.</p></div>
 <div><h2>Pawns</h2><p>They move one square at a time, never two, so there is no en passant. On the far row a pawn becomes a queen, rook, bishop or knight.</p></div>
 <div><h2>No castling</h2><p>The king starts in the corner and has to walk.</p></div>
 <div><h2>Draws</h2><p>Stalemate, the same position three times, 50 moves each without a capture or pawn move, or too few pieces left to checkmate.</p></div>
-</section></main>
+<div><h2>Rating</h2><p>You start at 500. Only online games against a real person count. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div></div></section>
+<section id="profile" hidden><div id="who"><label>Name<input id="name" maxlength="20" autocomplete="off"></label>
+<div><span>Rating</span><div id="elo"></div></div><div id="stats"></div></div>
+<div><h2>Progress</h2><div id="chart"></div><h2 style="margin-top:26px">Game history</h2><ol id="hist"></ol></div></section>
+</main>
 <script id="engine">
 // Board: 25 chars in an array, index 0 = a5, 24 = e1. Uppercase is White, '.' is empty.
 const START='rnbqkppppp.....PPPPPRNBQK';
@@ -212,6 +248,7 @@ function think(b,w,level,seen){
 </script>
 <script>
 {
+const FIRST=500,K=20; // Elo: K is the most one game can move a rating. Equal players win or lose K/2.
 const $=i=>document.getElementById(i);
 const CLASSIC={
 p:'<path d="M19 20C19 28 13 30 12 37H33C32 30 26 28 26 20Z"/><circle cx="22.5" cy="14" r="6.5"/>',
@@ -241,10 +278,12 @@ letters:['Letters',k=>disc+`<text x="22.5" y="31" text-anchor="middle" fill="var
 const BOARDS={mono:['Black and white','#fff','#3a3a3a'],wood:['Wood','#d6b390','#80604a'],green:['Green','#edeed1','#6f9653'],blue:['Blue','#dfeaf2','#4f7ea8'],berry:['Berry','#f6bfce','#b5305d'],sand:['Desert','#ffe3a8','#d9793a']};
 const NAME={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},LV={1:'easy',2:'medium',3:'hard'};
 const sq=s=>'abcde'[s%5]+(5-(s/5|0));
-// S is the saved state. mode: cpu or two. over: resignation text.
-let S={mode:'cpu',side:'w',level:2,moves:[],flip:false,over:'',board:'mono',set:'classic'},pick={side:'w',level:2};
+// S is the game being shown. mode: cpu, two (one screen), net (friend online) or replay (an old game).
+// over: how the game ended when the board alone can't say. gain: rating change. logged: already in history.
+let S={mode:'cpu',side:'w',level:2,moves:[],flip:false,over:'',logged:false,gain:0},pick={side:'w',level:2};
+let me={name:'Player',elo:FIRST,hist:[],board:'mono',set:'classic'},kept=null;
 let H,sel=null,busy=false,worker=null,job=0,drag=null,skip=false,pend=null,look=null;
-const svg=(c,set=S.set)=>`<svg class="${isW(c)?'w':'b'}" ${attrs}>${SETS[set][1](c.toLowerCase())}</svg>`;
+const svg=(c,set=me.set)=>`<svg class="${isW(c)?'w':'b'}" ${attrs}>${SETS[set][1](c.toLowerCase())}</svg>`;
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 function build(){
   let b=START.split(''),w=true,quiet=0;H=[{b,w,quiet}];
@@ -276,12 +315,36 @@ function san(i){
   return s+(x?'x':'')+sq(m.t)+(m.p?'='+m.p.toUpperCase():'')+(inCheck(n.b,n.w)?legal(n.b,n.w).length?'+':'#':'');
 }
 const cur=()=>H[H.length-1];
-const human=()=>S.mode==='two'||(S.side==='w')===cur().w;
+const human=()=>S.mode==='two'||S.mode!=='replay'&&(S.side==='w')===cur().w;
 const view=i=>S.flip?24-i:i;
 $('board').innerHTML='<button></button>'.repeat(25);
 const cells=[...$('board').children];
-function save(){try{localStorage.setItem('minichess',JSON.stringify(S))}catch{}}
+const put=(s,k,v)=>{try{s().setItem(k,JSON.stringify(v))}catch{}},get=(s,k)=>{try{return JSON.parse(s().getItem(k))}catch{return null}};
+const LS=()=>localStorage,SS=()=>sessionStorage;
+// Online games are kept per tab, so a reload rejoins them. Everything else is kept per browser.
+function save(){
+  put(LS,'minichess-me',me);
+  if(S.mode==='replay')return;
+  if(S.mode==='net')put(SS,'minichess-net',S);
+  else{put(LS,'minichess',S);try{sessionStorage.removeItem('minichess-net')}catch{}}
+}
+const mine=()=>S.side==='w'?'White':'Black';
+// Adds a finished game to the history once. Only games against a real person change the rating.
+function log(){
+  const end=result();if(!end||S.logged||!'cpu net'.includes(S.mode))return;
+  S.logged=true;
+  const won=end.endsWith(mine()+' wins'),res=end.startsWith('Draw')?'Draw':won?'Win':'Loss';
+  S.gain=0;
+  if(S.mode==='net'){
+    const foe=+S.foeElo||FIRST,due=1/(1+10**((foe-me.elo)/400)),d=Math.round(K*((won?1:res==='Draw'?.5:0)-due));
+    S.gain=won?Math.max(1,d):res==='Loss'?Math.min(-1,d):d;me.elo+=S.gain;S.foeElo=foe-S.gain;
+  }
+  me.hist.push({t:Date.now(),opp:S.mode==='net'?S.foe||'Friend':LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot',side:S.side,res,end,rated:S.mode==='net',gain:S.gain,elo:me.elo,moves:S.moves});
+  if(me.hist.length>200)me.hist.shift();
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 function draw(){
+  log();
   const at=look??H.length-1,{b,w}=H[at],end=result(),last=S.moves[at-1],chk=inCheck(b,w),live=at===H.length-1;
   const can=sel===null||!live?[]:legal(b,w).filter(m=>m.f===sel);
   cells.forEach((e,i)=>{
@@ -291,52 +354,185 @@ function draw(){
     e.style.touchAction=ready()&&own(c,w)?'none':'';
     e.setAttribute('aria-label',sq(s)+(c==='.'?' empty':` ${isW(c)?'white':'black'} ${NAME[c.toLowerCase()]}`)+(to?', can move here':''));
   });
-  $('status').textContent=!live?`Reviewing move ${at} of ${H.length-1}`:end||(busy?'Computer is thinking':`${w?'White':'Black'} to move${chk?', in check':''}`);
-  $('undo').disabled=!S.moves.length||(S.mode==='cpu'&&S.side==='b'&&S.moves.length<2);
-  $('resign').disabled=!!end;$('prev').disabled=!at;$('next').disabled=live;
+  $('status').textContent=!live?`Reviewing move ${at} of ${H.length-1}`:end||(S.mode==='net'&&link!=='on'?LINK[link]:busy?'Bot is thinking':`${w?'White':'Black'} to move${chk?', in check':''}`);
+  $('undo').disabled='net replay'.includes(S.mode)||!S.moves.length||(S.mode==='cpu'&&S.side==='b'&&S.moves.length<2);
+  $('resign').disabled=!!end||S.mode==='net'&&!S.foe;
+  $('again').textContent=S.mode==='net'?'Rematch':'New game';$('again').disabled=S.mode==='net'&&(!end||link!=='on');
+  $('gain').hidden=!live||!S.gain;
+  $('gain').textContent=`${S.gain>0?'+':''}${S.gain} rating. You're at ${me.elo}.`;
+  $('invite').hidden=S.mode!=='net'||!S.host||!!S.foe;$('code').textContent=S.code||'';$('prev').disabled=!at;$('next').disabled=live;
   const took={w:'',b:''};
   S.moves.slice(0,at).forEach((m,i)=>{const c=H[i].b[m.t];if(c!=='.')took[isW(c)?'b':'w']+=svg(c)});
   const bar=(id,c)=>{
-    const who=S.mode==='two'?(c==='w'?'White':'Black'):c===S.side?'You':`Computer, ${LV[S.level]}`;
+    const who=S.mode==='two'?(c==='w'?'White':'Black'):c===S.side?me.name:S.mode==='cpu'?LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot':S.foe||'Friend';
     $(id).className='bar'+(!end&&cur().w===(c==='w')?' on':'');
-    $(id).innerHTML=`<span>${svg(c==='w'?'K':'k')}</span><b>${who}</b><div>${took[c]}</div>`;
+    $(id).innerHTML=`<span>${svg(c==='w'?'K':'k')}</span><b>${esc(who)}${S.mode==='net'&&S.foe?` (${c===S.side?me.elo:+S.foeElo||FIRST})`:''}</b><div>${took[c]}</div>`;
   };
   bar('top',S.flip?'w':'b');bar('bot',S.flip?'b':'w');
   const mv=i=>S.moves[i]?`<button data-n="${i+1}"${i+1===at?' aria-current="true"':''}>${san(i)}</button>`:'';
   let h='';for(let i=0;i<S.moves.length;i+=2)h+=`<li><span>${i/2+1}.</span>${mv(i)}${mv(i+1)}</li>`;
   $('moves').innerHTML=h||'<li style="display:block"><span style="display:block">No moves yet. Tap or drag a piece.</span></li>';
   if(live)$('moves').scrollTop=1e5;
-  $('resume').hidden=!S.moves.length||!!end;
+  $('resume').hidden=!!end||!S.moves.length&&S.mode!=='net';
   save();
 }
 function skin(){
-  const[,l,d]=BOARDS[S.board];document.body.style.setProperty('--l',l);document.body.style.setProperty('--d',d);
+  const[,l,d]=BOARDS[me.board];document.body.style.setProperty('--l',l);document.body.style.setProperty('--d',d);
   for(const e of document.querySelectorAll('.demo'))e.innerHTML=START.split('').map((c,s)=>`<div class="${((s/5|0)+s%5)%2?'d':''}">${c==='.'?'':svg(c)}</div>`).join('');
-  $('boards').innerHTML=Object.entries(BOARDS).map(([k,[n,l,d]])=>`<button data-v="${k}" aria-pressed="${k===S.board}"><span class="sw" style="--l:${l};--d:${d}"></span>${n}</button>`).join('');
-  $('sets').innerHTML=Object.entries(SETS).map(([k,[n]])=>`<button data-v="${k}" aria-pressed="${k===S.set}"><span class="pv">${svg('N',k)}${svg('q',k)}</span>${n}</button>`).join('');
-  $('logo').innerHTML=svg('N')+'Mini chess';
+  $('boards').innerHTML=Object.entries(BOARDS).map(([k,[n,l,d]])=>`<button data-v="${k}" aria-pressed="${k===me.board}"><span class="sw" style="--l:${l};--d:${d}"></span>${n}</button>`).join('');
+  $('sets').innerHTML=Object.entries(SETS).map(([k,[n]])=>`<button data-v="${k}" aria-pressed="${k===me.set}"><span class="pv">${svg('N',k)}${svg('q',k)}</span>${n}</button>`).join('');
 }
 for(const[id,p]of[['boards','board'],['sets','set']])$(id).onclick=e=>{
   const v=e.target.closest('button')?.dataset.v;if(!v)return;
-  S[p]=v;skin();draw();$(id).querySelector(`[data-v=${v}]`).focus();
+  me[p]=v;skin();draw();$(id).querySelector(`[data-v=${v}]`).focus();
 };
 function chosen(){for(const id of['level','side'])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===String(pick[id]))}
 for(const id of['level','side'])$(id).onclick=e=>{const v=e.target.dataset.v;if(v){pick[id]=id==='level'?+v:v;chosen()}};
 function route(){
-  let v=location.hash.slice(1);if(!['play','style','rules'].includes(v))v='menu';
+  let v=location.hash.slice(1);const j=v.match(/^join-([A-Za-z0-9]{5})$/);
+  if(j){history.replaceState(null,'','#menu');if(ONLINE){join(j[1]);return}v='menu';openDrop(true);openSub('friend')}
+  if(!['play','style','profile'].includes(v))v='menu';
+  if(v!=='play'&&kept){S=kept;kept=null;sel=null;build();draw()}
   for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==v;
-  for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  for(const a of document.querySelectorAll('header a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  if(v==='profile')profile();
   if(v==='play')computer();
 }
+function openDrop(o){$('drop').hidden=!o;$('go').setAttribute('aria-expanded',o)}
+function openSub(n){for(const k of['bot','friend']){const o=k===n&&$('s'+k).hidden;$('s'+k).hidden=!o;$('o'+k).setAttribute('aria-expanded',o);if(o)$('s'+k).scrollIntoView({block:'nearest'})}}
+$('go').onclick=()=>{openDrop($('drop').hidden);if(!$('drop').hidden)$('drop').scrollIntoView({block:'nearest'})};
+$('obot').onclick=()=>openSub('bot');$('ofriend').onclick=()=>openSub('friend');
+for(const[a,b]of[['t1','t2'],['t2','t1']])$(a).onclick=()=>{$(a).setAttribute('aria-pressed',true);$(b).setAttribute('aria-pressed',false);$('look').hidden=a==='t2';$('look').style.display=a==='t2'?'none':'';$('rules').hidden=a!=='t2'};
+
+// Profile: name, rating, graph, history.
+$('name').oninput=e=>{me.name=e.target.value.trim()||'Player';save();draw()};
+const day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+function profile(){
+  if(document.activeElement!==$('name'))$('name').value=me.name;
+  $('elo').textContent=me.elo;
+  const n=k=>me.hist.filter(g=>g.res===k).length;
+  $('stats').innerHTML=[['Win','wins'],['Loss','losses'],['Draw','draws']].map(([k,l])=>`<span><b>${n(k)}</b>${l}</span>`).join('');
+  $('hist').innerHTML=me.hist.map((g,i)=>`<li><button data-i="${i}"><b>${esc(g.res)}</b><span>${esc(g.opp)}<small>${esc(g.end)}. ${Math.ceil(g.moves.length/2)} moves, ${day(g.t)}</small></span><b>${g.gain?(g.gain>0?'+':'')+(+g.gain):''}</b></button></li>`).reverse().join('')||'<li style="padding:14px 0">No games yet. Finish one and it shows up here, ready to replay.</li>';
+  chart();
+}
+function chart(){
+  const box=$('chart');if($('profile').hidden)return;
+  const W=box.clientWidth,Hh=240,L=44,R=14,T=26,B=28,g=me.hist.filter(x=>x.rated),first=g.length?g[0].elo-g[0].gain:me.elo;
+  const v=[first,...g.map(x=>x.elo)],lo=Math.floor((Math.min(...v)-20)/50)*50,hi=Math.max(lo+100,Math.ceil((Math.max(...v)+20)/50)*50);
+  const x=i=>L+(W-L-R)*(v.length>1?i/(v.length-1):0),y=e=>T+(Hh-T-B)*(1-(e-lo)/(hi-lo)),end=v.length-1;
+  const grid=[lo,(lo+hi)/2,hi].map(e=>`<path d="M${L} ${y(e)}H${W-R}" stroke="#2a2a2a"/><text x="${L-8}" y="${y(e)+4}" text-anchor="end">${e}</text>`).join('');
+  box.innerHTML=`<svg role="img" aria-label="Rating over ${g.length} online games, from ${first} to ${me.elo}">${grid}<path d="M${v.map((e,i)=>x(i)+' '+y(e)).join('L')}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path id="hair" stroke="#777"/><circle id="dot" r="5" fill="#ffd447" stroke="#000" stroke-width="2" cx="${x(end)}" cy="${y(v[end])}"/><text x="${L}" y="${Hh-6}">Start</text>${end?`<text x="${W-R}" y="${Hh-6}" text-anchor="end">Game ${end}</text>`:''}</svg><div id="tip" hidden></div>`;
+  const s=box.firstChild,tip=$('tip');
+  s.onpointermove=e=>{
+    const i=Math.max(0,Math.min(end,Math.round((e.clientX-s.getBoundingClientRect().left-L)/((W-L-R)/(end||1)))));
+    $('hair').setAttribute('d',`M${x(i)} ${T}V${Hh-B}`);$('dot').setAttribute('cx',x(i));$('dot').setAttribute('cy',y(v[i]));
+    tip.hidden=false;tip.textContent=i?`${v[i]} after game ${i}: ${g[i-1].res.toLowerCase()}, ${g[i-1].opp}`:`${first} at the start`;
+    tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(i)-tip.offsetWidth/2))+'px';
+  };
+  s.onpointerleave=chart;
+}
+const ro=new ResizeObserver(chart);ro.observe($('chart'));
+$('hist').onclick=e=>{
+  const i=e.target.closest('button')?.dataset.i,g=me.hist[i];if(!g)return;
+  stop();kept=S;S={mode:'replay',side:g.side,level:S.level,moves:g.moves.slice(),flip:g.side==='b',over:g.end,foe:g.opp,logged:true,gain:0};
+  sel=null;build();look=0;draw();show('play');
+};
+
+// Friend play. The two browsers talk directly over WebRTC; PeerJS's free public broker only introduces them.
+// The host's copy of the game is the one that counts. Each side checks every move it receives.
+const ONLINE=self===top&&location.protocol!=='file:',LINK={wait:'Waiting for your friend to join',find:'Connecting to your friend',lost:'Lost your friend. Reconnecting',gone:'No game found with that code. Check it and try again',full:'That game already has two players',down:"Can't reach the connection service. Check your internet"};
+$('offline').hidden=ONLINE;if(!ONLINE)$('online').style.display='none';
+let peer=null,conn=null,link='wait',netJob=0;
+const ID='minichess5x5-',GID=get(SS,'minichess-id')||Math.random().toString(36).slice(2);put(SS,'minichess-id',GID);
+const lib=()=>self.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+const send=o=>{try{if(conn?.open)conn.send(o)}catch{}};
+const setLink=l=>{link=l;draw()};
+function leave(){netJob++;const p=peer;peer=conn=null;p?.destroy()}
+const pack=()=>({g:S.g,moves:S.moves,over:S.over,name:me.name,elo:me.elo});
+async function connect(){
+  leave();const id=netJob;setLink(S.host?'wait':'find');
+  const ok=()=>id===netJob,later=(f,ms)=>setTimeout(()=>ok()&&f(),ms);
+  try{await lib()}catch{if(ok())setLink('down');return}
+  if(!ok())return;
+  const p=peer=S.host?new Peer(ID+S.code,self.PEER_OPTS):new Peer(self.PEER_OPTS);
+  const dial=()=>{
+    if(!ok()||p.destroyed||conn?.open)return;
+    const c=p.connect(ID+S.code,{reliable:true});
+    c.on('open',()=>{if(!ok())return;conn=c;c.send({t:'hi',id:GID,...pack()})});
+    c.on('data',d=>ok()&&conn===c&&hear(d));
+    c.on('close',()=>{if(ok()&&conn===c){conn=null;if(link!=='full'){setLink('lost');later(dial,1500)}}});
+    later(()=>{if(!c.open){c.close();dial()}},9000);
+  };
+  p.on('open',()=>{if(ok()&&!S.host)dial()});
+  p.on('connection',c=>c.on('data',d=>{
+    if(!ok())return;
+    if(d?.t==='hi'){
+      if(S.guest&&S.guest!==d.id){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
+      S.guest=String(d.id);if(conn!==c){const o=conn;conn=c;o?.close()}
+      S.foe=String(d.name||'Friend').slice(0,20);S.foeElo=+d.elo||FIRST;adopt(d);link='on';
+      send({t:'state',side:S.side==='w'?'b':'w',...pack()});draw();return;
+    }
+    if(conn===c)hear(d);
+  }).on('close',()=>{if(ok()&&conn===c){conn=null;setLink('lost')}}));
+  p.on('disconnected',()=>later(()=>{if(!p.destroyed)p.reconnect()},2000));
+  p.on('error',e=>{
+    if(!ok())return;
+    if(e.type==='peer-unavailable'){if(!S.foe)setLink('gone');later(dial,4000)}
+    else if(e.type==='unavailable-id')later(connect,3000);
+    else if(['network','server-error','socket-error','socket-closed'].includes(e.type)&&!conn?.open){setLink('down');later(connect,5000)}
+  });
+}
+// Takes the other side's copy when it is the same game and further along.
+function adopt(d){
+  if(d.g!==S.g||!Array.isArray(d.moves))return;
+  if(d.moves.length>S.moves.length&&S.moves.every((m,i)=>m.f===d.moves[i]?.f&&m.t===d.moves[i]?.t&&m.p===d.moves[i]?.p))
+    S.moves=d.moves.map(({f,t,p})=>p?{f,t,p}:{f,t});
+  if(!S.over&&/^(White|Black) resigned\. (White|Black) wins$/.test(d.over))S.over=d.over;
+  build();
+}
+function hear(d){
+  if(S.mode!=='net'||!d)return;
+  if(d.t==='full'){link='full';draw()}
+  else if(d.t==='state'&&!S.host){
+    if(d.g!==S.g){Object.assign(S,{g:d.g,moves:[],over:'',logged:false,gain:0});S.side=d.side==='w'?'w':'b';S.flip=S.side==='b'}
+    S.foe=String(d.name||'Friend').slice(0,20);S.foeElo=+d.elo||FIRST;sel=null;const n=S.moves.length;adopt(d);link='on';draw();
+    if(S.moves.length>n)send({t:'ok'});
+  }
+  else if(d.t==='move'&&d.g===S.g&&d.n===S.moves.length&&!human()&&!result()){
+    const m=legal(cur().b,cur().w).find(m=>m.f===d.m?.f&&m.t===d.m?.t&&m.p===d.m?.p);
+    if(m)go(m,true);
+  }
+  else if(d.t==='resign'&&d.g===S.g&&!result()){S.over=`${mine()==='White'?'Black':'White'} resigned. ${mine()} wins`;sel=null;closePromo();draw()}
+  else if(d.t==='again'&&S.host&&result())rematch();
+}
+function rematch(){
+  if(!S.host){send({t:'again'});return}
+  Object.assign(S,{g:S.g+1,moves:[],over:'',logged:false,gain:0,side:S.side==='w'?'b':'w'});S.flip=S.side==='b';
+  sel=null;closePromo();build();send({t:'state',side:S.side==='w'?'b':'w',...pack()});draw();
+}
+function netGame(o){
+  stop();closePromo();kept=null;
+  S={mode:'net',level:S.level,moves:[],flip:false,over:'',logged:false,gain:0,g:1,side:'w',foe:'',...o};
+  sel=null;build();show('play');connect();
+}
+$('host').onclick=()=>netGame({host:true,code:Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n%31]).join('')});
+const join=c=>netGame({host:false,code:c.toUpperCase(),side:'b',flip:true,g:0});
+$('jf').onsubmit=e=>{e.preventDefault();const c=$('jc').value.trim();if(/^[a-z0-9]{5}$/i.test(c))join(c);else $('jc').focus()};
+$('copy').onclick=async()=>{
+  const u=location.href.split('#')[0]+'#join-'+S.code;
+  try{await navigator.clipboard.writeText(u);$('copy').textContent='Copied'}catch{$('copy').textContent=u}
+  setTimeout(()=>$('copy').textContent='Copy link',4000);
+};
 const show=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 function stop(){job++;busy=false;worker?.terminate();worker=null}
-function fresh(o={}){stop();closePromo();Object.assign(S,o,{moves:[],over:''});S.flip=S.mode==='cpu'&&S.side==='b';sel=null;build();draw();show('play')}
+function fresh(o={}){stop();leave();closePromo();kept=null;if(!'cpu two'.includes(o.mode||S.mode))o.mode='cpu';S={mode:S.mode,side:S.side,level:S.level,...o,moves:[],over:'',logged:false,gain:0};S.flip=S.mode==='cpu'&&S.side==='b';sel=null;build();draw();show('play')}
 $('cpu').onclick=()=>fresh({mode:'cpu',...pick});
 $('two').onclick=()=>fresh({mode:'two'});
-$('again').onclick=()=>fresh();
+$('again').onclick=()=>S.mode==='net'?rematch():fresh();
 $('resume').onclick=()=>show('play');
 function go(m,slide){
+  if(S.mode==='net'&&human())send({t:'move',g:S.g,n:S.moves.length,m});
   S.moves.push(m);build();sel=null;draw();
   if(slide&&!still.matches&&!$('play').hidden){
     const at=s=>cells[S.flip?24-s:s],a=at(m.f).getBoundingClientRect(),e=at(m.t),z=e.getBoundingClientRect();
@@ -346,7 +542,7 @@ function go(m,slide){
   computer();
 }
 function computer(){
-  if(busy||human()||result())return;
+  if(S.mode!=='cpu'||busy||human()||result())return;
   busy=true;draw();const id=++job,{b,w}=cur(),args=[b,w,S.level,H.slice(0,-1).map(x=>key(x.b,x.w))],t0=Date.now();
   const done=m=>setTimeout(()=>{if(id!==job)return;busy=false;m?go(m,true):draw()},Math.max(0,450-(Date.now()-t0)));
   const local=()=>setTimeout(()=>{if(id===job)done(think(...args))},60);
@@ -368,7 +564,7 @@ function attempt(to,slide){
 function closePromo(){pend=null;$('promo').hidden=true}
 $('promo').onclick=e=>{const t=e.target.closest('button'),m=t&&pend[t.dataset.i];closePromo();if(m)go(m,true);else{sel=null;draw()}};
 addEventListener('keydown',e=>{if(e.key==='Escape'){closePromo();sel=null;draw()}});
-function ready(){return!busy&&!pend&&look===null&&human()&&!result()}
+function ready(){return!busy&&!pend&&look===null&&human()&&!result()&&(S.mode!=='net'||link==='on')}
 $('board').onclick=e=>{
   if(skip){skip=false;return}
   const i=cells.indexOf(e.target.closest('button'));if(i<0||!ready())return;
@@ -404,7 +600,7 @@ const drop=e=>{
 };
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 $('undo').onclick=()=>{
-  stop();closePromo();S.over='';S.moves.pop();build();
+  stop();closePromo();S.over='';S.gain=0;S.moves.pop();build();
   if(!human()&&S.moves.length){S.moves.pop();build()}
   sel=null;draw();computer();
 };
@@ -412,20 +608,29 @@ $('flip').onclick=()=>{S.flip=!S.flip;draw()};
 $('resign').onclick=()=>{
   const w=S.mode==='two'?cur().w:S.side==='w';stop();closePromo();sel=null;
   S.over=`${w?'White':'Black'} resigned. ${w?'Black':'White'} wins`;look=null;draw();
+  if(S.mode==='net')send({t:'resign',g:S.g});
 };
 const step=n=>{closePromo();sel=null;look=n>=H.length-1?null:Math.max(0,n);draw()};
 $('prev').onclick=()=>step((look??H.length-1)-1);
 $('next').onclick=()=>step((look??H.length-1)+1);
 $('moves').onclick=e=>{const n=e.target.dataset.n;if(n)step(+n)};
 function start(d){
-  let v=d?.moves?d:null;
-  if(!v)try{v=JSON.parse(localStorage.getItem('minichess'))}catch{}
-  if(v&&Array.isArray(v.moves))S={mode:v.mode==='two'?'two':'cpu',side:v.side==='b'?'b':'w',level:LV[v.level]?v.level:2,moves:v.moves,flip:!!v.flip,over:String(v.over||''),board:BOARDS[v.board]?v.board:'mono',set:SETS[v.set]?v.set:'classic'};
+  const m=d?.me||get(LS,'minichess-me');
+  if(m&&Array.isArray(m.hist))me={name:String(m.name||'Player').slice(0,20),elo:+m.elo||FIRST,hist:m.hist,board:BOARDS[m.board]?m.board:'mono',set:SETS[m.set]?m.set:'classic'};
+  const v=d?.S||ONLINE&&get(SS,'minichess-net')||get(LS,'minichess');
+  if(v&&Array.isArray(v.moves)&&['cpu','two','net'].includes(v.mode)){
+    S={...S,...v};if(S.mode==='net'&&!ONLINE)S={...S,mode:'cpu',moves:[],over:''};
+    // Games saved by the first version kept the style here.
+    if(!m){if(BOARDS[v.board])me.board=v.board;if(SETS[v.set])me.set=v.set}
+  }
+  if(!LV[S.level])S.level=2;
   pick={side:S.side,level:S.level};
-  build();skin();chosen();draw();route();
+  build();skin();chosen();draw();
+  if(S.mode==='net'&&!location.hash.startsWith('#join-'))connect();
+  route();
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>S);
+hot?.snapshot?.(()=>({S:kept||S,me}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>

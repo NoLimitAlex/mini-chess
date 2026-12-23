@@ -16,7 +16,13 @@ Open `index.html` in a browser. Games against a person need the page served over
 
 ## How online play works
 
-The two browsers connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, MIT) and its free public server introduce them. Each side checks the moves it receives. Ratings and history are stored in each player's own browser.
+The two browsers connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, MIT) and its free public server introduce them. Each side checks the moves it receives. 
+
+## Accounts and ratings
+
+Players can sign in with Google (Firebase Authentication). Their rating and games are then saved in Firestore. A game is rated when both players are signed in. Without an account, games are unrated and saved in the browser.
+
+`firestore.rules` must be published in the Firebase console under Firestore > Rules. The rules keep each player to their own data and limit a rating change to 20 points per game. Results are reported by the players' own browsers, so a determined cheater could still fake one.
 
 ## Rules
 

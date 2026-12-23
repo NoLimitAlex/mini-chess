@@ -21,6 +21,7 @@ main{padding:20px 16px;max-width:1160px;width:100%;margin:0 auto;flex:1}
 input{font:600 16px Figtree,"Segoe UI",sans-serif;min-height:44px;border:1px solid #555;border-radius:8px;padding:8px 12px;background:#000;color:#fff;width:100%}
 label{display:grid;gap:6px;font-weight:600}
 small{font-size:14px;color:#bbb}
+.stack{display:grid;gap:10px}.stack[hidden]{display:none}#logout{justify-self:start}
 section[hidden]{display:none!important}
 h1{font-size:clamp(36px,5vw,52px);line-height:1.05;font-weight:800;margin:0}
 h2{font-size:18px;font-weight:800;margin:0 0 10px}
@@ -112,7 +113,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <button id="ofriend" aria-expanded="false">Play against a person</button>
 <div class="sub" id="sfriend" hidden>
 <p id="offline" hidden>Playing on two devices only works on the game's own website: <a style="color:#fff" href="https://nolimitalex.github.io/mini-chess/">nolimitalex.github.io/mini-chess</a></p>
-<div id="online" class="stack" style="display:grid;gap:14px"><button class="main" id="host">Create a game</button>
+<div id="online" class="stack" style="display:grid;gap:14px"><p id="asked" hidden>Your friend invited you to a game. Press Join when you're ready.</p><div id="unrated" class="stack" style="display:grid;gap:10px"><button id="login2" disabled>Sign in with Google</button><small>Sign in for rated games. You can still play without it, just unrated.</small></div><button class="main" id="host">Create a game</button>
 <form id="jf"><label for="jc">Got a code from a friend?</label><div class="row" style="margin-top:6px"><input id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="AB2CD"><button>Join</button></div></form></div>
 </div>
 <button id="two">Pass and play</button></div></section>
@@ -133,8 +134,8 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <div><h2>Pawns</h2><p>They move one square at a time, never two, so there is no en passant. On the far row a pawn becomes a queen, rook, bishop or knight.</p></div>
 <div><h2>No castling</h2><p>The king starts in the corner and has to walk.</p></div>
 <div><h2>Draws</h2><p>Stalemate, the same position three times, 50 moves each without a capture or pawn move, or too few pieces left to checkmate.</p></div>
-<div><h2>Rating</h2><p>You start at 500. Only online games against a real person count. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div></div></section>
-<section id="profile" hidden><div id="who"><label>Name<input id="name" maxlength="20" autocomplete="off"></label>
+<div><h2>Rating</h2><p>You start at 500. Only online games count, and only when both players are signed in. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div></div></section>
+<section id="profile" hidden><div id="who"><div id="acct" class="stack" hidden><button class="main" id="login" disabled>Sign in with Google</button><button id="logout" hidden>Sign out</button><small id="acctmsg"></small></div><label>Name<input id="name" maxlength="20" autocomplete="off"></label>
 <div><span>Rating</span><div id="elo"></div></div><div id="stats"></div></div>
 <div><h2>Progress</h2><div id="chart"></div><h2 style="margin-top:26px">Game history</h2><ol id="hist"></ol></div></section>
 </main>
@@ -282,6 +283,7 @@ const sq=s=>'abcde'[s%5]+(5-(s/5|0));
 // over: how the game ended when the board alone can't say. gain: rating change. logged: already in history.
 let S={mode:'cpu',side:'w',level:2,moves:[],flip:false,over:'',logged:false,gain:0},pick={side:'w',level:2};
 let me={name:'Player',elo:FIRST,hist:[],board:'mono',set:'classic'},kept=null;
+let user=null,cloud=null; // the signed-in player, and the Firebase functions once loaded
 let H,sel=null,busy=false,worker=null,job=0,drag=null,skip=false,pend=null,look=null;
 const svg=(c,set=me.set)=>`<svg class="${isW(c)?'w':'b'}" ${attrs}>${SETS[set][1](c.toLowerCase())}</svg>`;
 const still=matchMedia('(prefers-reduced-motion:reduce)');
@@ -319,11 +321,12 @@ const human=()=>S.mode==='two'||S.mode!=='replay'&&(S.side==='w')===cur().w;
 const view=i=>S.flip?24-i:i;
 $('board').innerHTML='<button></button>'.repeat(25);
 const cells=[...$('board').children];
+const mekey=()=>user?'minichess-me-'+user.uid:'minichess-me';
 const put=(s,k,v)=>{try{s().setItem(k,JSON.stringify(v))}catch{}},get=(s,k)=>{try{return JSON.parse(s().getItem(k))}catch{return null}};
 const LS=()=>localStorage,SS=()=>sessionStorage;
 // Online games are kept per tab, so a reload rejoins them. Everything else is kept per browser.
 function save(){
-  put(LS,'minichess-me',me);
+  put(LS,mekey(),me);put(LS,'minichess-look',{board:me.board,set:me.set});
   if(S.mode==='replay')return;
   if(S.mode==='net')put(SS,'minichess-net',S);
   else{put(LS,'minichess',S);try{sessionStorage.removeItem('minichess-net')}catch{}}
@@ -335,11 +338,12 @@ function log(){
   S.logged=true;
   const won=end.endsWith(mine()+' wins'),res=end.startsWith('Draw')?'Draw':won?'Win':'Loss';
   S.gain=0;
-  if(S.mode==='net'){
+  if(S.mode==='net'&&S.rated&&user){
     const foe=+S.foeElo||FIRST,due=1/(1+10**((foe-me.elo)/400)),d=Math.round(K*((won?1:res==='Draw'?.5:0)-due));
     S.gain=won?Math.max(1,d):res==='Loss'?Math.min(-1,d):d;me.elo+=S.gain;S.foeElo=foe-S.gain;
   }
-  me.hist.push({t:Date.now(),opp:S.mode==='net'?S.foe||'Friend':LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot',side:S.side,res,end,rated:S.mode==='net',gain:S.gain,elo:me.elo,moves:S.moves});
+  const g={t:Date.now(),opp:S.mode==='net'?S.foe||'Friend':LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot',side:S.side,res,end,rated:S.mode==='net'&&!!S.rated&&!!user,gain:S.gain,elo:me.elo,moves:S.moves.slice()};
+  me.hist.push(g);if(user)record(g);
   if(me.hist.length>200)me.hist.shift();
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
@@ -358,15 +362,15 @@ function draw(){
   $('undo').disabled='net replay'.includes(S.mode)||!S.moves.length||(S.mode==='cpu'&&S.side==='b'&&S.moves.length<2);
   $('resign').disabled=!!end||S.mode==='net'&&!S.foe;
   $('again').textContent=S.mode==='net'?'Rematch':'New game';$('again').disabled=S.mode==='net'&&(!end||link!=='on');
-  $('gain').hidden=!live||!S.gain;
-  $('gain').textContent=`${S.gain>0?'+':''}${S.gain} rating. You're at ${me.elo}.`;
+  $('gain').hidden=!live||!(S.gain||S.mode==='net'&&S.foe&&!S.rated);
+  $('gain').textContent=S.mode==='net'&&!S.rated?'Unrated game. Both players need to sign in for rated.':`${S.gain>0?'+':''}${S.gain} rating. You're at ${me.elo}.`;
   $('invite').hidden=S.mode!=='net'||!S.host||!!S.foe;$('code').textContent=S.code||'';$('prev').disabled=!at;$('next').disabled=live;
   const took={w:'',b:''};
   S.moves.slice(0,at).forEach((m,i)=>{const c=H[i].b[m.t];if(c!=='.')took[isW(c)?'b':'w']+=svg(c)});
   const bar=(id,c)=>{
     const who=S.mode==='two'?(c==='w'?'White':'Black'):c===S.side?me.name:S.mode==='cpu'?LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot':S.foe||'Friend';
     $(id).className='bar'+(!end&&cur().w===(c==='w')?' on':'');
-    $(id).innerHTML=`<span>${svg(c==='w'?'K':'k')}</span><b>${esc(who)}${S.mode==='net'&&S.foe?` (${c===S.side?me.elo:+S.foeElo||FIRST})`:''}</b><div>${took[c]}</div>`;
+    $(id).innerHTML=`<span>${svg(c==='w'?'K':'k')}</span><b>${esc(who)}${S.mode==='net'&&S.rated?` (${c===S.side?me.elo:+S.foeElo||FIRST})`:''}</b><div>${took[c]}</div>`;
   };
   bar('top',S.flip?'w':'b');bar('bot',S.flip?'b':'w');
   const mv=i=>S.moves[i]?`<button data-n="${i+1}"${i+1===at?' aria-current="true"':''}>${san(i)}</button>`:'';
@@ -390,7 +394,7 @@ function chosen(){for(const id of['level','side'])for(const b of $(id).children)
 for(const id of['level','side'])$(id).onclick=e=>{const v=e.target.dataset.v;if(v){pick[id]=id==='level'?+v:v;chosen()}};
 function route(){
   let v=location.hash.slice(1);const j=v.match(/^join-([A-Za-z0-9]{5})$/);
-  if(j){history.replaceState(null,'','#menu');if(ONLINE){join(j[1]);return}v='menu';openDrop(true);openSub('friend')}
+  if(j){history.replaceState(null,'','#menu');if(ONLINE&&user){join(j[1]);return}v='menu';openDrop(true);$('sfriend').hidden=true;openSub('friend');$('jc').value=j[1].toUpperCase();$('asked').hidden=!ONLINE;$('host').hidden=ONLINE;$('jf').querySelector('button').className='main'}
   if(!['play','style','profile'].includes(v))v='menu';
   if(v!=='play'&&kept){S=kept;kept=null;sel=null;build();draw()}
   for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==v;
@@ -404,15 +408,83 @@ $('go').onclick=()=>{openDrop($('drop').hidden);if(!$('drop').hidden)$('drop').s
 $('obot').onclick=()=>openSub('bot');$('ofriend').onclick=()=>openSub('friend');
 for(const[a,b]of[['t1','t2'],['t2','t1']])$(a).onclick=()=>{$(a).setAttribute('aria-pressed',true);$(b).setAttribute('aria-pressed',false);$('look').hidden=a==='t2';$('look').style.display=a==='t2'?'none':'';$('rules').hidden=a!=='t2'};
 
+// Accounts. Signed-in players keep their rating and games in Firestore; everyone else keeps them in this browser.
+// This config only names the project, it isn't a secret. firestore.rules decides who can write what.
+const FIREBASE={apiKey:'AIzaSyBE0zHCgU4y8Sqz82xKblDIWtCAxHDEJkA',authDomain:'mini-chess-68e04.firebaseapp.com',projectId:'mini-chess-68e04',storageBucket:'mini-chess-68e04.firebasestorage.app',messagingSenderId:'673697120714',appId:'1:673697120714:web:bfcd9f70016eafcb0b0f33'};
+const SDK=self.FB_SDK||'https://www.gstatic.com/firebasejs/13.5.1/';
+let nameJob=0,note='';
+const say=t=>{note=t;acct()};
+function acct(){
+  $('acct').hidden=self!==top;$('login').hidden=!!user;$('logout').hidden=!user;$('unrated').style.display=user?'none':'grid';
+  $('login').disabled=$('login2').disabled=!cloud;
+  $('acctmsg').textContent=note||(user?`Signed in as ${user.email||'you'}. Your rating and games are saved to your account.`:'Sign in to play rated games and keep your rating on every device.');
+}
+async function accounts(){
+  if(!ONLINE)return;
+  try{
+    const[a,b,c]=await Promise.all(['app','auth','firestore'].map(n=>import(SDK+`firebase-${n}.js`)));
+    const app=a.initializeApp(FIREBASE),auth=b.getAuth(app),db=c.getFirestore(app);
+    if(self.FB_EMU){b.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});c.connectFirestoreEmulator(db,'127.0.0.1',8085)}
+    cloud={...b,...c,auth,db};acct();
+    await new Promise(ok=>b.onAuthStateChanged(auth,async u=>{await signed(u);ok()}));
+  }catch(e){console.warn(e);say("Couldn't reach the sign-in service. You can still play unrated.")}
+}
+const mydoc=()=>cloud.doc(cloud.db,'users',user.uid);
+const look2=()=>({board:me.board,set:me.set});
+// Loads the player's account, or creates it and brings this browser's bot games along.
+async function signed(u){
+  if(u?.uid===user?.uid)return;
+  note='';
+  if(!u){user=null;const g=get(LS,'minichess-me')||{};me={name:String(g.name||'Player'),elo:FIRST,hist:Array.isArray(g.hist)?g.hist:[],...look2()};refresh();return}
+  say('Signing you in...');
+  try{
+    const{doc,collection,getDoc,getDocs,query,orderBy,limit,writeBatch,db}=cloud,ref=doc(db,'users',u.uid),games=collection(ref,'games');
+    const s=await getDoc(ref);
+    if(s.exists()){
+      const h=await getDocs(query(games,orderBy('t','desc'),limit(200)));
+      me={name:s.data().name,elo:s.data().elo,hist:h.docs.map(d=>d.data()).reverse(),...look2()};
+    }else{
+      const name=(me.name!=='Player'?me.name:(u.displayName||'Player').split(' ')[0]).slice(0,20)||'Player';
+      const hist=me.hist.map(g=>({...g,rated:false,gain:0,elo:FIRST})),w=writeBatch(db);
+      w.set(ref,{name,elo:FIRST,rated:0});for(const g of hist)w.set(doc(games),g);
+      await w.commit();
+      me={name,elo:FIRST,hist,...look2()};put(LS,'minichess-me',{...me,name:'Player',hist:[]});
+    }
+    user=u;note='';
+  }catch(e){console.warn(e);user=null;say("Signed in, but your account couldn't be loaded. Playing unrated for now.");return}
+  refresh();
+}
+function refresh(){acct();draw();if(!$('profile').hidden)profile()}
+async function record(g){
+  try{
+    const{writeBatch,doc,collection,increment,db}=cloud,w=writeBatch(db);
+    if(g.rated)w.update(mydoc(),{elo:increment(g.gain),rated:increment(1)});
+    w.set(doc(collection(mydoc(),'games')),g);await w.commit();
+  }catch(e){console.warn(e);say("Your last game couldn't be saved to your account.")}
+}
+async function rename(){if(user)try{await cloud.updateDoc(mydoc(),{name:me.name})}catch(e){console.warn(e);say("Your new name couldn't be saved.")}}
+$('login').onclick=$('login2').onclick=async()=>{
+  const p=new cloud.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await cloud.signInWithPopup(cloud.auth,p)}
+  catch(e){
+    if(/popup-closed|cancelled-popup/.test(e.code))return;console.warn(e);
+    say(e.code==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups and try again.':e.code==='auth/unauthorized-domain'?"This website isn't on the project's authorized domains list yet.":/configuration-not-found|operation-not-allowed/.test(e.code)?"Google sign-in isn't switched on for this project yet.":"Sign-in didn't work. Try again.");
+    location.hash='profile';
+  }
+};
+$('logout').onclick=()=>cloud.signOut(cloud.auth);
+// Resolves once we know whether someone is signed in, or after 5 seconds.
+let known;
+
 // Profile: name, rating, graph, history.
-$('name').oninput=e=>{me.name=e.target.value.trim()||'Player';save();draw()};
+$('name').oninput=e=>{me.name=e.target.value.trim()||'Player';save();draw();clearTimeout(nameJob);nameJob=setTimeout(rename,800)};
 const day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
 function profile(){
   if(document.activeElement!==$('name'))$('name').value=me.name;
   $('elo').textContent=me.elo;
   const n=k=>me.hist.filter(g=>g.res===k).length;
   $('stats').innerHTML=[['Win','wins'],['Loss','losses'],['Draw','draws']].map(([k,l])=>`<span><b>${n(k)}</b>${l}</span>`).join('');
-  $('hist').innerHTML=me.hist.map((g,i)=>`<li><button data-i="${i}"><b>${esc(g.res)}</b><span>${esc(g.opp)}<small>${esc(g.end)}. ${Math.ceil(g.moves.length/2)} moves, ${day(g.t)}</small></span><b>${g.gain?(g.gain>0?'+':'')+(+g.gain):''}</b></button></li>`).reverse().join('')||'<li style="padding:14px 0">No games yet. Finish one and it shows up here, ready to replay.</li>';
+  $('hist').innerHTML=me.hist.map((g,i)=>`<li><button data-i="${i}"><b>${esc(g.res)}</b><span>${esc(g.opp)}<small>${esc(g.end)}. ${(n=>n+(n===1?' move':' moves'))(Math.ceil(g.moves.length/2))}, ${day(g.t)}</small></span><b>${g.gain?(g.gain>0?'+':'')+(+g.gain):''}</b></button></li>`).reverse().join('')||'<li style="padding:14px 0">No games yet. Finish one and it shows up here, ready to replay.</li>';
   chart();
 }
 function chart(){
@@ -448,9 +520,10 @@ const lib=()=>self.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document
 const send=o=>{try{if(conn?.open)conn.send(o)}catch{}};
 const setLink=l=>{link=l;draw()};
 function leave(){netJob++;const p=peer;peer=conn=null;p?.destroy()}
-const pack=()=>({g:S.g,moves:S.moves,over:S.over,name:me.name,elo:me.elo});
+const pack=()=>({signed:!!user,rated:!!S.rated,g:S.g,moves:S.moves,over:S.over,name:me.name,elo:me.elo});
 async function connect(){
   leave();const id=netJob;setLink(S.host?'wait':'find');
+  await known;if(id!==netJob)return;
   const ok=()=>id===netJob,later=(f,ms)=>setTimeout(()=>ok()&&f(),ms);
   try{await lib()}catch{if(ok())setLink('down');return}
   if(!ok())return;
@@ -469,7 +542,7 @@ async function connect(){
     if(d?.t==='hi'){
       if(S.guest&&S.guest!==d.id){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
       S.guest=String(d.id);if(conn!==c){const o=conn;conn=c;o?.close()}
-      S.foe=String(d.name||'Friend').slice(0,20);S.foeElo=+d.elo||FIRST;adopt(d);link='on';
+      S.foe=String(d.name||'Friend').slice(0,20);S.foeElo=+d.elo||FIRST;if(d.g===0||!S.moves.length&&!d.moves?.length)S.rated=!!user&&!!d.signed;S.foeIn=!!d.signed;adopt(d);link='on';
       send({t:'state',side:S.side==='w'?'b':'w',...pack()});draw();return;
     }
     if(conn===c)hear(d);
@@ -495,7 +568,7 @@ function hear(d){
   if(d.t==='full'){link='full';draw()}
   else if(d.t==='state'&&!S.host){
     if(d.g!==S.g){Object.assign(S,{g:d.g,moves:[],over:'',logged:false,gain:0});S.side=d.side==='w'?'w':'b';S.flip=S.side==='b'}
-    S.foe=String(d.name||'Friend').slice(0,20);S.foeElo=+d.elo||FIRST;sel=null;const n=S.moves.length;adopt(d);link='on';draw();
+    S.foe=String(d.name||'Friend').slice(0,20);S.foeElo=+d.elo||FIRST;S.rated=!!d.rated&&!!user;sel=null;const n=S.moves.length;adopt(d);link='on';draw();
     if(S.moves.length>n)send({t:'ok'});
   }
   else if(d.t==='move'&&d.g===S.g&&d.n===S.moves.length&&!human()&&!result()){
@@ -503,16 +576,16 @@ function hear(d){
     if(m)go(m,true);
   }
   else if(d.t==='resign'&&d.g===S.g&&!result()){S.over=`${mine()==='White'?'Black':'White'} resigned. ${mine()} wins`;sel=null;closePromo();draw()}
-  else if(d.t==='again'&&S.host&&result())rematch();
+  else if(d.t==='again'&&S.host&&result()){S.foeIn=!!d.signed;rematch()}
 }
 function rematch(){
-  if(!S.host){send({t:'again'});return}
-  Object.assign(S,{g:S.g+1,moves:[],over:'',logged:false,gain:0,side:S.side==='w'?'b':'w'});S.flip=S.side==='b';
+  if(!S.host){send({t:'again',signed:!!user});return}
+  Object.assign(S,{g:S.g+1,rated:!!user&&!!S.foeIn,moves:[],over:'',logged:false,gain:0,side:S.side==='w'?'b':'w'});S.flip=S.side==='b';
   sel=null;closePromo();build();send({t:'state',side:S.side==='w'?'b':'w',...pack()});draw();
 }
 function netGame(o){
   stop();closePromo();kept=null;
-  S={mode:'net',level:S.level,moves:[],flip:false,over:'',logged:false,gain:0,g:1,side:'w',foe:'',...o};
+  S={mode:'net',level:S.level,moves:[],flip:false,over:'',logged:false,gain:0,rated:false,g:1,side:'w',foe:'',...o};
   sel=null;build();show('play');connect();
 }
 $('host').onclick=()=>netGame({host:true,code:Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n%31]).join('')});
@@ -616,7 +689,9 @@ $('next').onclick=()=>step((look??H.length-1)+1);
 $('moves').onclick=e=>{const n=e.target.dataset.n;if(n)step(+n)};
 function start(d){
   const m=d?.me||get(LS,'minichess-me');
-  if(m&&Array.isArray(m.hist))me={name:String(m.name||'Player').slice(0,20),elo:+m.elo||FIRST,hist:m.hist,board:BOARDS[m.board]?m.board:'mono',set:SETS[m.set]?m.set:'classic'};
+  const lk=get(LS,'minichess-look')||m||{};
+  if(m&&Array.isArray(m.hist))me={name:String(m.name||'Player').slice(0,20),elo:FIRST,hist:m.hist,board:'mono',set:'classic'};
+  if(BOARDS[lk.board])me.board=lk.board;if(SETS[lk.set])me.set=lk.set;
   const v=d?.S||ONLINE&&get(SS,'minichess-net')||get(LS,'minichess');
   if(v&&Array.isArray(v.moves)&&['cpu','two','net'].includes(v.mode)){
     S={...S,...v};if(S.mode==='net'&&!ONLINE)S={...S,mode:'cpu',moves:[],over:''};
@@ -625,9 +700,10 @@ function start(d){
   }
   if(!LV[S.level])S.level=2;
   pick={side:S.side,level:S.level};
-  build();skin();chosen();draw();
+  known=Promise.race([accounts(),new Promise(ok=>setTimeout(ok,5000))]);
+  build();skin();chosen();draw();acct();
   if(S.mode==='net'&&!location.hash.startsWith('#join-'))connect();
-  route();
+  if(ONLINE&&location.hash.startsWith('#join-')){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='menu';known.then(route)}else route();
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S:kept||S,me}));

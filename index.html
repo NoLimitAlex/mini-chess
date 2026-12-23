@@ -586,6 +586,7 @@ function rematch(){
 function netGame(o){
   stop();closePromo();kept=null;
   S={mode:'net',level:S.level,moves:[],flip:false,over:'',logged:false,gain:0,rated:false,g:1,side:'w',foe:'',...o};
+  $('asked').hidden=true;$('host').hidden=false;$('jc').value='';$('jf').querySelector('button').className='';
   sel=null;build();show('play');connect();
 }
 $('host').onclick=()=>netGame({host:true,code:Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n%31]).join('')});

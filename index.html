@@ -373,8 +373,9 @@ function* reviewGame(moves,ms,rank){
     }
     return v*side+8;
   }
-  const order=(l,first)=>{
-    const k=l.map(m=>{const c=B[m>>5&31];return m===first?1e9:(c?1e6+CP[Math.abs(c)]*10-CP[Math.abs(B[m&31])]:hist[m&1023|(side>0?0:1024)])+(m>>10===5?9e5:0)});
+  const kill=new Int16Array(200);
+  const order=(l,first,ply=99)=>{
+    const k=l.map(m=>{const c=B[m>>5&31];return m===first?1e9:(c?1e6+CP[Math.abs(c)]*10-CP[Math.abs(B[m&31])]:m===kill[ply*2]||m===kill[ply*2+1]?9e5:hist[m&1023|(side>0?0:1024)])+(m>>10===5?9e5:0)});
     return l.map((_,i)=>i).sort((a,b)=>k[b]-k[a]).map(i=>l[i]);
   };
   const tick=()=>{if(!(++nodes&1023)&&Date.now()>stop)throw'time'};
@@ -390,25 +391,32 @@ function* reviewGame(moves,ms,rank){
     if(d<=0||ply>60)return quiet(al,be);
     const ix=h1&N-1;let first=0;
     if(tk[ix]===h2){first=tm[ix];if(ply&&td[ix]>=d){let v=tv[ix];if(v>29000)v-=ply;else if(v<-29000)v+=ply;if(tf[ix]===0||tf[ix]===1&&v>=be||tf[ix]===2&&v<=al)return v}}
+    // If passing the turn is still too good for the other side, this line is not worth a full look.
+    if(ply&&!passed&&!chk&&d>=3&&be<29000&&B.some(c=>c*side>1&&c*side<6)&&evalu()>=be){
+      stack.push(0,0,h1,h2,ep);if(ep>=0){h1^=E1[ep%5];h2^=E2[ep%5]}ep=-1;h1^=T1;h2^=T2;side=-side;passed=true;let s;
+      try{s=-search(d-3-(d>6?1:0),-be,1-be,ply+1)}finally{passed=false;side=-side;ep=stack.pop();h2=stack.pop();h1=stack.pop();stack.length-=2}
+      if(s>=be)return s>29000?be:s;
+    }
+    passed=false;
     let best=-INF,bm=0,n=0;const a0=al;
-    for(const m of order(gen(false),first)){
+    for(const m of order(gen(false),first,ply)){
       if(!ply&&m===ban)continue;
       const cap=B[m>>5&31]!==0||m>>10;
       make(m);if(inC(-side)){undo(m);continue}n++;let s;
       try{
         if(n===1)s=-search(d-1,-be,-al,ply+1);
-        else{const r=n>4&&d>2&&!cap&&!chk?1:0;s=-search(d-1-r,-al-1,-al,ply+1);if(s>al&&(r||s<be))s=-search(d-1,-be,-al,ply+1)}
+        else{const r=n>3&&d>2&&!cap&&!chk?1+(n>9)+(d>5):0;s=-search(d-1-r,-al-1,-al,ply+1);if(s>al&&(r||s<be))s=-search(d-1,-be,-al,ply+1)}
       }finally{undo(m)}
       if(s>best){best=s;bm=m}
       if(s>al)al=s;
-      if(al>=be){if(!cap)hist[m&1023|(side>0?0:1024)]+=d*d;break}
+      if(al>=be){if(!cap&&m!==kill[ply*2]){kill[ply*2+1]=kill[ply*2];kill[ply*2]=m}if(!cap)hist[m&1023|(side>0?0:1024)]+=d*d;break}
     }
     if(!n)return ply||!ban?(chk?-MATE+ply:0):-INF;
     if(ply||!ban){tk[ix]=h2;tm[ix]=bm;td[ix]=d;tv[ix]=best>29000?best+ply:best<-29000?best-ply:best;tf[ix]=best>=be?1:best<=a0?2:0}
     if(!ply)rootMove=bm;
     return best;
   }
-  let rootMove=0;
+  let rootMove=0,passed=false;
   // Searches deeper and deeper until time runs out. Returns the last finished answer.
   function solve(ms,max,skip=0){
     ban=skip;stop=Date.now()+ms;let out={score:-INF,move:0,depth:0};const base=stack.length;
@@ -425,7 +433,8 @@ function* reviewGame(moves,ms,rank){
   }
   const net=m=>{const v=mat();make(m);const mated=!legalMoves().length,r=mated?0:-trade(-INF,INF,8)-v;undo(m);return r};
   const mateIn1=()=>legalMoves().some(m=>{make(m);const x=inC(side)&&!legalMoves().length;undo(m);return x});
-  const EP=s=>s>29000?1:s<-29000?0:1/(1+Math.exp(-.00368208*s));
+  // Lichess uses .00368 for Stockfish scores. Fairy-Stockfish's numbers run about 1.3 times higher than these, hence .0048.
+  const EP=s=>s>29000?1:s<-29000?0:1/(1+Math.exp(-.0048*s));
   const enc=m=>m.f|m.t<<5|(m.p?CODE.indexOf(m.p):0)<<10,dec=m=>m?{f:m&31,t:m>>5&31,...(m>>10?{p:CODE[m>>10]}:{})}:null;
   board.split('').forEach((c,s)=>{if(c!=='.'){B[s]=CODE.indexOf(c.toLowerCase())*(isW(c)?1:-1);flip(B[s],s)}});
   const list=moves.map(enc),n=list.length,pos=[];for(const m of list)make(m);
@@ -652,7 +661,7 @@ $('key').innerHTML=Object.entries(KIND).map(([k,v])=>`<div style="display:flex;a
 let rev=null,rjob=null;
 const sig=()=>(S.s||'')+(JSON.stringify(S.moves.map(m=>[m.f,m.t,m.p||0])));
 const reviewed=()=>rev?.data&&rev.sig===sig()?rev.data:null;
-const chance=s=>s>29000?1:s<-29000?0:1/(1+Math.exp(-.00368208*s));
+const chance=s=>s>29000?1:s<-29000?0:1/(1+Math.exp(-.0048*s));
 const says=s=>Math.abs(s)>=30000?'':Math.abs(s)>29000?`${s>0?'White':'Black'} mates in ${Math.ceil((30000-Math.abs(s))/2)}`:Math.abs(s)<40?'about equal':`${s>0?'White':'Black'} is ${Math.abs(s)<120?'slightly better':Math.abs(s)<300?'better':'winning'} (${s>0?'+':''}${(s/100).toFixed(1)})`;
 function explain(rv,i){
   const m=rv.moves[i],{b,w}=H[i],me2=w?1:-1,was=m.was*me2,now=rv.score[i+1]*me2,foe=w?'Black':'White',A=[],mv=S.moves[i],pc=NAME[b[mv.f].toLowerCase()];

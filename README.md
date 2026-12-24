@@ -2,7 +2,7 @@
 
 # Mini chess
 
-Chess on a 5x5 board: one of each piece and five pawns a side (Gardner minichess).
+Chess on a 5x5 board: one of each piece and five pawns a side (based on Gardner minichess), with the back row shuffled every game.
 
 - **Play against a bot:** easy, medium or hard
 - **Play against a person:** create a game and send the link or code
@@ -29,7 +29,7 @@ Players can sign in with Google (Firebase Authentication). Their rating and game
 
 ## Rules
 
-Normal chess, except pawns move one square only (no en passant) and there is no castling.
+Normal chess, except pawns move one square only (no en passant) and there is no castling. The back row is shuffled every game, mirrored for both sides, between 26 setups that Fairy-Stockfish scored as even.
 
 ## How the review works
 

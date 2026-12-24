@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mini chess</title>
-<meta name="claude:search" content="A playable chess game on a small 5x5 board, with one of each piece and five pawns a side. The front page is a board and a Play button that opens bot and friend options. Has three bot levels, a profile with a rating graph and game history, and a choice of board colours and piece styles. Pure black and white, laid out like a chess website. Also known as Gardner minichess.">
+<meta name="claude:search" content="A playable chess game on a small 5x5 board, with one of each piece and five pawns a side, and the back row shuffled every game. The front page is a board and a Play button that opens bot and friend options. Has three bot levels, a profile with a rating graph and game history, and a choice of board colours and piece styles. Pure black and white, laid out like a chess website. Also known as Gardner minichess.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M24%201H36A11%2011%200%200%201%2047%2012V36A11%2011%200%200%201%2036%2047H24Z%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22/%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M24%206H21.500V9H18.500V14H21.500V17C15%2013%208%2017%209.500%2024C10.500%2028.500%2014%2030.500%2014.500%2034H24ZM12.500%2036.500H24V41H12.500Z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M24%206H26.500V9H29.500V14H26.500V17C33%2013%2040%2017%2038.500%2024C37.500%2028.500%2034%2030.500%2033.500%2034H24ZM35.500%2036.500H24V41H35.500Z%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -178,7 +178,8 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <div id="rules" hidden>
 <div><h2>Goal</h2><p>Checkmate the king, same as normal chess. Every piece moves the way it normally does.</p></div>
 <div><h2>Pawns</h2><p>They move one square at a time, never two, so there is no en passant. On the far row a pawn becomes a queen, rook, bishop or knight.</p></div>
-<div><h2>No castling</h2><p>The king starts in the corner and has to walk.</p></div>
+<div><h2>Shuffled start</h2><p>The back row pieces are shuffled every game, the same way for both sides. Only setups that a strong chess engine rates as even are used, so neither colour starts ahead.</p></div>
+<div><h2>No castling</h2><p>The king has to walk.</p></div>
 <div><h2>Draws</h2><p>Stalemate, the same position three times, 50 moves each without a capture or pawn move, or too few pieces left to checkmate.</p></div>
 <div><h2>Rating</h2><p>You start at 500. Only online games count, and only when both players are signed in. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div>
 <div><h2>Game review</h2><p>After a game, press Game review. Every move is compared with the engine's best one, by how much it lowered your chance of winning.</p><div id="key" class="stack" style="margin-top:10px"></div></div></div></section>
@@ -189,6 +190,10 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <script id="engine">
 // Board: 25 chars in an array, index 0 = a5, 24 = e1. Uppercase is White, '.' is empty.
 const START='rnbqkppppp.....PPPPPRNBQK';
+// Back ranks to shuffle between. All 60 orders (120 with mirror images) were scored with Fairy-Stockfish; these came out even, many others win for White at once.
+const EVEN='bknrq bkrqn bnkrq bnqrk bnrkq bnrqk bqnrk knbqr kqbnr kqnbr qkbnr qnbkr bnkqr'.split(' ').flatMap(s=>[s,[...s].reverse().join('')]);
+const isRank=s=>typeof s==='string'&&[...s].sort().join('')==='bknqr',setup=s=>isRank(s)?s+'ppppp.....PPPPP'+s.toUpperCase():START;
+const shuffle=old=>{const l=EVEN.filter(s=>s!==old);return l[Math.random()*l.length|0]};
 const DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],ORTH=[[1,0],[-1,0],[0,1],[0,-1]];
 const JUMP=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
 const VAL={p:100,n:280,b:300,r:500,q:900,k:0};
@@ -297,7 +302,7 @@ function think(b,w,level,seen){
 <script id="reviewer">
 // Game review. A stronger search than the bots use, plus chess.com-style move labels.
 // Pieces are 1-6 (pawn, knight, bishop, rook, queen, king), negative for Black. A move is from | to<<5 | promotion<<10.
-function* reviewGame(moves,ms){
+function* reviewGame(moves,ms,rank){
   const CP=[0,100,280,300,500,900,0],MATE=30000,INF=32000,CODE='.pnbrqk';
   const B=new Int8Array(25),kn=[],kg=[],rays=[];
   for(let s=0;s<25;s++){
@@ -404,7 +409,7 @@ function* reviewGame(moves,ms){
   const mateIn1=()=>legalMoves().some(m=>{make(m);const x=inC(side)&&!legalMoves().length;undo(m);return x});
   const EP=s=>s>29000?1:s<-29000?0:1/(1+Math.exp(-.00368208*s));
   const enc=m=>m.f|m.t<<5|(m.p?CODE.indexOf(m.p):0)<<10,dec=m=>m?{f:m&31,t:m>>5&31,...(m>>10?{p:CODE[m>>10]}:{})}:null;
-  START.split('').forEach((c,s)=>{if(c!=='.'){B[s]=CODE.indexOf(c.toLowerCase())*(isW(c)?1:-1);flip(B[s],s)}});
+  setup(rank).split('').forEach((c,s)=>{if(c!=='.'){B[s]=CODE.indexOf(c.toLowerCase())*(isW(c)?1:-1);flip(B[s],s)}});
   const list=moves.map(enc),n=list.length,pos=[];for(const m of list)make(m);
   // Backwards, so what is learned late in the game helps judge the earlier moves.
   for(let i=n,base=ms;i>=0;i--){
@@ -498,7 +503,7 @@ let H,sel=null,busy=false,worker=null,job=0,drag=null,skip=false,pend=null,look=
 const svg=(c,set=me.set)=>`<svg class="${isW(c)?'w':'b'}" ${attrs}>${SETS[set][1](c.toLowerCase())}</svg>`;
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 function build(){
-  let b=START.split(''),w=true,quiet=0;H=[{b,w,quiet}];
+  let b=setup(S.s).split(''),w=true,quiet=0;H=[{b,w,quiet}];
   for(const m of S.moves){
     if(!legal(b,w).some(x=>x.f===m.f&&x.t===m.t&&x.p===m.p)){S.moves.length=H.length-1;break}
     quiet=b[m.f].toLowerCase()==='p'||b[m.t]!=='.'?0:quiet+1;
@@ -553,7 +558,7 @@ function log(){
     const foe=+S.foeElo||FIRST,due=1/(1+10**((foe-me.elo)/400)),d=Math.round(K*((won?1:res==='Draw'?.5:0)-due));
     S.gain=won?Math.max(1,d):res==='Loss'?Math.min(-1,d):d;me.elo+=S.gain;S.foeElo=foe-S.gain;
   }
-  const g={t:Date.now(),opp:S.mode==='net'?S.foe||'Friend':LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot'+(S.helped?', with help':''),side:S.side,res,end,rated:S.mode==='net'&&!!S.rated&&!!user,gain:S.gain,elo:me.elo,moves:S.moves.slice()};
+  const g={t:Date.now(),opp:S.mode==='net'?S.foe||'Friend':LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot'+(S.helped?', with help':''),side:S.side,res,end,rated:S.mode==='net'&&!!S.rated&&!!user,gain:S.gain,elo:me.elo,moves:S.moves.slice(),...(isRank(S.s)?{s:S.s}:{})};
   me.hist.push(g);if(user)record(g);
   if(me.hist.length>200)me.hist.shift();
 }
@@ -622,7 +627,7 @@ blunder:['Blunder','??','#ff5a47','A very bad move. Over 20% lost.']};
 const chip=k=>`<span class="chip" style="background:${KIND[k][2]};color:#000;padding:0 4px">${KIND[k][1]}</span>`;
 $('key').innerHTML=Object.entries(KIND).map(([k,v])=>`<div style="display:flex;align-items:flex-start">${chip(k)}<span><b>${v[0]}.</b> ${v[3]}</span></div>`).join('');
 let rev=null,rjob=null;
-const sig=()=>JSON.stringify(S.moves.map(m=>[m.f,m.t,m.p||0]));
+const sig=()=>(S.s||'')+(JSON.stringify(S.moves.map(m=>[m.f,m.t,m.p||0])));
 const reviewed=()=>rev?.data&&rev.sig===sig()?rev.data:null;
 const chance=s=>s>29000?1:s<-29000?0:1/(1+Math.exp(-.00368208*s));
 const says=s=>Math.abs(s)>=30000?'':Math.abs(s)>29000?`${s>0?'White':'Black'} mates in ${Math.ceil((30000-Math.abs(s))/2)}`:Math.abs(s)<40?'about equal':`${s>0?'White':'Black'} is ${Math.abs(s)<120?'slightly better':Math.abs(s)<300?'better':'winning'} (${s>0?'+':''}${(s/100).toFixed(1)})`;
@@ -670,7 +675,7 @@ function showReview(rv,at,end){
   $('graph').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();step(Math.round((e.clientX-r.left)/r.width*n))};
 }
 function startReview(){
-  const id=rjob={},key2=sig(),args=[S.moves.map(m=>({...m})),600],owner=S;
+  const id=rjob={},key2=sig(),args=[S.moves.map(m=>({...m})),600,S.s],owner=S;
   const tell=p=>{if(rjob===id)$('rbar').firstChild.style.width=p.done/p.of*100+'%'};
   const done=d=>{
     if(rjob!==id)return;rjob=null;id.w?.terminate();
@@ -791,11 +796,11 @@ async function signed(u){
     const s=await getDoc(ref);
     if(s.exists()){
       const h=await getDocs(query(games,orderBy('t','desc'),limit(200)));
-      me={name:s.data().name,elo:s.data().elo,hist:h.docs.map(d=>d.data()).reverse(),...look2()};
+      me={name:s.data().name,elo:s.data().elo,hist:h.docs.map(d=>unpackG(d.data())).reverse(),...look2()};
     }else{
       const name=(me.name!=='Player'?me.name:(u.displayName||'Player').split(' ')[0]).slice(0,20)||'Player';
       const hist=me.hist.map(g=>({...g,rated:false,gain:0,elo:FIRST})),w=writeBatch(db);
-      w.set(ref,{name,elo:FIRST,rated:0});for(const g of hist)w.set(doc(games),g);
+      w.set(ref,{name,elo:FIRST,rated:0});for(const g of hist)w.set(doc(games),packG(g));
       await w.commit();
       me={name,elo:FIRST,hist,...look2()};put(LS,'minichess-me',{...me,name:'Player',hist:[]});
     }
@@ -804,11 +809,14 @@ async function signed(u){
   refresh();
 }
 function refresh(){acct();draw();if(!$('profile').hidden)profile()}
+// The database rules allow a fixed list of fields, so the back rank travels as the first entry of the move list.
+function packG({s,...g}){return s?{...g,moves:[{s},...g.moves]}:g}
+function unpackG(g){const[a,...moves]=g.moves||[];return isRank(a?.s)?{...g,moves,s:a.s}:g}
 async function record(g){
   try{
     const{writeBatch,doc,collection,increment,db}=cloud,w=writeBatch(db);
     if(g.rated)w.update(mydoc(),{elo:increment(g.gain),rated:increment(1)});
-    w.set(doc(collection(mydoc(),'games')),g);await w.commit();
+    w.set(doc(collection(mydoc(),'games')),packG(g));await w.commit();
   }catch(e){console.warn(e);say("Your last game couldn't be saved to your account.")}
 }
 async function rename(){if(user)try{await cloud.updateDoc(mydoc(),{name:me.name})}catch(e){console.warn(e);say("Your new name couldn't be saved.")}}
@@ -856,7 +864,7 @@ function chart(){
 const ro=new ResizeObserver(chart);ro.observe($('chart'));
 $('hist').onclick=e=>{
   const i=e.target.closest('button')?.dataset.i,g=me.hist[i];if(!g)return;
-  stop();kept=S;S={mode:'replay',side:g.side,level:S.level,moves:g.moves.slice(),flip:g.side==='b',over:g.end,foe:g.opp,logged:true,gain:0};
+  stop();kept=S;S={mode:'replay',s:g.s,side:g.side,level:S.level,moves:g.moves.slice(),flip:g.side==='b',over:g.end,foe:g.opp,logged:true,gain:0};
   sel=null;build();look=0;draw();show('play');
 };
 
@@ -865,12 +873,12 @@ $('hist').onclick=e=>{
 const ONLINE=self===top&&location.protocol!=='file:',LINK={wait:'Waiting for your friend to join',find:'Connecting to your friend',lost:'Lost your friend. Reconnecting',gone:'No game found with that code. Check it and try again',full:'That game already has two players',down:"Can't reach the connection service. Check your internet"};
 $('offline').hidden=ONLINE;if(!ONLINE)$('online').style.display='none';
 let peer=null,conn=null,link='wait',netJob=0;
-const ID='minichess5x5-',GID=get(SS,'minichess-id')||Math.random().toString(36).slice(2);put(SS,'minichess-id',GID);
+const ID='minichess5x5r-',GID=get(SS,'minichess-id')||Math.random().toString(36).slice(2);put(SS,'minichess-id',GID);
 const lib=()=>self.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
 const send=o=>{try{if(conn?.open)conn.send(o)}catch{}};
 const setLink=l=>{link=l;draw()};
 function leave(){netJob++;const p=peer;peer=conn=null;p?.destroy()}
-const pack=()=>({signed:!!user,rated:!!S.rated,g:S.g,moves:S.moves,over:S.over,name:me.name,elo:me.elo,badge:worn()});
+const pack=()=>({signed:!!user,rated:!!S.rated,g:S.g,s:S.s,moves:S.moves,over:S.over,name:me.name,elo:me.elo,badge:worn()});
 async function connect(){
   leave();const id=netJob;setLink(S.host?'wait':'find');
   await known;if(id!==netJob)return;
@@ -917,7 +925,7 @@ function hear(d){
   if(S.mode!=='net'||!d)return;
   if(d.t==='full'){link='full';draw()}
   else if(d.t==='state'&&!S.host){
-    if(d.g!==S.g){Object.assign(S,{g:d.g,moves:[],over:'',logged:false,gain:0});S.side=d.side==='w'?'w':'b';S.flip=S.side==='b'}
+    if(d.g!==S.g){Object.assign(S,{g:d.g,s:isRank(d.s)?d.s:'',moves:[],over:'',logged:false,gain:0});S.side=d.side==='w'?'w':'b';S.flip=S.side==='b'}
     S.foe=String(d.name||'Friend').slice(0,20);S.foeElo=+d.elo||FIRST;S.foeBadge=Object.hasOwn(BADGES,d.badge)?d.badge:'';S.rated=!!d.rated&&!!user;sel=null;const n=S.moves.length;adopt(d);link='on';draw();
     if(S.moves.length>n)send({t:'ok'});
   }
@@ -930,12 +938,12 @@ function hear(d){
 }
 function rematch(){
   if(!S.host){send({t:'again',signed:!!user});return}
-  Object.assign(S,{g:S.g+1,rated:!!user&&!!S.foeIn,moves:[],over:'',logged:false,gain:0,side:S.side==='w'?'b':'w'});S.flip=S.side==='b';
+  Object.assign(S,{g:S.g+1,s:shuffle(S.s),rated:!!user&&!!S.foeIn,moves:[],over:'',logged:false,gain:0,side:S.side==='w'?'b':'w'});S.flip=S.side==='b';
   sel=null;closePromo();build();send({t:'state',side:S.side==='w'?'b':'w',...pack()});draw();
 }
 function netGame(o){
   stop();closePromo();kept=null;
-  S={mode:'net',level:S.level,moves:[],flip:false,over:'',logged:false,gain:0,rated:false,g:1,side:'w',foe:'',...o};
+  S={mode:'net',s:shuffle(S.s),level:S.level,moves:[],flip:false,over:'',logged:false,gain:0,rated:false,g:1,side:'w',foe:'',...o};
   $('asked').hidden=true;$('host').hidden=false;$('jc').value='';$('jf').querySelector('button').className='';
   sel=null;build();show('play');connect();
 }
@@ -950,7 +958,7 @@ $('copy').onclick=async()=>{
 const show=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 function stop(){job++;if(rjob){rjob.w?.terminate();rjob=null}busy=false;worker?.terminate();worker=null}
-function fresh(o={}){stop();leave();closePromo();kept=null;if(!'cpu two'.includes(o.mode||S.mode))o.mode='cpu';S={mode:S.mode,side:S.side,level:S.level,...o,moves:[],over:'',logged:false,gain:0};tip=null;ended=false;S.flip=S.mode==='cpu'&&S.side==='b';sel=null;build();draw();show('play')}
+function fresh(o={}){stop();leave();closePromo();kept=null;if(!'cpu two'.includes(o.mode||S.mode))o.mode='cpu';S={mode:S.mode,side:S.side,level:S.level,s:shuffle(S.s),...o,moves:[],over:'',logged:false,gain:0};tip=null;ended=false;S.flip=S.mode==='cpu'&&S.side==='b';sel=null;build();draw();show('play')}
 $('cpu').onclick=()=>fresh({mode:'cpu',...pick});
 $('two').onclick=()=>fresh({mode:'two'});
 $('again').onclick=()=>S.mode==='net'?rematch():fresh();

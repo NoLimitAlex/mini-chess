@@ -5,7 +5,7 @@
 Chess on a board 5 squares wide and 6 tall: one of each piece and five pawns a side, with the back row shuffled every game. It grew out of Gardner minichess (5x5).
 
 - **Find a match:** looks for another player for 8 seconds, then gives you a bot near your rating
-- **Play against a bot:** easy, medium or hard
+- **Play against a bot:** stupid, easy, medium or hard
 - **Play against a person:** create a game and send the link or code
 - **Pass and play:** two people, one screen
 - Profile with an Elo rating, progress graph and replayable game history
@@ -24,7 +24,7 @@ The website is also an installable app (`manifest.webmanifest`, `sw.js`). On And
 
 ## Bot ratings
 
-The bots played 4,920 games against each other to get their ratings. Easy is fixed at 400, which puts Medium at about 1230 and Hard at about 2000. Matchmaking uses 14 bots from 0 to 2000. The strongest ones played the fewest games, so their ratings are the roughest. None of this has been measured against people.
+The bots played 4,920 games against each other to get their ratings. Easy is fixed at 400, which puts Stupid at about 200, Medium at about 1230 and Hard at about 2000. Matchmaking uses 14 bots from 0 to 2000. The strongest ones played the fewest games, so their ratings are the roughest. None of this has been measured against people.
 
 ## How online play works
 

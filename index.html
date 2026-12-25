@@ -114,10 +114,13 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 #rbar{height:8px;background:#333;border-radius:4px;overflow:hidden}#rbar div{height:100%;background:#fff;width:0}
 #panel.rev{gap:10px}#panel.rev #status{order:-5;min-height:0}#panel.rev #coach{order:-4}#panel.rev #nav{order:-3}
 @media(prefers-reduced-motion:reduce){#ev div{transition:none}}
-.bdg{width:26px;height:26px;flex:none}.bar .bdg{width:24px;height:24px;margin-left:-4px}
-#badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.bdg{width:32px;height:32px;flex:none}.bar .bdg{width:34px;height:34px;margin:-4px 0 -4px -4px}
+#badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 #badges button{display:grid;justify-items:center;gap:4px;padding:10px 4px;font-size:13px;line-height:1.2;align-content:start}
-#badges .bdg{width:42px;height:42px}#badges .no{opacity:.4}
+#badges .bdg{width:68px;height:68px}#badges .no{color:#999}#badges .no .bdg{filter:grayscale(1) brightness(.5)}
+#badges [aria-pressed=true]{background:#000;color:#fff;border-color:#ffd447;box-shadow:0 0 0 1px #ffd447}
+#bmsg{display:flex;gap:14px;align-items:center;min-height:84px;margin-top:10px;font-size:15px;line-height:1.4;color:#ccc}#bmsg .bdg{width:84px;height:84px}#bmsg.no .bdg{filter:grayscale(1) brightness(.5)}
+#newb{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;font-size:15px}#newb[hidden]{display:none}#newb .bdg{width:44px;height:44px}
 #mrow{flex:1 1 170px;min-height:0;display:grid;grid-template:minmax(0,1fr) auto/1fr 1fr;gap:10px}#mrow #moves{grid-column:1/-1;grid-row:1}
 #panel.rev #mrow{min-height:210px;order:-3;grid-template:auto minmax(0,1fr)/1fr 1fr}#panel.rev #moves{grid-row:2}#panel.rev #sum{order:-3}
 #prev,#next{min-height:56px;display:grid;place-items:center}#prev svg,#next svg{width:32px;height:32px}
@@ -169,7 +172,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <div id="howto" class="sub" hidden><b>Put Mini chess on your home screen</b><ol></ol><small></small></div></section>
 <section id="play" hidden><div id="left"><div class="bar" id="top"></div>
 <div id="frame"><div id="ev" hidden aria-hidden="true"><div></div></div><div class="board" id="board" role="group" aria-label="Chess board"></div>
-<div id="over" role="dialog" aria-label="Game over" hidden><button id="shut" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><h2></h2><p></p><button class="main" id="oreview">Game review</button><div><button id="oagain">Rematch</button><button id="onew">New game</button></div></div>
+<div id="over" role="dialog" aria-label="Game over" hidden><button id="shut" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><h2></h2><p></p><span id="newb" hidden></span><button class="main" id="oreview">Game review</button><div><button id="oagain">Rematch</button><button id="onew">New game</button></div></div>
 <svg id="arrow" viewBox="0 0 5 5" aria-hidden="true"></svg>
 <div id="promo" role="dialog" aria-label="Choose a promotion" hidden><b>Promote to</b><div class="row"></div></div></div>
 <div class="bar" id="bot"></div></div>
@@ -190,7 +193,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <div><h2>Rating</h2><p>You start at 500. Only online games count, and only when both players are signed in. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div>
 <div><h2>Game review</h2><p>After a game, press Game review. Every move is compared with the engine's best one, by how much it lowered your chance of winning.</p><div id="key" class="stack" style="margin-top:10px"></div></div></div></section>
 <section id="profile" hidden><div id="who"><div id="acct" class="stack" hidden><button class="main" id="login" disabled>Sign in with Google</button><button id="logout" hidden>Sign out</button><small id="acctmsg"></small></div><label>Name<input id="name" maxlength="20" autocomplete="off"></label>
-<div><span>Rating</span><div id="elo"></div></div><div id="stats"></div><div><h2>Badges</h2><div id="badges"></div><p style="margin-top:8px;min-height:3em"><small id="bmsg">Tap a badge to see how to get it. Tap one you have to wear it next to your name.</small></p></div></div>
+<div><span>Rating</span><div id="elo"></div></div><div id="stats"></div><div><h2>Badges</h2><div id="badges"></div><div id="bmsg"><span>Tap a badge to see how to get it. Tap one you have to wear it next to your name.</span></div></div></div>
 <div><h2>Progress</h2><div id="chart"></div><h2 style="margin-top:26px">Game history</h2><ol id="hist"></ol></div></section>
 </main>
 <script id="engine">
@@ -530,7 +533,7 @@ const rows=()=>H[0].b.length/5,sq=s=>'abcde'[s%5]+(rows()-(s/5|0));
 // over: how the game ended when the board alone can't say. gain: rating change. logged: already in history.
 let S={mode:'cpu',s:shuffle(),side:'w',level:2,moves:[],flip:false,over:'',logged:false,gain:0},pick={side:'w',level:2};
 let me={name:'Player',elo:FIRST,hist:[],board:'mono',set:'classic'},kept=null;
-let ended=true,pop=false,hinting=false,tip=null; // game-over popup and hint state
+let gained=[],ended=true,pop=false,hinting=false,tip=null; // game-over popup and hint state
 let user=null,cloud=null; // the signed-in player, and the Firebase functions once loaded
 let H,sel=null,busy=false,worker=null,job=0,drag=null,skip=false,pend=null,look=null;
 const svg=(c,set=me.set)=>`<svg class="${isW(c)?'w':'b'}" ${attrs}>${SETS[set][1](c.toLowerCase())}</svg>`;
@@ -596,7 +599,7 @@ function log(){
     S.gain=won?Math.max(1,d):res==='Loss'?Math.min(-1,d):d;me.elo+=S.gain;S.foeElo=foe-S.gain;
   }
   const g={t:Date.now(),opp:S.mode==='net'?S.foe||'Friend':LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot'+(S.helped?', with help':''),side:S.side,res,end,rated:S.mode==='net'&&!!S.rated&&!!user,gain:S.gain,elo:me.elo,moves:S.moves.slice(),...(isRank(S.s)?{s:S.s}:{})};
-  me.hist.push(g);if(user)record(g);
+  const had=Object.keys(BADGES).filter(has);me.hist.push(g);gained=Object.keys(BADGES).filter(k=>has(k)&&!had.includes(k));if(user)record(g);
   if(me.hist.length>200)me.hist.shift();
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
@@ -642,6 +645,7 @@ function draw(){
     const won=end.endsWith(mine()+' wins'),k=$('over').children;
     k[1].textContent=end.startsWith('Draw')?'Draw':S.mode==='two'?end.split('. ')[1]:won?'You win':'You lose';
     k[2].textContent=(end.startsWith('Draw')?end.replace(/^Draw(,| by)? ?/,'By ').replace('By not','Not').replace('By 50','50'):end.split('. ')[0])+(S.gain?`. ${S.gain>0?'+':''}${S.gain} rating, now ${me.elo}`:'');
+    $('newb').hidden=!gained.length;$('newb').innerHTML=gained.slice(0,3).map(medal).join('')+(gained.length>1?`${gained.length} new badges`:gained.length?'New badge: '+BADGES[gained[0]][0]:'');
     $('oreview').hidden=S.moves.length<2;$('oagain').disabled=$('again').disabled;
   }
   $('hint').disabled=!ready()||S.mode==='net'||hinting;$('hint').lastChild.data=hinting?'Thinking':'Hint';
@@ -772,22 +776,59 @@ for(const[a,b]of[['t1','t2'],['t2','t1']])$(a).onclick=()=>{$(a).setAttribute('a
 
 // Badges. Earned ones are worked out from the history, plus flags set by the review. OG is for accounts made before the date below.
 const OG=Date.parse('2026-12-23T16:45:00Z'),won=(f=()=>true)=>me.hist.some(g=>g.res==='Win'&&f(g)),online=()=>me.hist.filter(g=>g.rated);
+const fair=g=>!g.opp.includes('with help'),bot=n=>won(g=>g.opp===n+' bot'&&!g.rated);
+// What happened in a finished game, worked out once by playing it through again.
+const facts=new WeakMap();
+function saw(g){
+  if(facts.has(g))return facts.get(g);
+  const o={},W=g.side==='w',q=W?'Q':'q',foe=W?'q':'Q';let b=setup(g.s).split(''),w=true,last='';
+  for(const m of g.moves){
+    last=b[m.f].toLowerCase();
+    if(w===W){if(takesEp(b,m.f,m.t))o.passing=true;if(m.p)o.crown=true}
+    b=play(b,m);w=!w;
+    if(!b.includes(q)&&b.includes(foe))o.queenless=true;
+  }
+  if(g.end.startsWith('Checkmate')&&g.res==='Win')o.mate=last;
+  facts.set(g,o);return o;
+}
+const any=f=>me.hist.some(g=>fair(g)&&f(saw(g),g));
+// Name, how to get it, metal, background, artwork, test.
 const BADGES={
-og:['OG','Was here first. Nobody else can get this one.','OG','#ffd447',()=>!!user&&Date.parse(user.metadata?.creationTime)<OG],
-first:['First blood','Win a rated game against a real person.','1','#ff8a7a',()=>won(g=>g.rated)],
-easy:['Warm-up','Beat the Easy bot without undo or hints.','E','#d8a06a',()=>won(g=>g.opp==='Easy bot'&&!g.rated)],
-medium:['Bot breaker','Beat the Medium bot without undo or hints.','M','#cfd6dc',()=>won(g=>g.opp==='Medium bot'&&!g.rated)],
-hard:['Machine slayer','Beat the Hard bot without undo or hints.','H','#ffd447',()=>won(g=>g.opp==='Hard bot'&&!g.rated)],
-quick:['Speedrun','Win by checkmate in 10 moves or fewer.','10','#8fd3ff',()=>won(g=>g.end.startsWith('Checkmate')&&g.moves.length<=20)],
-streak:['On fire','Win 3 rated games in a row.','3x','#ff9d4d',()=>{let n=0;return online().some(g=>(n=g.res==='Win'?n+1:0)>2)}],
-giant:['Giant killer','Beat someone rated about 200 above you.','+15','#c8a2ff',()=>won(g=>g.rated&&g.gain>=15)],
-climb:['Climber','Reach a rating of 600.','600','#9be08a',()=>online().some(g=>g.elo>=600)],
-ten:['Regular','Finish 10 games.','x10','#cfd6dc',()=>me.hist.length>=10],
-fifty:['Addict','Finish 50 games.','x50','#ffd447',()=>me.hist.length>=50],
-brill:['Brilliant mind','Have a move of yours reviewed as Brilliant.','!!','#26c2a3',()=>!!me.flags?.brill],
-sharp:['Sharp','Get 95% accuracy or better in a review, in a game of 8 or more of your own moves.','95','#7fb2e0',()=>!!me.flags?.sharp]};
-const medal=id=>{const b=BADGES[id];return b?`<svg class="bdg" viewBox="0 0 40 40" role="img" aria-label="${b[0]} badge"><path d="M20 2L35 8V20C35 29 28 35 20 38C12 35 5 29 5 20V8Z" fill="${b[3]}"/><path d="M20 5.500L32 10.300V20C32 27.500 26.500 32.300 20 34.900C13.500 32.300 8 27.500 8 20V10.300Z" fill="none" stroke="#0007" stroke-width="1.500"/><text x="20" y="25" text-anchor="middle" fill="#000" style="font:800 ${b[2].length>2?11:15}px Figtree,Arial,sans-serif">${b[2]}</text></svg>`:''};
-const has=id=>Object.hasOwn(BADGES,id)&&(me.earned?.includes(id)||BADGES[id][4]());
+og:['OG','Was here first. Nobody else can get this one.','og','#1a1408',()=>'<path d="M32 10V54A22 22 0 0 1 32 10Z" fill="#f4f1e8"/><g transform="translate(32 32) scale(.92) translate(-24 -23.500)"><path fill="#111" d="M24 6H21.500V9H18.500V14H21.500V17C15 13 8 17 9.500 24C10.500 28.500 14 30.500 14.500 34H24ZM12.500 36.500H24V41H12.500Z"/><path fill="#ffd447" d="M24 6H26.500V9H29.500V14H26.500V17C33 13 40 17 38.500 24C37.500 28.500 34 30.500 33.500 34H24ZM35.500 36.500H24V41H35.500Z"/></g>'+spark(49,14,3)+spark(53,46,2.200),()=>!!user&&Date.parse(user.metadata?.creationTime)<OG],
+first:['First blood','Win a rated game against a real person.','bronze','#5c1016',()=>man('p',29,33,.82)+'<path d="M45 24C49 30 51 33 51 37A6 6 0 0 1 39 37C39 33 41 30 45 24Z" fill="#ff3b3b" stroke="#000" stroke-width="1.500"/><path d="M42.500 37A2.800 2.800 0 0 0 45 40" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round"/>',()=>won(g=>g.rated)],
+easy:['Warm-up','Beat the Easy bot without undo or hints.','bronze','#23424f',()=>robot('p',32,34,.86,32,27.500,13,'#7dffb0'),()=>bot('Easy')],
+medium:['Bot breaker','Beat the Medium bot without undo or hints.','silver','#2b3a63',()=>robot('n',32,34,.86,28,29,12,'#ffd447')+bolt(47,20,.5),()=>bot('Medium')],
+hard:['Machine slayer','Beat the Hard bot without undo or hints.','gold','#470d0d',()=>robot('k',32,34,.86,32,33,20,'#ff4a3d')+'<path d="M36 14L31 22L37 25L31 34L36 39" fill="none" stroke="#000" stroke-width="2"/>',()=>bot('Hard')],
+quick:['Speedrun','Win by checkmate in 10 moves or fewer.','silver','#0d3f66',()=>'<path d="M12 25H22M9 32H20M12 39H22" stroke="#9fdcff" stroke-width="2.500" stroke-linecap="round"/>'+man('r',36,33,.76)+bolt(45,32,.8),()=>won(g=>g.end.startsWith('Checkmate')&&g.moves.length<=20)],
+streak:['On fire','Win 3 rated games in a row.','gold','#3a0e05',()=>'<path d="M32 9C35 17 45 19 48 30C51 42 44 52 32 53C20 52 13 43 16 31C18 27 20 26 21 21C24 23 25 25 26 27C29 22 29 15 32 9Z" fill="#ff6a1a"/><path d="M33 20C36 27 43 29 43 39C43 47 38 51 32 51C26 51 21 47 21 39C21 35 24 33 25 30C27 32 28 33 29 35C32 30 32 25 33 20Z" fill="#ffc531"/>'+man('n',33,37,.62),()=>{let n=0;return online().some(g=>(n=g.res==='Win'?n+1:0)>2)}],
+giant:['Giant killer','Beat someone rated about 200 above you.','gold','#33204f',()=>`<g transform="rotate(-90 32 44)">${man('k',32,44,.62,'#59506b','#000')}</g>`+man('p',32,25,.62)+spark(48,17,3),()=>won(g=>g.rated&&g.gain>=15)],
+climb:['Climber','Reach a rating of 600.','silver','#17432a',()=>'<path d="M13 47L25 29L31 37L40 22L52 47Z" fill="#2f7a4c" stroke="#000" stroke-width="1.500"/>'+man('r',39,24,.5)+'<path d="M14 25L19 19L24 25M14 32L19 26L24 32" fill="none" stroke="#a6ffc6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',()=>online().some(g=>g.elo>=600)],
+passing:['Ghost pawn','Capture a pawn en passant.','silver','#2c2550',()=>`<g opacity=".55" stroke-dasharray="3 2">${man('p',42,30,.66,'none','#fff')}</g>`+man('p',24,35,.7)+'<path d="M27 15C33 11 40 12 43 17M43 17L43.500 11.500M43 17L37.500 16.500" fill="none" stroke="#c4b3ff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>',()=>any(o=>o.passing)],
+crown:['Glow up','Turn a pawn into a better piece.','bronze','#4d3606',()=>'<path d="M32 32L20 8M32 32L32 5M32 32L44 8M32 32L8 22M32 32L56 22" stroke="#ffd44755" stroke-width="4"/>'+man('p',32,37,.76)+'<path d="M22 24L20 13L27 18L32 10L37 18L44 13L42 24Z" fill="#ffd447" stroke="#000" stroke-width="1.700" stroke-linejoin="round"/>',()=>any(o=>o.crown)],
+horse:['Horse play','Deliver checkmate with a knight.','gold','#123f3c',()=>man('n',30,32,.88)+hash(47,45),()=>any(o=>o.mate==='n')],
+revolt:['Peasant revolt','Deliver checkmate with a pawn.','gold','#54210a',()=>'<path d="M46 50V16M40 14V21C40 25 52 25 52 21V14M46 14V22" fill="none" stroke="#000" stroke-width="4.500" stroke-linecap="round"/><path d="M46 50V16M40 14V21C40 25 52 25 52 21V14M46 14V22" fill="none" stroke="#e0b070" stroke-width="2.300" stroke-linecap="round"/>'+man('p',20,38,.5,'#c9c2b2')+man('p',32,33,.76),()=>any(o=>o.mate==='p')],
+queenless:['Who needs her','Win after losing your queen while they still have theirs.','gold','#4a1238',()=>man('q',32,33,.82,'#8d7f8a')+'<path d="M15 47L49 17" stroke="#000" stroke-width="7" stroke-linecap="round"/><path d="M15 47L49 17" stroke="#ff5a8a" stroke-width="3.600" stroke-linecap="round"/>',()=>any((o,g)=>g.res==='Win'&&o.queenless)],
+chaos:['Chaos theory','Win from 10 different starting line-ups.','silver','#0f3a55',()=>man('b',21,31,.52)+man('r',43,31,.52)+'<path d="M17 15C27 9 38 9 46 14M46 14L45 8M46 14L40 15.500M47 49C38 55 27 55 18 50M18 50L19 56M18 50L24 48.500" fill="none" stroke="#7fd4ff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/>',()=>new Set(me.hist.filter(g=>g.res==='Win'&&g.s&&fair(g)).map(g=>g.s)).size>=10],
+ten:['Regular','Finish 10 games.','bronze','#30343a',()=>man('p',18,34,.5,'#b9b3a6')+man('p',46,34,.5,'#b9b3a6')+man('p',32,31,.72)+tag('10'),()=>me.hist.length>=10],
+fifty:['Addict','Finish 50 games.','gold','#2a1a4a',()=>'<circle cx="32" cy="30" r="19" fill="none" stroke="#b58cff" stroke-width="2.500" stroke-dasharray="7 4"/><circle cx="32" cy="30" r="13" fill="#b58cff33"/>'+man('q',32,30,.7)+tag('50'),()=>me.hist.length>=50],
+brill:['Brilliant mind','Have a move of yours reviewed as Brilliant.','gold','#07463e',()=>'<path d="M32 8L36 22L50 15L43 29L57 32L43 36L50 50L36 43L32 57L28 43L14 50L21 36L7 32L21 29L14 15L28 22Z" fill="#26c2a366"/>'+man('q',28,33,.76)+'<g style="font:900 25px Figtree,Arial,sans-serif" fill="#3ff0cd" stroke="#000" stroke-width="4" paint-order="stroke" stroke-linejoin="round"><text x="39" y="30">!!</text></g>',()=>!!me.flags?.brill],
+sharp:['Sharp','Get 95% accuracy or better in a review, in a game of 8 or more of your own moves.','silver','#14324f',()=>man('b',32,32,.72)+'<g fill="none" stroke="#000" stroke-width="4.500"><circle cx="32" cy="30" r="17"/><path d="M32 9V18M32 42V51M11 30H20M44 30H53"/></g><g fill="none" stroke="#ff5147" stroke-width="2.300"><circle cx="32" cy="30" r="17"/><path d="M32 9V18M32 42V51M11 30H20M44 30H53"/></g>',()=>!!me.flags?.sharp]};
+// Badge artwork: a chess piece on a small checkered field, in a metal frame. Bronze is easy to get, gold is hard.
+function man(k,x,y,s,fill='#f4f1e8',line='#000'){
+  return`<g transform="translate(${x} ${y}) scale(${s}) translate(-22.500 -23)" fill="${fill}" stroke="${line}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" style="--a:${fill};--b:${line}">${paint(CLASSIC[k])}${BASE}</g>`;
+}
+function robot(k,x,y,s,ex,ey,w,eye){const a=k==='n'?x-3:x;return`<path d="M${a} ${y-8}V${y-20}" stroke="#000" stroke-width="4.500"/><path d="M${a} ${y-8}V${y-20}" stroke="#b8c2cc" stroke-width="2"/><circle cx="${a}" cy="${y-21}" r="3" fill="${eye}" stroke="#000" stroke-width="1.200"/>`+man(k,x,y,s,'#c3ccd6')+`<rect x="${ex-w/2}" y="${ey-3.500}" width="${w}" height="7" rx="3.500" fill="#0b0f14" stroke="#000"/><circle cx="${ex-w/4}" cy="${ey}" r="1.900" fill="${eye}"/><circle cx="${ex+w/4}" cy="${ey}" r="1.900" fill="${eye}"/>`}
+function bolt(x,y,s){return`<path transform="translate(${x} ${y}) scale(${s})" d="M4 -18L-9 3H-1L-4 18L10 -5H2Z" fill="#ffe14a" stroke="#000" stroke-width="2.500" stroke-linejoin="round"/>`}
+function spark(x,y,s){return`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -1.500L.35 -.35L1.500 0L.35 .35L0 1.500L-.35 .35L-1.500 0L-.35 -.35Z" fill="#fff6cf"/>`}
+function hash(x,y){return`<text x="${x}" y="${y+7}" text-anchor="middle" style="font:900 21px Figtree,Arial,sans-serif" fill="#6ff0dc" stroke="#000" stroke-width="4" paint-order="stroke">#</text>`}
+function tag(t){return`<rect x="19" y="43" width="26" height="14" rx="7" fill="#fff" stroke="#000" stroke-width="1.500"/><text x="32" y="54" text-anchor="middle" fill="#000" style="font:900 12px Figtree,Arial,sans-serif">${t}</text>`}
+const FRAME={bronze:'M32 2L57 11V31C57 46 46 56 32 62C18 56 7 46 7 31V11Z',silver:'M32 1L59 16.500V47.500L32 63L5 47.500V16.500Z',gold:'M32 1L40 6.500L50 5L53 14.500L61.500 20L58.500 29.500L62 39L54 45L51.500 55L41.500 55.500L32 63L22.500 55.500L12.500 55L10 45L2 39L5.500 29.500L2.500 20L11 14.500L14 5L24 6.500Z'};FRAME.og=FRAME.gold;
+document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[['bronze','#f2b98a','#a35a2a','#5e2f12'],['silver','#ffffff','#9aa6b2','#4d5863'],['gold','#fff3b0','#e0a21b','#7d5200'],['og','#ffffff','#ffc93c','#ff5fa2']].map(([n,a,b,c])=>`<linearGradient id="bd${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset=".62" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')}<pattern id="bdsq" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H8V8H0ZM8 8H16V16H8Z" fill="#fff" opacity=".09"/></pattern></defs></svg>`);
+const medal=id=>{
+  const b=BADGES[id];if(!b)return'';const d=FRAME[b[2]],in_=`transform="translate(32 32) scale(.86) translate(-32 -32)"`;
+  return`<svg class="bdg" viewBox="0 0 64 64" role="img" aria-label="${b[0]} badge"><path d="${d}" fill="url(#bd${b[2]})" stroke="#000" stroke-width="1"/><path d="${d}" ${in_} fill="${b[3]}" stroke="#000" stroke-width="1.500"/><path d="${d}" ${in_} fill="url(#bdsq)"/><g transform="translate(32 32) scale(.9) translate(-32 -32)">${b[4]()}</g></svg>`;
+};
+const has=id=>Object.hasOwn(BADGES,id)&&(me.earned?.includes(id)||BADGES[id][5]());
 const worn=()=>me.badge==='none'?'':has(me.badge)?me.badge:has('og')?'og':'';
 function badges(){
   me.earned=Object.keys(BADGES).filter(has).filter(k=>k!=='og');
@@ -796,7 +837,7 @@ function badges(){
 $('badges').onclick=e=>{
   const k=e.target.closest('button')?.dataset.b;if(!k)return;const b=BADGES[k];
   if(has(k)){me.badge=worn()===k?'none':k;save();draw();badges()}
-  $('bmsg').textContent=`${b[0]}: ${b[1]}${has(k)?worn()===k?' Wearing it now.':' Taken off.':' Not earned yet.'}`;
+  $('bmsg').className=has(k)?'':'no';$('bmsg').innerHTML=`${medal(k)}<span><b style="color:#fff">${b[0]}</b><br>${b[1]}${has(k)?worn()===k?' Wearing it now.':' Taken off.':' Not earned yet.'}</span>`;
 };
 
 // Accounts. Signed-in players keep their rating and games in Firestore; everyone else keeps them in this browser.

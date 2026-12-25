@@ -1,6 +1,6 @@
 // Always asks the website for the newest version first. The saved copy is only for when there is no connection.
 const STORE='minichess',FILES=['./','peerjs.min.js','logo.svg','icon-192.png','manifest.webmanifest'];
-addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(STORE).then(c=>c.addAll(FILES)))});
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(STORE).then(c=>c.addAll(FILES).then(()=>c.add('crown.webp').catch(()=>{}))))});
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{
   const q=e.request,u=new URL(q.url);

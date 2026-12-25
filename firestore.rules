@@ -13,9 +13,11 @@ service cloud.firestore {
     match /users/{uid} {
       function me() { return signedIn() && myself() == uid; }
       function valid(d) {
-        return d.keys().hasOnly(['name', 'elo', 'rated', 'seen']) && d.keys().hasAll(['name', 'elo', 'rated'])
+        return d.keys().hasOnly(['name', 'elo', 'rated', 'seen', 'icon', 'og']) && d.keys().hasAll(['name', 'elo', 'rated'])
           && d.name is string && d.name.size() > 0 && d.name.size() <= 20
-          && d.elo is int && d.rated is int && (!('seen' in d) || d.seen is timestamp);
+          && d.elo is int && d.rated is int && (!('seen' in d) || d.seen is timestamp)
+          && (!('icon' in d) || (d.icon is string && d.icon.matches('^[a-z]{1,12}$')))
+          && (!('og' in d) || d.og == true);
       }
       // A new name has to be claimed in the same write, and the old one given up.
       function nameOk(old, new) {

@@ -54,6 +54,7 @@ button.main{background:#fff;color:#000;border-color:#fff;font-size:20px;font-wei
 .pals{display:grid;gap:8px}.pal{display:flex;align-items:center;gap:8px;border:1px solid #333;border-radius:10px;padding:8px 8px 8px 12px}.pal>div{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}.pal small{display:block;font-weight:400;color:#aaa}.pal .on{color:#4ade80}
 .pal button{flex:none;font-size:14px;padding:6px 10px}.pal .y{background:#1f9d4d;border-color:#1f9d4d}.pal .n{background:#d8342a;border-color:#d8342a}
 .addpal .row button,#nsave{flex:none}.addpal small,#nmsg{display:block;margin-top:6px}.addpal small:empty,#nmsg:empty{display:none}#nform label{margin-bottom:6px}#snet>button{font-size:17px;min-height:52px}
+#span button{padding:6px 2px;font-size:15px}#span [aria-pressed=true]{background:#fff;color:#000}#gist{margin:12px 0 4px;min-height:1.4em}#gist b{font-size:20px}#gist .up{color:#4ade80}#gist .down{color:#ff6b5e}#chart svg{touch-action:pan-y;cursor:pointer}#hhead{display:flex;align-items:center;justify-content:space-between;margin-top:26px;min-height:44px}#hhead h2{margin:0}
 .clk{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:6px;background:#222}.clk.low{background:#f0442e;color:#fff}.clk:empty{display:none}
 #getapp{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:#ccc}#getapp[hidden]{display:none}
 #howto{width:min(100%,520px);margin-bottom:20px}#howto ol{margin:0;padding-left:22px;display:grid;gap:8px}
@@ -156,6 +157,8 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 #ev{position:static;width:100%;height:12px;border-radius:0;transform:none!important;border-width:1px 0}#ev div{height:100%!important;width:var(--k);margin-left:auto}
 }
 @media(max-width:700px){#play:has(.rev) .bar{display:none}#play .bar{min-height:44px;padding:2px 0}#play .bar>span:first-child{width:36px;height:36px}#coach>div{height:118px!important;min-height:0}#panel.rev #coach{margin-bottom:8px}main:has(#play:not([hidden])){padding-top:8px}#play #frame{width:100vw;max-width:none}#board{border-radius:0;border-width:1px 0}}
+/* On a phone: rating, friends, graph, badges, then the game list. */
+@media(max-width:700px){#profile:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:22px}#profile>div{display:contents}#ph{margin:0 0 -12px}#gist{margin:-8px 0 -14px}#bbox{order:1}#hhead,#hist{order:2}#hhead{margin:0 0 -14px}.picked #hhead,.picked #hist{order:0}}
 </style></head><body>
 <header><a id="face" href="#profile" aria-label="Your profile"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.500"/><path d="M3 21C3 15.500 7 14 12 14S21 15.500 21 21Z"/></svg></a>
 <a id="logo" href="#menu"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#fff"/><path d="M24 1H36A11 11 0 0 1 47 12V36A11 11 0 0 1 36 47H24Z" fill="#000"/><rect x="1" y="1" width="46" height="46" rx="11" fill="none" stroke="#fff" stroke-width="2"/><path fill="#000" d="M24 6H21.500V9H18.500V14H21.500V17C15 13 8 17 9.500 24C10.500 28.500 14 30.500 14.500 34H24ZM12.500 36.500H24V41H12.500Z"/><path fill="#fff" d="M24 6H26.500V9H29.500V14H26.500V17C33 13 40 17 38.500 24C37.500 28.500 34 30.500 33.500 34H24ZM35.500 36.500H24V41H35.500Z"/></svg>Mini chess</a>
@@ -208,8 +211,8 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <div><h2>Rating</h2><p>You start at 500. Only games against people count, and only when both players are signed in. Bots never change your rating, even the ones you get when matchmaking finds nobody. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div>
 <div><h2>Game review</h2><p>After a game, press Game review. Every move is compared with the engine's best one, by how much it lowered your chance of winning.</p><div id="key" class="stack" style="margin-top:10px"></div></div></div></section>
 <section id="profile" hidden><div id="who"><div id="acct" class="stack" hidden><button class="main" id="login" disabled>Sign in with Google</button><button id="logout" hidden>Sign out</button><small id="acctmsg"></small></div><form id="nform"><label for="name">Username</label><div class="row"><input id="name" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="nsave" hidden>Save</button></div><small id="nmsg" role="status"></small></form>
-<div><span>Rating</span><div id="elo"></div></div><div id="stats"></div><div class="stack"><h2>Friends</h2><div class="pals" data-full="1"></div><form class="addpal"><div class="row"><input maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Their username" aria-label="Username to add"><button>Add friend</button></div><small role="status"></small></form></div><div><h2>Badges</h2><div id="badges"></div><div id="bmsg"><span>Tap a badge to see how to get it. Tap one you have to wear it next to your name.</span></div></div></div>
-<div><h2>Progress</h2><div id="chart"></div><h2 style="margin-top:26px">Game history</h2><ol id="hist"></ol></div></section>
+<div><span>Rating</span><div id="elo"></div></div><div id="stats"></div><div class="stack"><h2>Friends</h2><div class="pals" data-full="1"></div><form class="addpal"><div class="row"><input maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Their username" aria-label="Username to add"><button>Add friend</button></div><small role="status"></small></form></div><div id="bbox"><h2>Badges</h2><div id="badges"></div><div id="bmsg"><span>Tap a badge to see how to get it. Tap one you have to wear it next to your name.</span></div></div></div>
+<div><h2 id="ph">Progress</h2><div class="row" id="span" role="group" aria-label="Time shown"><button data-v="7">Week</button><button data-v="30">Month</button><button data-v="all">All</button><button data-v="g">By game</button></div><p id="gist"></p><div id="chart"></div><div id="hhead"><h2>Game history</h2><button id="hall" hidden>Show all</button></div><ol id="hist"></ol></div></section>
 </main>
 <div id="ask" role="alertdialog" aria-live="assertive" aria-labelledby="askt" hidden><div><b id="askt"></b><small></small></div><button id="askno" aria-label="No"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><button id="askyes" aria-label="Yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13L10 19L20 6"/></svg></button></div>
 <script id="engine">
@@ -997,25 +1000,63 @@ function profile(){
   badges();
   const n=k=>me.hist.filter(g=>g.res===k).length;
   $('stats').innerHTML=[['Win','wins'],['Loss','losses'],['Draw','draws']].map(([k,l])=>`<span><b>${n(k)}</b>${l}</span>`).join('');
-  $('hist').innerHTML=me.hist.map((g,i)=>`<li><button data-i="${i}"><b>${esc(g.res)}</b><span>${esc(g.opp)}<small>${esc(g.end)}. ${(n=>n+(n===1?' move':' moves'))(Math.ceil(g.moves.length/2))}, ${day(g.t)}</small></span><b>${g.gain?(g.gain>0?'+':'')+(+g.gain):''}</b></button></li>`).reverse().join('')||'<li style="padding:14px 0">No games yet. Finish one and it shows up here, ready to replay.</li>';
+  gameList();
   chart();
+}
+function gameList(){
+  $('profile').classList.toggle('picked',!!dayPick);
+  $('hhead').firstChild.textContent=dayPick?`Games on ${day(dayPick)}`:'Game history';$('hall').hidden=!dayPick;
+  $('hist').innerHTML=me.hist.map((g,i)=>dayPick&&dayOf(g.t)!==dayPick?'':`<li><button data-i="${i}"><b>${esc(g.res)}</b><span>${esc(g.opp)}<small>${esc(g.end)}. ${(n=>n+(n===1?' move':' moves'))(Math.ceil(g.moves.length/2))}, ${day(g.t)}</small></span><b>${g.gain?(g.gain>0?'+':'')+(+g.gain):''}</b></button></li>`).reverse().join('')||'<li style="padding:14px 0">No games yet. Finish one and it shows up here, ready to replay.</li>';
+}
+// Rating graph. By day: the rating at the end of each day, with that day's wins, draws and losses as bars. By game: one point per rated game.
+let span='7',dayPick=0;
+const dayOf=t=>new Date(t).setHours(0,0,0,0),plus=n=>(n>0?'+':'')+n,many=(n,w)=>`${n} ${w}${n===1?'':w==='loss'?'es':'s'}`;
+function points(){
+  const g=me.hist.filter(x=>x.rated),first=g.length?g[0].elo-g[0].gain:me.elo;
+  if(span==='g')return[{elo:first,name:'Start'},...g.map((x,i)=>({elo:x.elo,name:`Game ${i+1}`,text:`${x.res} against ${x.opp}`,gain:x.gain,games:[x]}))];
+  const by={};for(const x of me.hist)(by[dayOf(x.t)]??=[]).push(x);
+  const today=dayOf(Date.now()),old=Math.min(today,...me.hist.map(x=>x.t).filter(t=>t>15e11)),n=span==='all'?Math.min(730,Math.max(7,Math.round((today-dayOf(old))/864e5)+1)):+span;
+  const out=[];let elo=first,k=0;
+  for(let i=n-1;i>=0;i--){
+    const d=new Date(today);d.setDate(d.getDate()-i);const t=+d,end=new Date(t).setDate(d.getDate()+1),was=elo;
+    while(k<g.length&&g[k].t<end)elo=g[k++].elo;
+    const games=by[t]||[],c=r=>games.filter(x=>x.res===r).length;
+    out.push({t,elo,games,gain:out.length?elo-was:games.reduce((s,x)=>s+(+x.gain||0),0),w:c('Win'),d:c('Draw'),l:c('Loss'),name:i?i===1?'Yesterday':day(t):'Today',text:games.length?[[c('Win'),'win'],[c('Draw'),'draw'],[c('Loss'),'loss']].filter(x=>x[0]).map(x=>many(...x)).join(', '):'No games'});
+  }
+  return out;
 }
 function chart(){
   const box=$('chart');if($('profile').hidden)return;
-  const W=box.clientWidth,Hh=240,L=44,R=14,T=26,B=28,g=me.hist.filter(x=>x.rated),first=g.length?g[0].elo-g[0].gain:me.elo;
-  const v=[first,...g.map(x=>x.elo)],lo=Math.floor((Math.min(...v)-20)/50)*50,hi=Math.max(lo+100,Math.ceil((Math.max(...v)+20)/50)*50);
-  const x=i=>L+(W-L-R)*(v.length>1?i/(v.length-1):0),y=e=>T+(Hh-T-B)*(1-(e-lo)/(hi-lo)),end=v.length-1;
+  for(const b of $('span').children)b.setAttribute('aria-pressed',b.dataset.v===span);
+  const pt=points(),v=pt.map(p=>p.elo),byDay=span!=='g',end=v.length-1,W=box.clientWidth,Hh=byDay?290:240,L=44,R=14,T=16,B=byDay?84:28;
+  const lo=Math.floor((Math.min(...v)-20)/50)*50,hi=Math.max(lo+100,Math.ceil((Math.max(...v)+20)/50)*50),slot=(W-L-R)/(byDay?v.length:end||1);
+  const x=i=>L+slot*(byDay?i+.5:i),y=e=>T+(Hh-T-B)*(1-(e-lo)/(hi-lo)),busiest=Math.max(4,...pt.map(p=>p.games?.length||0)),bw=Math.max(1,Math.min(22,slot*.7));
   const grid=[lo,(lo+hi)/2,hi].map(e=>`<path d="M${L} ${y(e)}H${W-R}" stroke="#2a2a2a"/><text x="${L-8}" y="${y(e)+4}" text-anchor="end">${e}</text>`).join('');
-  box.innerHTML=`<svg role="img" aria-label="Rating over ${g.length} online games, from ${first} to ${me.elo}">${grid}<path d="M${v.map((e,i)=>x(i)+' '+y(e)).join('L')}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path id="hair" stroke="#777"/><circle id="dot" r="5" fill="#ffd447" stroke="#000" stroke-width="2" cx="${x(end)}" cy="${y(v[end])}"/><text x="${L}" y="${Hh-6}">Start</text>${end?`<text x="${W-R}" y="${Hh-6}" text-anchor="end">Game ${end}</text>`:''}</svg><div id="tip" hidden></div>`;
-  const s=box.firstChild,tip=$('tip');
-  s.onpointermove=e=>{
-    const i=Math.max(0,Math.min(end,Math.round((e.clientX-s.getBoundingClientRect().left-L)/((W-L-R)/(end||1)))));
-    $('hair').setAttribute('d',`M${x(i)} ${T}V${Hh-B}`);$('dot').setAttribute('cx',x(i));$('dot').setAttribute('cy',y(v[i]));
-    tip.hidden=false;tip.textContent=i?`${v[i]} after game ${i}: ${g[i-1].res.toLowerCase()}, ${g[i-1].opp}`:`${first} at the start`;
-    tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(i)-tip.offsetWidth/2))+'px';
+  const bars=byDay?pt.map((p,i)=>{let b=Hh-26;return[[p.w,'#4ade80'],[p.d,'#999'],[p.l,'#ff6b5e']].map(([n,c])=>{const q=n/busiest*46;b-=q;return n?`<rect x="${x(i)-bw/2}" y="${b}" width="${bw}" height="${q}" fill="${c}"/>`:''}).join('')+(p.t===dayPick?`<rect x="${x(i)-Math.max(bw,8)/2-2}" y="${T}" width="${Math.max(bw,8)+4}" height="${Hh-26-T}" fill="#ffd44722" stroke="#ffd447"/>`:'')}).join(''):'';
+  const marks=byDay?v.length<8?pt.map((p,i)=>[i,new Date(p.t).toLocaleDateString(undefined,{weekday:'short'}),'middle']):[[0,pt[0].name,'start'],[end>>1,pt[end>>1].name,'middle'],[end,'Today','end']]:[[0,'Start','start'],...(end?[[end,`Game ${end}`,'end']]:[])];
+  box.innerHTML=`<svg role="slider" tabindex="0" aria-label="Rating graph, use the left and right arrow keys" aria-valuemin="0" aria-valuemax="${end}" style="height:${Hh}px">${grid}${bars}<path d="M${v.map((e,i)=>x(i)+' '+y(e)).join('L')}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path id="hair" stroke="#777"/><circle id="dot" r="6" fill="#ffd447" stroke="#000" stroke-width="2"/>${marks.map(([i,t,a])=>`<text x="${a==='start'?L:a==='end'?W-R:x(i)}" y="${Hh-6}" text-anchor="${a}">${t}</text>`).join('')}</svg>`;
+  const s=box.firstChild;let at=end;
+  const tell=(a,n,rest)=>`<b>${a}</b> ${n?`<span class="${n>0?'up':'down'}">${plus(n)}</span> `:''}${rest}`;
+  const rest=()=>{
+    const all=pt.flatMap(p=>p.games||[]),net=pt.reduce((q,p)=>q+(p.gain||0),0),w=all.filter(g=>g.res==='Win').length;
+    at=end;$('hair').removeAttribute('d');$('dot').setAttribute('cx',x(end));$('dot').setAttribute('cy',y(v[end]));
+    $('gist').innerHTML=tell(me.elo,net,all.length?`${{7:'this week',30:'this month',all:'overall',g:'overall'}[span]}, ${many(w,'win')} in ${many(all.length,byDay?'game':'rated game')}`:'No games yet in this time');
   };
-  s.onpointerleave=chart;
+  const see=i=>{
+    at=Math.max(0,Math.min(end,i));const p=pt[at];$('hair').setAttribute('d',`M${x(at)} ${T}V${Hh-26}`);$('dot').setAttribute('cx',x(at));$('dot').setAttribute('cy',y(p.elo));
+    $('gist').innerHTML=tell(p.elo,p.gain,esc(p.name+(p.text?': '+p.text:'')));s.setAttribute('aria-valuenow',at);s.setAttribute('aria-valuetext',$('gist').textContent);
+  };
+  const idle=()=>{const k=dayPick?pt.findIndex(p=>p.t===dayPick):-1;k<0?rest():see(k)};
+  const pick=()=>{const p=pt[at];if(!byDay)return;dayPick=p.games.length&&p.t!==dayPick?p.t:0;gameList();const k=at;chart();$('chart').firstChild.look(k)};
+  const from=e=>see(Math.round((e.clientX-s.getBoundingClientRect().left-L)/slot-(byDay?.5:0)));
+  s.look=see;s.onpointerdown=s.onpointermove=from;s.onclick=e=>{from(e);pick()};
+  // A finger that lifts keeps what it was pointing at. A mouse that leaves goes back to the summary.
+  s.onpointerleave=e=>{if(e.pointerType==='mouse')idle()};
+  s.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();see(at+d)}else if(e.key==='Enter'){pick();$('chart').firstChild.focus()}};
+  idle();
 }
+$('span').onclick=e=>{const v=e.target.dataset.v;if(v){span=v;dayPick=0;gameList();chart()}};
+$('hall').onclick=()=>{dayPick=0;gameList();chart()};
 const ro=new ResizeObserver(chart);ro.observe($('chart'));
 $('hist').onclick=e=>{
   const i=e.target.closest('button')?.dataset.i,g=me.hist[i];if(!g)return;

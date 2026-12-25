@@ -565,7 +565,11 @@ const LADDER=[
 ['Oracle',2000,0,30,0,1500]
 ].map(([name,elo,...skill])=>({name,elo,skill}));
 const near=e=>LADDER.reduce((a,b,i)=>Math.abs(b.elo-e)<Math.abs(LADDER[a].elo-e)?i:a,0),ladder=()=>S.mode==='cpu'?LADDER[S.bot]:null;
-const botName=()=>ladder()?`${ladder().name} (bot, ${ladder().elo})`:LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot';
+// Names for those bots. firestore.rules keeps players from taking them, so change both together.
+const ALIAS='Soggy_Comet Turbo_Pretzel salty_turnip koala147 rustypanda Panda_Mig Walrus94 Waffle43 SneakyShark19 waffle413 rapidpenguin Mighty_Penguin Wicked_Muffin Pretzel90 frostyviking Wicked_Gecko Penguin_Cri Panda_Bit RapidFerret LazyPanda Remy_A panda514 StormyPanda69 frosty_falcon Penguin_Fer Toaster68 Tilda_G xRustyWalrus FrostyBadger wizard416 LuckyPretzel DizzyKoala spicy_bandit Turnip58 feral_moose Grumpy_Goblin Frosty_Comet salty_goblin raven621 Lorcan Raven_Diz DizzyBadger Turnip_Sne Salty_Panda Comet_Gol badger201 Gecko74 soggyhamster Comet75 mellownoodle frostyshark xStormyComet Isolde Rapid_Waffle TinyToaster Nico_F Wizard_Laz pickle574 Shark61 Yeti_Jol Muffin_Hid Pretzel91 Hamster_Sil xSneakyGoblin falcon765 xCrispyViking mellow_badger Turbo_Penguin WickedPretzel shady_panda WobblyViking84 Yorick Panda_Tin SaltyNoodle40 xCrispyComet xSleepyBandit Mabel_W xCrispyHamster spicy_goblin xCrispyWalrus SleepyMuffin83 lunar_pretzel SaltyCactus LunarMuffin Bramble Badger_Bit Wren_H RapidTurnip funkyturnip Lucky_Biscuit StormyWaffle FunkyKoala33 biscuit377 xWobblyKoala xSaltyShark moose924 lucky_falcon stormy_nugget xWobblyNugget TurboFerret67 golden_biscuit Otter65 RustyPenguin RustyBadger jollywalrus StormyNoodle nugget145 Kasper_V lazy_pickle spicy_waffle jollywizard Spicy_Yeti Umber Hidden_Badger Jolly_Comet Teodor SpicyBadger xLuckyWaffle SilentPenguin60 xLazyPenguin Grumpy_Biscuit cactus975 Feral_Badger Orla SpicyOtter23 StormyWalrus CrispyNugget35 waffle596 Saffron Walrus_Sal Koala59 Hamster80 Walrus27 Shady_Bandit penguin494 xSoggyBiscuit LunarPanda rusty_falcon silentmoose GrumpyToaster1 Oska Nugget_Fer xSneakyKoala grumpyferret Zephyr Marrow Vesper funkypretzel Noodle77 Pretzel38 lazy_pretzel Panda_Sle Soggy_Lobster Odette Milo_T Sneaky_Pretzel Wizard_Tin xSneakyFerret Jasper_L Viking83 Falcon16 cactus811 Falcon_Tur mighty_shark muffin828 Sneaky_Wizard moose162 Greta_S raven839 Grumpy_Moose TurboPanda Shady_Comet SpicyGecko Falcon89 Ember_J rusty_koala Pascal_R hiddenmoose WickedViking Goblin68 Comet95 goblin959 falcon559 mellowmuffin xSpicyMoose FeralFerret20 LuckyGecko77 Wicked_Ferret cosmictoaster SleepyKoala43 Cactus46 HiddenWizard StormyPenguin DizzyYeti82 mellowpanda FunkyNugget62 wobbly_muffin Pippin xHiddenWalrus xSpicyFalcon cosmicwalrus xWickedMoose LazyYeti HiddenOtter Cactus_Luc raven530 Fenwick Falcon_Wob xSaltyFerret Yeti_Sne FrostyHamster SilentLobster Brindle xTurboGecko stormy_falcon Gecko_Wob Biscuit65 Golden_Waffle shadyhamster HiddenPickle Hugo_B Crispy_Lobster Nimbus bitter_waffle SilentShark2 TinyWalrus FeralBandit7 jollypickle goblin338 Indra TurboShark13 Kiki_D MightyMuffin97 grumpy_noodle Cleo_P lunar_bandit TurboOtter48 shark877 ShadyKoala Dax_On Hamster64 HiddenLobster Gecko_Sle SoggyGecko84 xRapidViking Gecko_Bit xFeralToaster Quillon xWickedPenguin Bitter_Bandit WickedNoodle GoldenPretzel60 xHiddenKoala walrus538 Turbo_Bandit yeti524 xDizzyLobster stormymoose SneakyGecko lunar_ferret SneakyBandit feralshark silent_otter Salty_Muffin CosmicBadger Bandit_Diz Turnip_Tur Tovik jollygoblin xSleepyMoose noodle399 shark360 cactus896 wicked_badger FrostyCactus53 CrispyYeti xSneakyNoodle grumpy_pickle xFunkyWizard LunarMoose2 Spicy_Shark koala641 wicked_cactus mellowpickle BitterMuffin94 Zadie_M Felix_Q grumpyshark nugget817 xSleepyWizard wizard963 frostyotter MightyToaster Walrus22 Rook_Lee Juno_K xJollyShark Quinn_Z Lunar_Yeti SleepyBiscuit'.split(' ');
+// Deals the names in random order and only starts over once all have been used.
+function alias(){let d=get(LS,'minichess-names');if(!Array.isArray(d)||!d.length)d=ALIAS.map((_,i)=>i).sort(()=>Math.random()-.5);const n=ALIAS[d.pop()]||ALIAS[0];put(LS,'minichess-names',d);return n}
+const botName=()=>ladder()?`${S.alias||ladder().name} (bot, ${ladder().elo})`:LV[S.level][0].toUpperCase()+LV[S.level].slice(1)+' bot';
 const rows=()=>H[0].b.length/5,sq=s=>'abcde'[s%5]+(rows()-(s/5|0));
 // S is the game being shown. mode: cpu, two (one screen), net (friend online) or replay (an old game).
 // over: how the game ended when the board alone can't say. gain: rating change. logged: already in history.
@@ -944,6 +948,7 @@ const TAG=/^[A-Za-z0-9_]{3,16}$/,at=(...p)=>cloud.doc(cloud.db,...p);
 let palsOff=false; // the database doesn't have the rules for names and friends yet
 async function claim(n){
   if(!TAG.test(n)||n.toLowerCase()==='player')return'bad';
+  if(ALIAS.some(x=>x.toLowerCase()===n.toLowerCase()))return'taken';
   const low=n.toLowerCase(),old=me.name.toLowerCase(),t=(await cloud.getDoc(at('tags',low))).data();
   if(t&&t.uid!==user.uid)return'taken';
   const w=cloud.writeBatch(cloud.db);
@@ -1201,7 +1206,7 @@ async function challenge(p){
 const LOBBY=ID+'LOBBY',WAIT=8,code5=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n%31]).join('');
 let hunt=null;
 function endSeek(){if(!hunt)return;const h=hunt;hunt=null;clearInterval(h.tick);h.peer?.destroy();$('sfind').hidden=true}
-function botMatch(){const bot=near(me.elo);endSeek();fresh({mode:'cpu',bot,level:2,side:Math.random()<.5?'w':'b'})}
+function botMatch(){const bot=near(me.elo);endSeek();fresh({mode:'cpu',bot,alias:alias(),level:2,side:Math.random()<.5?'w':'b'})}
 async function seek(){
   endSeek();await known;stop();const h=hunt={t:Date.now(),slot:-1,turn:0},on=()=>hunt===h;
   show('menu');openDrop(true);flap('bot',false);flap('friend',false);flap('net',true);$('sfind').hidden=false;$('sfind').scrollIntoView({block:'nearest'});
@@ -1257,7 +1262,7 @@ $('copy').onclick=async()=>{
 const show=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 function stop(){job++;if(rjob){rjob.w?.terminate();rjob=null}busy=false;worker?.terminate();worker=null}
-function fresh(o={}){endSeek();endDare();stop();leave();closePromo();kept=null;if(!'cpu two'.includes(o.mode||S.mode))o.mode='cpu';S={mode:S.mode,side:S.side,level:S.level,bot:S.bot,s:shuffle(S.s),...o,moves:[],over:'',logged:false,gain:0};tip=null;ended=false;S.flip=S.mode==='cpu'&&S.side==='b';sel=null;build();draw();show('play')}
+function fresh(o={}){endSeek();endDare();stop();leave();closePromo();kept=null;if(!'cpu two'.includes(o.mode||S.mode))o.mode='cpu';S={mode:S.mode,side:S.side,level:S.level,bot:S.bot,alias:S.alias,s:shuffle(S.s),...o,moves:[],over:'',logged:false,gain:0};tip=null;ended=false;S.flip=S.mode==='cpu'&&S.side==='b';sel=null;build();draw();show('play')}
 $('cpu').onclick=()=>fresh({mode:'cpu',bot:null,...pick});
 $('two').onclick=()=>fresh({mode:'two'});
 $('again').onclick=()=>{

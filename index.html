@@ -49,6 +49,11 @@ button.main{background:#fff;color:#000;border-color:#fff;font-size:20px;font-wei
 .note{color:#ffd447}
 @media(max-width:359px){#level button{font-size:14px}#level{gap:6px}}
 #level button{padding-left:2px;padding-right:2px;min-width:0}#level small{display:block;color:inherit;opacity:.7}
+#ask{position:fixed;z-index:50;top:12px;left:50%;transform:translateX(-50%);width:min(94vw,420px);display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #666;border-radius:14px;background:#1c1c1c;box-shadow:0 8px 30px #000}#ask[hidden]{display:none}
+#ask div{flex:1;min-width:0;overflow-wrap:anywhere}#ask small{display:block;color:#bbb}#ask button{flex:none;width:52px;height:52px;padding:0;border:0;border-radius:12px;color:#fff;background:#d8342a}#ask #askyes{background:#1f9d4d}#ask svg{width:28px;height:28px;display:block;margin:auto}
+.pals{display:grid;gap:8px}.pal{display:flex;align-items:center;gap:8px;border:1px solid #333;border-radius:10px;padding:8px 8px 8px 12px}.pal>div{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}.pal small{display:block;font-weight:400;color:#aaa}.pal .on{color:#4ade80}
+.pal button{flex:none;font-size:14px;padding:6px 10px}.pal .y{background:#1f9d4d;border-color:#1f9d4d}.pal .n{background:#d8342a;border-color:#d8342a}
+.addpal .row button,#nsave{flex:none}.addpal small,#nmsg{display:block;margin-top:6px}.addpal small:empty,#nmsg:empty{display:none}#nform label{margin-bottom:6px}#snet>button{font-size:17px;min-height:52px}
 .clk{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:6px;background:#222}.clk.low{background:#f0442e;color:#fff}.clk:empty{display:none}
 #getapp{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:#ccc}#getapp[hidden]{display:none}
 #howto{width:min(100%,520px);margin-bottom:20px}#howto ol{margin:0;padding-left:22px;display:grid;gap:8px}
@@ -159,19 +164,22 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <section id="menu"><div class="board demo" aria-hidden="true"></div>
 <button class="main" id="go" aria-expanded="false" aria-controls="drop">Play</button>
 <div id="drop" hidden><button id="resume" hidden>Resume game</button>
-<button id="ofind">Find a match</button>
+<button id="onet" aria-expanded="false">Play online</button>
+<div class="sub" id="snet" hidden><button id="ofind">Find a match</button>
 <div class="sub" id="sfind" hidden><b id="ftext" role="status"></b><small>If nobody turns up in 8 seconds, you get a bot around your level. Whoever you meet sees your name and rating.</small><div class="row"><button id="fbot">Play a bot now</button><button id="fstop">Cancel</button></div></div>
+<button id="ofriend" aria-expanded="false">Challenge a friend</button>
+<div class="sub" id="sfriend" hidden>
+<p id="offline" hidden>Playing on two devices only works on the game's own website: <a style="color:#fff" href="https://nolimitalex.github.io/mini-chess/">nolimitalex.github.io/mini-chess</a></p>
+<div id="online" class="stack" style="display:grid;gap:14px"><p id="asked" hidden>Your friend invited you to a game. Press Join when you're ready.</p><div id="unrated" class="stack" style="display:grid;gap:10px"><button id="login2" disabled>Sign in with Google</button><small>Sign in for rated games. You can still play without it, just unrated.</small></div><div class="stack" id="mypals"><div class="pals"></div><form class="addpal"><div class="row"><input maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Their username" aria-label="Username to add"><button>Add friend</button></div><small role="status"></small></form></div>
+<b id="orlink">Or play with a link, no account needed</b><button id="host">Create a game link</button>
+<form id="jf"><label for="jc">Got a code from a friend?</label><div class="row" style="margin-top:6px"><input id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="AB2CD"><button>Join</button></div></form></div>
+</div>
+</div>
 <button id="obot" aria-expanded="false">Play against a bot</button>
 <div class="sub" id="sbot" hidden>
 <fieldset><legend>Level</legend><div class="row" id="level"><button data-v="4">Stupid<small>200</small></button><button data-v="1">Easy<small>400</small></button><button data-v="2">Medium<small>1230</small></button><button data-v="3">Hard<small>2000</small></button></div></fieldset>
 <fieldset><legend>Your colour</legend><div class="row" id="side"><button data-v="w">White</button><button data-v="b">Black</button></div></fieldset>
 <small>Bot games are saved to your history but don't change your rating.</small><button class="main" id="cpu">Start</button></div>
-<button id="ofriend" aria-expanded="false">Play against a person</button>
-<div class="sub" id="sfriend" hidden>
-<p id="offline" hidden>Playing on two devices only works on the game's own website: <a style="color:#fff" href="https://nolimitalex.github.io/mini-chess/">nolimitalex.github.io/mini-chess</a></p>
-<div id="online" class="stack" style="display:grid;gap:14px"><p id="asked" hidden>Your friend invited you to a game. Press Join when you're ready.</p><div id="unrated" class="stack" style="display:grid;gap:10px"><button id="login2" disabled>Sign in with Google</button><small>Sign in for rated games. You can still play without it, just unrated.</small></div><button class="main" id="host">Create a game</button>
-<form id="jf"><label for="jc">Got a code from a friend?</label><div class="row" style="margin-top:6px"><input id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="AB2CD"><button>Join</button></div></form></div>
-</div>
 <button id="two">Pass and play</button></div>
 <button id="getapp" hidden>Get the app</button>
 <div id="howto" class="sub" hidden><b>Put Mini chess on your home screen</b><ol></ol><small></small></div></section>
@@ -196,12 +204,14 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <div><h2>No castling</h2><p>The king has to walk.</p></div>
 <div><h2>Draws</h2><p>Stalemate, the same position three times, 50 moves each without a capture or pawn move, or too few pieces left to checkmate.</p></div>
 <div><h2>Find a match</h2><p>Pairs you with whoever else is searching right now. You get 90 seconds for each move, and running out loses the game. If nobody turns up you play a bot near your rating instead, and it always says it's a bot.</p></div>
+<div><h2>Friends</h2><p>Signed-in players have a username nobody else can take. Add a friend by theirs, and once they accept you can challenge each other. They need to have the game open to see it.</p></div>
 <div><h2>Rating</h2><p>You start at 500. Only games against people count, and only when both players are signed in. Bots never change your rating, even the ones you get when matchmaking finds nobody. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div>
 <div><h2>Game review</h2><p>After a game, press Game review. Every move is compared with the engine's best one, by how much it lowered your chance of winning.</p><div id="key" class="stack" style="margin-top:10px"></div></div></div></section>
-<section id="profile" hidden><div id="who"><div id="acct" class="stack" hidden><button class="main" id="login" disabled>Sign in with Google</button><button id="logout" hidden>Sign out</button><small id="acctmsg"></small></div><label>Name<input id="name" maxlength="20" autocomplete="off"></label>
-<div><span>Rating</span><div id="elo"></div></div><div id="stats"></div><div><h2>Badges</h2><div id="badges"></div><div id="bmsg"><span>Tap a badge to see how to get it. Tap one you have to wear it next to your name.</span></div></div></div>
+<section id="profile" hidden><div id="who"><div id="acct" class="stack" hidden><button class="main" id="login" disabled>Sign in with Google</button><button id="logout" hidden>Sign out</button><small id="acctmsg"></small></div><form id="nform"><label for="name">Username</label><div class="row"><input id="name" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="nsave" hidden>Save</button></div><small id="nmsg" role="status"></small></form>
+<div><span>Rating</span><div id="elo"></div></div><div id="stats"></div><div class="stack"><h2>Friends</h2><div class="pals" data-full="1"></div><form class="addpal"><div class="row"><input maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Their username" aria-label="Username to add"><button>Add friend</button></div><small role="status"></small></form></div><div><h2>Badges</h2><div id="badges"></div><div id="bmsg"><span>Tap a badge to see how to get it. Tap one you have to wear it next to your name.</span></div></div></div>
 <div><h2>Progress</h2><div id="chart"></div><h2 style="margin-top:26px">Game history</h2><ol id="hist"></ol></div></section>
 </main>
+<div id="ask" role="alertdialog" aria-live="assertive" aria-labelledby="askt" hidden><div><b id="askt"></b><small></small></div><button id="askno" aria-label="No"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><button id="askyes" aria-label="Yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13L10 19L20 6"/></svg></button></div>
 <script id="engine">
 // Board: 30 chars in an array, 5 files by 6 rows, index 0 = a6, 29 = e1. Uppercase is White, '.' is empty.
 // b.ep is the square a pawn just skipped, set only when an enemy pawn stands ready to take it.
@@ -562,6 +572,7 @@ const rows=()=>H[0].b.length/5,sq=s=>'abcde'[s%5]+(rows()-(s/5|0));
 let S={mode:'cpu',s:shuffle(),side:'w',level:2,moves:[],flip:false,over:'',logged:false,gain:0},pick={side:'w',level:2};
 let me={name:'Player',elo:FIRST,hist:[],board:'mono',set:'classic'},kept=null;
 let gained=[],ended=true,pop=false,hinting=false,tip=null; // game-over popup and hint state
+let re=''; // rematch: 'mine' once asked for, 'no' once turned down
 let user=null,cloud=null; // the signed-in player, and the Firebase functions once loaded
 let H,sel=null,busy=false,worker=null,job=0,drag=null,skip=false,pend=null,look=null;
 const svg=(c,set=me.set)=>`<svg class="${isW(c)?'w':'b'}" ${attrs}>${SETS[set][1](c.toLowerCase())}</svg>`;
@@ -644,13 +655,13 @@ function draw(){
     e.style.touchAction=ready()&&own(c,w)?'none':'';
     e.setAttribute('aria-label',sq(s)+(c==='.'?' empty':` ${isW(c)?'white':'black'} ${NAME[c.toLowerCase()]}`)+(to?', can move here':''));
   });
-  $('status').textContent=!live?at?`Move ${at} of ${H.length-1}`:rv?'Game review':'Start of the game':end||(S.mode==='net'&&link!=='on'?S.match&&!S.foe?'Found someone. Connecting':S.match?LINK[link].replace('your friend to join','the other player').replace('your friend','the other player'):LINK[link]:busy?'Bot is thinking':`${w?'White':'Black'} to move${chk?', in check':''}`);
+  $('status').textContent=!live?at?`Move ${at} of ${H.length-1}`:rv?'Game review':'Start of the game':end||(S.mode==='net'&&link!=='on'?S.match&&!S.foe?'Found someone. Connecting':S.match||S.direct?LINK[link].replace('your friend to join','the other player').replace('your friend','the other player'):LINK[link]:busy?'Bot is thinking':`${w?'White':'Black'} to move${chk?', in check':''}`);
   $('undo').disabled='net replay'.includes(S.mode)||!S.moves.length||(S.mode==='cpu'&&S.side==='b'&&S.moves.length<2);
   $('resign').disabled=!!end||S.mode==='net'&&!S.foe;
-  $('again').textContent=S.mode==='net'||end&&S.mode!=='replay'?'Rematch':'New game';$('again').disabled=S.mode==='net'&&(!end||link!=='on');
+  $('again').textContent=re==='mine'?'Waiting...':re==='no'?'Declined':S.mode==='net'||end&&S.mode!=='replay'?'Rematch':'New game';$('again').disabled=!!re||S.mode==='net'&&(!end||link!=='on');
   $('gain').hidden=!live||!(S.gain||S.mode==='net'&&S.foe&&!S.rated);
   $('gain').textContent=S.mode==='net'&&!S.rated?'Unrated game. Both players need to sign in for rated.':`${S.gain>0?'+':''}${S.gain} rating. You're at ${me.elo}.`;
-  $('invite').hidden=S.mode!=='net'||!S.host||!!S.foe||!!S.match;$('code').textContent=S.code||'';$('prev').disabled=!at;$('next').disabled=live;
+  $('invite').hidden=S.mode!=='net'||!S.host||!!S.foe||!!S.match||!!S.direct;$('code').textContent=S.code||'';$('prev').disabled=!at;$('next').disabled=live;
   const took={w:'',b:''};
   S.moves.slice(0,at).forEach((m,i)=>{const b=H[i].b,c=takesEp(b,m.f,m.t)?isW(b[m.f])?'p':'P':b[m.t];if(c!=='.')took[isW(c)?'b':'w']+=svg(c)});
   const worth=b.reduce((v,c)=>v+(c==='.'?0:{p:1,n:3,b:3,r:5,q:9,k:0}[c.toLowerCase()]*(isW(c)?1:-1)),0);
@@ -674,7 +685,7 @@ function draw(){
     k[1].textContent=end.startsWith('Draw')?'Draw':S.mode==='two'?end.split('. ')[1]:won?'You win':'You lose';
     k[2].textContent=(end.startsWith('Draw')?end.replace(/^Draw(,| by)? ?/,'By ').replace('By not','Not').replace('By 50','50'):end.split('. ')[0])+(S.gain?`. ${S.gain>0?'+':''}${S.gain} rating, now ${me.elo}`:'');
     $('newb').hidden=!gained.length;$('newb').innerHTML=gained.slice(0,3).map(medal).join('')+(gained.length>1?`${gained.length} new badges`:gained.length?'New badge: '+BADGES[gained[0]][0]:'');
-    $('oreview').hidden=S.moves.length<2;$('oagain').disabled=$('again').disabled;
+    $('oreview').hidden=S.moves.length<2;$('oagain').disabled=$('again').disabled;$('oagain').textContent=$('again').textContent;
   }
   $('hint').disabled=!ready()||S.mode==='net'||hinting;$('hint').lastChild.data=hinting?'Thinking':'Hint';
   if(tip&&tip.n===at&&live)arrow(tip.m);
@@ -798,9 +809,10 @@ function route(){
   if(v==='play')computer();
 }
 function openDrop(o){$('drop').hidden=!o;$('go').setAttribute('aria-expanded',o)}
-function openSub(n){endSeek();for(const k of['bot','friend']){const o=k===n&&$('s'+k).hidden;$('s'+k).hidden=!o;$('o'+k).setAttribute('aria-expanded',o);if(o)$('s'+k).scrollIntoView({block:'nearest'})}}
+const flap=(k,o)=>{$('s'+k).hidden=!o;$('o'+k).setAttribute('aria-expanded',o);if(o)$('s'+k).scrollIntoView({block:'nearest'})};
+function openSub(n){endSeek();const o=$('s'+n).hidden;if(n==='friend'){flap('net',true);if(o)freshPals()}else flap(n==='bot'?'net':'bot',false);flap(n,o)}
 $('go').onclick=()=>{openDrop($('drop').hidden);if(!$('drop').hidden)$('drop').scrollIntoView({block:'nearest'})};
-$('obot').onclick=()=>openSub('bot');$('ofriend').onclick=()=>openSub('friend');
+$('obot').onclick=()=>openSub('bot');$('ofriend').onclick=()=>openSub('friend');$('onet').onclick=()=>openSub('net');
 for(const[a,b]of[['t1','t2'],['t2','t1']])$(a).onclick=()=>{$(a).setAttribute('aria-pressed',true);$(b).setAttribute('aria-pressed',false);$('look').hidden=a==='t2';$('look').style.display=a==='t2'?'none':'';$('rules').hidden=a!=='t2'};
 
 // Badges. Earned ones are worked out from the history, plus flags set by the review. OG is for accounts made before the date below.
@@ -873,7 +885,7 @@ $('badges').onclick=e=>{
 // This config only names the project, it isn't a secret. firestore.rules decides who can write what.
 const FIREBASE={apiKey:'AIzaSyBE0zHCgU4y8Sqz82xKblDIWtCAxHDEJkA',authDomain:'mini-chess-68e04.firebaseapp.com',projectId:'mini-chess-68e04',storageBucket:'mini-chess-68e04.firebasestorage.app',messagingSenderId:'673697120714',appId:'1:673697120714:web:bfcd9f70016eafcb0b0f33'};
 const SDK=self.FB_SDK||'https://www.gstatic.com/firebasejs/13.5.1/';
-let nameJob=0,note='';
+let note='';
 const say=t=>{note=t;acct()};
 function acct(){
   $('acct').hidden=self!==top;$('login').hidden=!!user;$('logout').hidden=!user;$('unrated').style.display=user?'none':'grid';
@@ -897,8 +909,8 @@ const look2=()=>({board:me.board,set:me.set});
 async function signed(u){
   if(u?.uid===user?.uid)return;
   note='';
-  if(!u){user=null;const g=get(LS,'minichess-me')||{};me={name:String(g.name||'Player'),elo:FIRST,hist:Array.isArray(g.hist)?g.hist:[],...look2(),...local()};refresh();return}
-  say('Signing you in...');
+  if(!u){user=null;watch();const g=get(LS,'minichess-me')||{};me={name:String(g.name||'Player'),elo:FIRST,hist:Array.isArray(g.hist)?g.hist:[],...look2(),...local()};refresh();return}
+  say('Signing you in...');let want='';
   try{
     const{doc,collection,getDoc,getDocs,query,orderBy,limit,writeBatch,db}=cloud,ref=doc(db,'users',u.uid),games=collection(ref,'games');
     const s=await getDoc(ref);
@@ -906,13 +918,13 @@ async function signed(u){
       const h=await getDocs(query(games,orderBy('t','desc'),limit(200)));
       me={name:s.data().name,elo:s.data().elo,hist:h.docs.map(d=>unpackG(d.data())).reverse(),...look2()};
     }else{
-      const name=(me.name!=='Player'?me.name:(u.displayName||'Player').split(' ')[0]).slice(0,20)||'Player';
+      const name='Player';want=me.name!=='Player'?me.name:(u.displayName||'Player').split(' ')[0];
       const hist=me.hist.map(g=>({...g,rated:false,gain:0,elo:FIRST})),w=writeBatch(db);
       w.set(ref,{name,elo:FIRST,rated:0});for(const g of hist)w.set(doc(games),packG(g));
       await w.commit();
       me={name,elo:FIRST,hist,...look2()};put(LS,'minichess-me',{...me,name:'Player',hist:[]});
     }
-    user=u;note='';Object.assign(me,local());
+    user=u;note='';Object.assign(me,local());await settle(want||me.name);watch();
   }catch(e){console.warn(e);user=null;say("Signed in, but your account couldn't be loaded. Playing unrated for now.");return}
   refresh();
 }
@@ -927,7 +939,37 @@ async function record(g){
     w.set(doc(collection(mydoc(),'games')),packG(g));await w.commit();
   }catch(e){console.warn(e);say("Your last game couldn't be saved to your account.")}
 }
-async function rename(){if(user)try{await cloud.updateDoc(mydoc(),{name:me.name})}catch(e){console.warn(e);say("Your new name couldn't be saved.")}}
+// Usernames. tags/<name in lower case> says who owns a name, and the database rules allow one owner per name and one name per player.
+const TAG=/^[A-Za-z0-9_]{3,16}$/,at=(...p)=>cloud.doc(cloud.db,...p);
+let palsOff=false; // the database doesn't have the rules for names and friends yet
+async function claim(n){
+  if(!TAG.test(n)||n.toLowerCase()==='player')return'bad';
+  const low=n.toLowerCase(),old=me.name.toLowerCase(),t=(await cloud.getDoc(at('tags',low))).data();
+  if(t&&t.uid!==user.uid)return'taken';
+  const w=cloud.writeBatch(cloud.db);
+  if(!t)w.set(at('tags',low),{uid:user.uid});
+  if(old!==low&&TAG.test(old)&&(await cloud.getDoc(at('tags',old))).data()?.uid===user.uid)w.delete(at('tags',old));
+  w.update(mydoc(),{name:n});
+  // Refused although it looked free: someone else took it in that same moment.
+  try{await w.commit()}catch(e){const x=(await cloud.getDoc(at('tags',low))).data();if(x&&x.uid!==user.uid)return'taken';throw e}
+  me.name=n;save();return'ok';
+}
+// After signing in: keep the name if it's ours, claim it if it's free, or add a number if someone else has it.
+async function settle(want){
+  try{
+    const n=want.normalize('NFKD').replace(/[^A-Za-z0-9_]/g,'').slice(0,12)||'Player';
+    if(TAG.test(want)&&(await cloud.getDoc(at('tags',want.toLowerCase()))).data()?.uid===user.uid&&want===me.name)return;
+    for(const x of[TAG.test(want)?want:n,n+(1000+Math.random()*9000|0),n+(1000+Math.random()*9000|0)])
+      if(await claim(x)==='ok'){if(x!==want)$('nmsg').textContent=`Your username is ${x} for now. ${want==='Player'?'':'The one you had was taken or had characters that aren\'t allowed. '}Pick any free one here.`;return}
+  }catch(e){console.warn(e);if(e.code==='permission-denied')palsOff=true}
+}
+$('nform').onsubmit=async e=>{
+  e.preventDefault();if(!user)return;const n=$('name').value.trim(),m=$('nmsg');if(n===me.name){m.textContent='';return}
+  $('nsave').disabled=true;m.textContent='Checking...';
+  try{const x=await claim(n);m.textContent={ok:`${n} is yours. Nobody else can use it.`,taken:`${n} is taken. Try another one.`,bad:'Use 3 to 16 letters, numbers or underscores.'}[x];if(x==='ok')draw()}
+  catch(e){console.warn(e);m.textContent=palsOff?"Usernames aren't switched on yet.":"That didn't save. Someone may have just taken it, so try again."}
+  $('nsave').disabled=false;
+};
 $('login').onclick=$('login2').onclick=async()=>{
   const p=new cloud.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await cloud.signInWithPopup(cloud.auth,p)}
@@ -942,10 +984,10 @@ $('logout').onclick=()=>cloud.signOut(cloud.auth);
 let known;
 
 // Profile: name, rating, graph, history.
-$('name').oninput=e=>{me.name=e.target.value.trim()||'Player';save();draw();clearTimeout(nameJob);nameJob=setTimeout(rename,800)};
+$('name').oninput=e=>{if(user)return;me.name=e.target.value.trim()||'Player';save();draw()};
 const day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
 function profile(){
-  if(document.activeElement!==$('name'))$('name').value=me.name;
+  if(document.activeElement!==$('name'))$('name').value=me.name;$('nsave').hidden=!user;freshPals();
   $('elo').textContent=me.elo;
   badges();
   const n=k=>me.hist.filter(g=>g.res===k).length;
@@ -983,9 +1025,10 @@ $('offline').hidden=ONLINE;if(!ONLINE)$('online').style.display='none';
 let peer=null,conn=null,link='wait',netJob=0;
 const ID='minichess5x6-',GID=get(SS,'minichess-id')||Math.random().toString(36).slice(2);put(SS,'minichess-id',GID);
 const lib=()=>self.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+const foeName=d=>String(d.name||'Friend').slice(0,20)+(d.signed?'':' (guest)');
 const send=o=>{try{if(conn?.open)conn.send(o)}catch{}};
 const setLink=l=>{link=l;draw()};
-function leave(){netJob++;const p=peer;peer=conn=null;p?.destroy()}
+function leave(){re='';unask('re');netJob++;const p=peer;peer=conn=null;p?.destroy()}
 const pack=()=>({signed:!!user,rated:!!S.rated,g:S.g,s:S.s,moves:S.moves,over:S.over,name:me.name,elo:me.elo,badge:worn()});
 async function connect(){
   leave();const id=netJob;setLink(S.host?'wait':'find');
@@ -1008,7 +1051,7 @@ async function connect(){
     if(d?.t==='hi'){
       if(S.guest&&S.guest!==d.id){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
       S.guest=String(d.id);if(conn!==c){const o=conn;conn=c;o?.close()}
-      S.foe=String(d.name||'Friend').slice(0,20);S.foeElo=+d.elo||FIRST;S.foeBadge=Object.hasOwn(BADGES,d.badge)?d.badge:'';if(d.g===0||!S.moves.length&&!d.moves?.length)S.rated=!!user&&!!d.signed;S.foeIn=!!d.signed;adopt(d);link='on';
+      S.foe=foeName(d);S.foeElo=+d.elo||FIRST;S.foeBadge=Object.hasOwn(BADGES,d.badge)?d.badge:'';if(d.g===0||!S.moves.length&&!d.moves?.length)S.rated=!!user&&!!d.signed;S.foeIn=!!d.signed;adopt(d);link='on';
       send({t:'state',side:S.side==='w'?'b':'w',...pack()});draw();return;
     }
     if(conn===c)hear(d);
@@ -1034,8 +1077,8 @@ function hear(d){
   if(S.mode!=='net'||!d)return;
   if(d.t==='full'){link='full';draw()}
   else if(d.t==='state'&&!S.host){
-    if(d.g!==S.g){Object.assign(S,{g:d.g,s:isRank(d.s)?d.s:'',moves:[],over:'',logged:false,gain:0});S.side=d.side==='w'?'w':'b';S.flip=S.side==='b'}
-    S.foe=String(d.name||'Friend').slice(0,20);S.foeElo=+d.elo||FIRST;S.foeBadge=Object.hasOwn(BADGES,d.badge)?d.badge:'';S.rated=!!d.rated&&!!user;sel=null;const n=S.moves.length;adopt(d);link='on';draw();
+    if(d.g!==S.g){re='';unask('re');Object.assign(S,{g:d.g,s:isRank(d.s)?d.s:'',moves:[],over:'',logged:false,gain:0});S.side=d.side==='w'?'w':'b';S.flip=S.side==='b'}
+    S.foe=foeName(d);S.foeElo=+d.elo||FIRST;S.foeBadge=Object.hasOwn(BADGES,d.badge)?d.badge:'';S.rated=!!d.rated&&!!user;sel=null;const n=S.moves.length;adopt(d);link='on';draw();
     if(S.moves.length>n)send({t:'ok'});
   }
   else if(d.t==='move'&&d.g===S.g&&d.n===S.moves.length&&!human()&&!result()){
@@ -1043,18 +1086,115 @@ function hear(d){
     if(m)go(m,true);
   }
   else if(d.t==='resign'&&d.g===S.g&&!result()){S.over=`${mine()==='White'?'Black':'White'} ${d.late?'ran out of time':'resigned'}. ${mine()} wins`;sel=null;closePromo();draw()}
-  else if(d.t==='again'&&S.host&&result()){S.foeIn=!!d.signed;rematch()}
+  else if(d.t==='again'&&result()){
+    S.foeIn=!!d.signed;if(re==='mine')agree();
+    else ask({key:'re',text:`${S.foe} wants a rematch`,yes:agree,no:()=>send({t:'no'})});
+  }
+  else if(d.t==='yes'&&S.host&&re==='mine'&&result()){S.foeIn=!!d.signed;rematch()}
+  else if(d.t==='no'&&re==='mine'){re='no';draw()}
 }
+// Either player asks and the other has to agree. The host then deals the new game.
+function wantRematch(){re='mine';unask('re');send({t:'again',signed:!!user});draw()}
+function agree(){if(S.host)rematch();else send({t:'yes',signed:!!user})}
 function rematch(){
-  if(!S.host){send({t:'again',signed:!!user});return}
+  re='';unask('re');
   Object.assign(S,{g:S.g+1,s:shuffle(S.s),rated:!!user&&!!S.foeIn,moves:[],over:'',logged:false,gain:0,side:S.side==='w'?'b':'w'});S.flip=S.side==='b';
   sel=null;closePromo();build();send({t:'state',side:S.side==='w'?'b':'w',...pack()});draw();
 }
 function netGame(o){
-  endSeek();stop();closePromo();kept=null;
+  endSeek();endDare();for(const k of[...asks.keys()])if(k[0]==='c')unask(k);stop();closePromo();kept=null;
   S={mode:'net',s:shuffle(S.s),level:S.level,moves:[],flip:false,over:'',logged:false,gain:0,rated:false,g:1,side:'w',foe:'',...o};
   $('asked').hidden=true;$('host').hidden=false;$('jc').value='';$('jf').querySelector('button').className='';
   sel=null;build();show('play');connect();
+}
+// Small popup with a red cross and a green tick. Several can queue up, the first one shows.
+const asks=new Map();
+function ask(o){asks.set(o.key,o);if(o.ms)setTimeout(()=>{if(asks.get(o.key)===o)unask(o.key)},o.ms);showAsk()}
+function unask(k){if(asks.delete(k))showAsk()}
+function showAsk(){const o=asks.values().next().value;$('ask').hidden=!o;if(o){$('askt').textContent=o.text;$('ask').querySelector('small').textContent=o.sub||''}}
+for(const[id,f]of[['askyes','yes'],['askno','no']])$(id).onclick=()=>{const o=asks.values().next().value;if(o){unask(o.key);o[f]()}};
+// Friends and challenges live in Firestore, so they need an account. The game itself still runs directly between the two browsers.
+const people={},told=new Set(),DARE=45e3;
+let pals=[],ears=[],dare=null,beatAt=0;
+const oops=e=>{console.warn(e);if(e.code==='permission-denied')palsOff=true;drawPals()};
+function watch(){
+  for(const f of ears)f();ears=[];pals=[];told.clear();endDare();for(const k of[...asks.keys()])if(k!=='re')unask(k);drawPals();
+  if(!user||palsOff)return;
+  const{collection,query,where,onSnapshot,db}=cloud,my=user.uid;
+  ears.push(onSnapshot(query(collection(db,'friends'),where('ids','array-contains',my)),s=>{
+    pals=s.docs.map(d=>{const x=d.data();return{id:d.id,uid:x.ids.find(i=>i!==my),ok:x.ok,mine:x.from===my}});freshPals();
+  },oops),onSnapshot(query(collection(db,'challenges'),where('to','==',my)),async s=>{
+    const live=s.docs.filter(d=>d.data().state==='sent'&&Date.now()-(d.data().t?.toMillis()||0)<DARE),keys=live.map(d=>'c'+d.id+d.data().code);
+    for(const k of[...asks.keys()])if(k[0]==='c'&&!keys.includes(k))unask(k);
+    for(const d of live){
+      const x=d.data(),k='c'+d.id+x.code,answer=state=>cloud.updateDoc(d.ref,{state});if(told.has(k))continue;told.add(k);
+      if(S.mode==='net'&&S.foe&&!result()&&link==='on'){answer('busy').catch(oops);continue}
+      const p=await person(x.from);if(user?.uid!==my)return;
+      ask({key:k,text:`${p.name} challenges you`,sub:`Rating ${p.elo}`,ms:DARE,no:()=>answer('no').catch(oops),
+        yes:()=>answer('yes').then(()=>setTimeout(()=>netGame({host:false,code:x.code,side:'b',flip:true,g:0,direct:true}),1200),e=>{console.warn(e);palSay('That challenge is gone.')})});
+    }
+  },oops));
+  beat(true);
+}
+// Tells friends we're around: every 2 minutes while the page is open and visible.
+function beat(now){if(!user||palsOff||document.hidden||!now&&Date.now()-beatAt<115e3)return;beatAt=Date.now();cloud.updateDoc(mydoc(),{seen:cloud.serverTimestamp()}).catch(()=>{})}
+setInterval(beat,2e4);document.addEventListener('visibilitychange',()=>beat());
+async function person(uid,max=6e4){
+  const p=people[uid];if(p&&Date.now()-p.at<max)return p;
+  const d=(await cloud.getDoc(at('users',uid)).catch(()=>null))?.data();
+  return people[uid]=d?{name:d.name,elo:d.elo,seen:d.seen?.toMillis()||0,at:Date.now()}:p||{name:'Someone',elo:FIRST,seen:0,at:0};
+}
+async function freshPals(){
+  drawPals();if(!user||palsOff)return;const my=user.uid;
+  await Promise.all(pals.map(p=>person(p.uid,2e4)));if(user?.uid!==my)return;drawPals();
+  for(const k of[...asks.keys()])if(k[0]==='f'&&!pals.some(p=>'f'+p.id===k&&!p.ok))unask(k);
+  for(const p of pals)if(!p.ok&&!p.mine&&!told.has(p.id)){told.add(p.id);ask({key:'f'+p.id,text:`${people[p.uid].name} wants to be friends`,sub:`Rating ${people[p.uid].elo}`,ms:2e4,yes:()=>befriend(p),no:()=>unfriend(p)})}
+}
+const befriend=p=>cloud.updateDoc(at('friends',p.id),{ok:true}).catch(oops),unfriend=p=>cloud.deleteDoc(at('friends',p.id)).catch(oops);
+const palSay=t=>{for(const e of document.querySelectorAll('.addpal small'))e.textContent=t};
+function drawPals(){
+  $('mypals').hidden=!user;for(const f of document.querySelectorAll('.addpal'))f.hidden=!user||palsOff;
+  const about=p=>{const x=people[p.uid]||{name:'...',elo:'',seen:0},on=Date.now()-x.seen<3e5;return{...p,...x,on}};
+  const l=pals.map(about).sort((a,b)=>(a.ok-b.ok)||(b.on-a.on)||a.name.localeCompare(b.name));
+  for(const box of document.querySelectorAll('.pals')){
+    const full=box.dataset.full;
+    box.innerHTML=!user?`<small>${ONLINE?'Sign in to add friends and challenge them.':'Friends only work on the game\'s own website.'}</small>`:palsOff?"<small>Friends aren't switched on yet.</small>":l.map(p=>{
+      const b=(a,t,c='',al='')=>`<button data-pal="${esc(p.id)}" data-a="${a}" class="${c}"${al?` aria-label="${al} ${esc(p.name)}"`:''}>${t}</button>`,wait=dare?.uid===p.uid;
+      return`<div class="pal"><div>${esc(p.name)}<small>${p.ok?`${p.elo}, <span class="${p.on?'on':''}">${p.on?'online':'offline'}</span>`:p.mine?'Friend request sent':'Wants to be friends'}</small></div>${p.ok?wait?b('stop','Cancel'):b('dare','Challenge')+(full?b('gone','Remove'):''):p.mine?b('no','Cancel'):b('no','✕','n','Decline')+b('yes','✓','y','Accept')}</div>`}).join('')||'<small>No friends yet. Add someone by their username.</small>';
+  }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pal]'),p=b&&pals.find(p=>p.id===b.dataset.pal);if(!p)return;const a=b.dataset.a;
+  if(a==='yes'||a==='no')unask('f'+p.id);
+  if(a==='yes')befriend(p);else if(a==='no')unfriend(p);else if(a==='dare')challenge(p);else if(a==='stop'){endDare();palSay('')}
+  else if(b.textContent==='Sure?')unfriend(p);else{b.textContent='Sure?';setTimeout(drawPals,3000)}
+});
+for(const f of document.querySelectorAll('.addpal'))f.onsubmit=async e=>{
+  e.preventDefault();const i=f.querySelector('input'),n=i.value.trim(),low=n.toLowerCase();if(!n||!user)return;
+  if(!TAG.test(n))return palSay('Usernames are 3 to 16 letters, numbers or underscores.');
+  try{
+    const uid=(await cloud.getDoc(at('tags',low))).data()?.uid,p=pals.find(p=>p.uid===uid);
+    if(!uid)return palSay(`There's nobody called ${n}.`);
+    if(uid===user.uid)return palSay("That's you.");
+    if(p?.ok)return palSay(`You're already friends with ${n}.`);
+    if(p?.mine)return palSay(`You already asked ${n}.`);
+    if(p){unask('f'+p.id);await befriend(p)}
+    else{const ids=[uid,user.uid].sort();await cloud.setDoc(at('friends',ids.join('_')),{ids,from:user.uid,ok:false})}
+    i.value='';palSay(p?`You and ${n} are friends now.`:`Friend request sent to ${n}.`);
+  }catch(e){console.warn(e);palSay("That didn't work. Try again.")}
+};
+function endDare(){if(!dare)return;const d=dare;dare=null;clearTimeout(d.timer);d.off?.();cloud.deleteDoc(d.ref).catch(()=>{});drawPals()}
+async function challenge(p){
+  endDare();endSeek();const name=people[p.uid]?.name||'Your friend',code=code5(),d=dare={uid:p.uid,ref:at('challenges',user.uid+'_'+p.uid)},over=t=>{if(dare===d){endDare();palSay(t)}};
+  palSay(`Waiting for ${name} to answer.`);drawPals();
+  try{await cloud.setDoc(d.ref,{from:user.uid,to:p.uid,code,t:cloud.serverTimestamp(),state:'sent'})}catch(e){console.warn(e);return over("The challenge couldn't be sent. Try again.")}
+  if(dare!==d){cloud.deleteDoc(d.ref).catch(()=>{});return}
+  d.timer=setTimeout(()=>over(`${name} didn't answer.`),DARE);
+  d.off=cloud.onSnapshot(d.ref,s=>{
+    const x=s.data();if(dare!==d||x?.code!==code)return;
+    if(x.state==='yes'){palSay('');const w=Math.random()<.5;netGame({host:true,code,side:w?'w':'b',flip:!w,direct:true})}
+    else if(x.state==='no')over(`${name} said no.`);else if(x.state==='busy')over(`${name} is in a game right now.`);
+  },e=>{console.warn(e);over("The challenge couldn't be sent. Try again.")});
 }
 // Matchmaking without a server of our own. Whoever searches first holds a lobby address on the PeerJS server.
 // The next person finds it taken, calls it, and both move to a private game code. Spare addresses cover a holder who vanished.
@@ -1064,7 +1204,7 @@ function endSeek(){if(!hunt)return;const h=hunt;hunt=null;clearInterval(h.tick);
 function botMatch(){const bot=near(me.elo);endSeek();fresh({mode:'cpu',bot,level:2,side:Math.random()<.5?'w':'b'})}
 async function seek(){
   endSeek();await known;stop();const h=hunt={t:Date.now(),slot:-1,turn:0},on=()=>hunt===h;
-  show('menu');openDrop(true);for(const k of['bot','friend'])$('s'+k).hidden=true;$('sfind').hidden=false;$('sfind').scrollIntoView({block:'nearest'});
+  show('menu');openDrop(true);flap('bot',false);flap('friend',false);flap('net',true);$('sfind').hidden=false;$('sfind').scrollIntoView({block:'nearest'});
   const tell=()=>{const n=(Date.now()-h.t)/1000|0;$('ftext').textContent=`Looking for someone to play. ${Math.max(0,WAIT-n)}`;if(n>=WAIT&&!h.met)botMatch()};
   tell();h.tick=setInterval(()=>on()&&tell(),500);
   const meet=(host,code)=>{
@@ -1117,10 +1257,16 @@ $('copy').onclick=async()=>{
 const show=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 function stop(){job++;if(rjob){rjob.w?.terminate();rjob=null}busy=false;worker?.terminate();worker=null}
-function fresh(o={}){endSeek();stop();leave();closePromo();kept=null;if(!'cpu two'.includes(o.mode||S.mode))o.mode='cpu';S={mode:S.mode,side:S.side,level:S.level,bot:S.bot,s:shuffle(S.s),...o,moves:[],over:'',logged:false,gain:0};tip=null;ended=false;S.flip=S.mode==='cpu'&&S.side==='b';sel=null;build();draw();show('play')}
+function fresh(o={}){endSeek();endDare();stop();leave();closePromo();kept=null;if(!'cpu two'.includes(o.mode||S.mode))o.mode='cpu';S={mode:S.mode,side:S.side,level:S.level,bot:S.bot,s:shuffle(S.s),...o,moves:[],over:'',logged:false,gain:0};tip=null;ended=false;S.flip=S.mode==='cpu'&&S.side==='b';sel=null;build();draw();show('play')}
 $('cpu').onclick=()=>fresh({mode:'cpu',bot:null,...pick});
 $('two').onclick=()=>fresh({mode:'two'});
-$('again').onclick=()=>S.mode==='net'?rematch():fresh();
+$('again').onclick=()=>{
+  if(S.mode==='net')return wantRematch();
+  if(S.mode!=='cpu'||!result())return fresh();
+  // Bots always say yes, after a moment's thought.
+  const o=S;re='mine';draw();
+  setTimeout(()=>{if(S!==o||re!=='mine')return;re='';if(result()&&!$('play').hidden&&!$('panel').classList.contains('rev'))fresh();else draw()},Math.random()*2400);
+};
 $('resume').onclick=()=>show('play');
 function go(m,slide){
   if(S.mode==='net'&&human())send({t:'move',g:S.g,n:S.moves.length,m});

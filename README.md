@@ -22,6 +22,10 @@ Open `index.html` in a browser. Games against a person need the page served over
 
 The website is also an installable app (`manifest.webmanifest`, `sw.js`). On Android press Get the app, on iPhone use Share, then Add to Home Screen. It loads the newest version whenever there is a connection and still opens without one for bots and pass and play.
 
+## Usernames, friends and challenges
+
+Signed-in players have a username that only one account can hold. They can add friends by username, challenge them, and accept or decline. A rematch online needs both players to agree. All of this is enforced by `firestore.rules`, which has to be pasted into the Firebase console (Firestore Database, Rules) whenever it changes.
+
 ## Bot ratings
 
 The bots played 4,920 games against each other to get their ratings. Easy is fixed at 400, which puts Stupid at about 200, Medium at about 1230 and Hard at about 2000. Matchmaking uses 14 bots from 0 to 2000. The strongest ones played the fewest games, so their ratings are the roughest. None of this has been measured against people.

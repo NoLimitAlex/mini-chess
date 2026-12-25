@@ -1,19 +1,32 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each player can read and write only their own profile and games.
+    function signedIn() { return request.auth != null; }
+    function myself() { return request.auth.uid; }
+    function user(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function tag(name) { return /databases/$(database)/documents/tags/$(name.lower()); }
+    function isTag(name) { return name.matches('^[A-Za-z0-9_]{3,16}$'); }
+    // True if, once this write is done, the name belongs to the player making it.
+    function owns(name) { return isTag(name) && existsAfter(tag(name)) && getAfter(tag(name)).data.uid == myself(); }
+
+    // Name and rating can be seen by any signed-in player who knows the ID. Only the owner can change them or see the games.
     match /users/{uid} {
-      function me() { return request.auth != null && request.auth.uid == uid; }
+      function me() { return signedIn() && myself() == uid; }
       function valid(d) {
-        return d.keys().hasOnly(['name', 'elo', 'rated']) && d.keys().hasAll(['name', 'elo', 'rated'])
+        return d.keys().hasOnly(['name', 'elo', 'rated', 'seen']) && d.keys().hasAll(['name', 'elo', 'rated'])
           && d.name is string && d.name.size() > 0 && d.name.size() <= 20
-          && d.elo is int && d.rated is int;
+          && d.elo is int && d.rated is int && (!('seen' in d) || d.seen is timestamp);
       }
-      allow read: if me();
+      // A new name has to be claimed in the same write, and the old one given up.
+      function nameOk(old, new) {
+        return old == new || (owns(new) && (!isTag(old) || old.lower() == new.lower() || !owns(old)));
+      }
+      allow get: if signedIn();
       allow create: if me() && valid(request.resource.data)
-        && request.resource.data.elo == 500 && request.resource.data.rated == 0;
+        && request.resource.data.elo == 500 && request.resource.data.rated == 0
+        && (request.resource.data.name == 'Player' || owns(request.resource.data.name));
       // The rating only moves together with the rated game count, by 20 at most.
-      allow update: if me() && valid(request.resource.data) && (
+      allow update: if me() && valid(request.resource.data) && nameOk(resource.data.name, request.resource.data.name) && (
         (request.resource.data.elo == resource.data.elo && request.resource.data.rated == resource.data.rated)
         || (request.resource.data.rated == resource.data.rated + 1
           && request.resource.data.elo - resource.data.elo <= 20
@@ -24,6 +37,49 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['t', 'opp', 'side', 'res', 'end', 'rated', 'gain', 'elo', 'moves'])
           && request.resource.data.moves is list && request.resource.data.moves.size() <= 1000;
       }
+    }
+
+    // One document per name, in lower case, so no two players can have the same one.
+    match /tags/{name} {
+      allow get: if signedIn();
+      allow create: if signedIn() && name == name.lower() && isTag(name) && name != 'player'
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == myself()
+        && getAfter(user(myself())).data.name.lower() == name;
+      allow delete: if signedIn() && resource.data.uid == myself()
+        && getAfter(user(myself())).data.name.lower() != name;
+    }
+
+    // Friendships. The ID is both players' IDs in order. ok turns true when the other player accepts.
+    match /friends/{pair} {
+      function mine(d) { return signedIn() && myself() in d.ids; }
+      allow read: if mine(resource.data);
+      allow create: if mine(request.resource.data)
+        && request.resource.data.keys().hasOnly(['ids', 'from', 'ok'])
+        && request.resource.data.ids is list && request.resource.data.ids.size() == 2
+        && request.resource.data.ids[0] < request.resource.data.ids[1]
+        && pair == request.resource.data.ids[0] + '_' + request.resource.data.ids[1]
+        && request.resource.data.from == myself() && request.resource.data.ok == false
+        && exists(user(request.resource.data.ids[0])) && exists(user(request.resource.data.ids[1]));
+      allow update: if mine(resource.data) && resource.data.from != myself()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']) && request.resource.data.ok == true;
+      allow delete: if mine(resource.data);
+    }
+
+    // Challenges, only between friends. The player challenged can answer, and either one can remove it.
+    match /challenges/{id} {
+      function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+      function sent(d) {
+        return d.keys().hasOnly(['from', 'to', 'code', 't', 'state']) && d.from == myself() && id == d.from + '_' + d.to
+          && d.code is string && d.code.matches('^[A-Z0-9]{5}$') && d.t == request.time && d.state == 'sent'
+          && get(/databases/$(database)/documents/friends/$(pair(d.from, d.to))).data.ok == true;
+      }
+      allow read: if signedIn() && (resource == null || myself() == resource.data.from || myself() == resource.data.to);
+      allow create: if signedIn() && sent(request.resource.data);
+      allow update: if signedIn() && (sent(request.resource.data)
+        || (myself() == resource.data.to && resource.data.state == 'sent'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+          && request.resource.data.state in ['yes', 'no', 'busy']));
+      allow delete: if signedIn() && (myself() == resource.data.from || myself() == resource.data.to);
     }
   }
 }

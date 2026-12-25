@@ -17,6 +17,10 @@ Chess on a board 5 squares wide and 6 tall: one of each piece and five pawns a s
 
 Open `index.html` in a browser. Games against a person need the page served over HTTP(S), for example with GitHub Pages or `python3 -m http.server`.
 
+## Install it
+
+The website is also an installable app (`manifest.webmanifest`, `sw.js`). On Android press Get the app, on iPhone use Share, then Add to Home Screen. It loads the newest version whenever there is a connection and still opens without one for bots and pass and play.
+
 ## How online play works
 
 The two browsers connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, MIT) and its free public server introduce them. Each side checks the moves it receives. 

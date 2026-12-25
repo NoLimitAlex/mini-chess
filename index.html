@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mini chess</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mini chess">
 <meta name="claude:search" content="A playable chess game on a small board, 5 squares wide and 6 tall, with one of each piece and five pawns a side, and the back row shuffled every game. The front page is a board and a Play button that opens bot and friend options. Has three bot levels, a profile with a rating graph and game history, and a choice of board colours and piece styles. Pure black and white, laid out like a chess website. Based on Gardner minichess.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M24%201H36A11%2011%200%200%201%2047%2012V36A11%2011%200%200%201%2036%2047H24Z%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22/%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M24%206H21.500V9H18.500V14H21.500V17C15%2013%208%2017%209.500%2024C10.500%2028.500%2014%2030.500%2014.500%2034H24ZM12.500%2036.500H24V41H12.500Z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M24%206H26.500V9H29.500V14H26.500V17C33%2013%2040%2017%2038.500%2024C37.500%2028.500%2034%2030.500%2033.500%2034H24ZM35.500%2036.500H24V41H35.500Z%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
@@ -45,6 +47,8 @@ button.main{background:#fff;color:#000;border-color:#fff;font-size:20px;font-wei
 #invite{display:grid;gap:10px;border:1px solid #fff;border-radius:10px;padding:14px}#invite[hidden]{display:none}
 #code{font-size:34px;font-weight:800;letter-spacing:.12em;line-height:1.1}
 .note{color:#ffd447}
+#getapp{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:#ccc}#getapp[hidden]{display:none}
+#howto{width:min(100%,520px);margin-bottom:20px}#howto ol{margin:0;padding-left:22px;display:grid;gap:8px}
 fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:6px;overflow:hidden;border:1px solid #444}
 .board>*{all:unset;box-sizing:border-box;aspect-ratio:1;position:relative;background:var(--l);color:var(--d);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -160,7 +164,9 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <div id="online" class="stack" style="display:grid;gap:14px"><p id="asked" hidden>Your friend invited you to a game. Press Join when you're ready.</p><div id="unrated" class="stack" style="display:grid;gap:10px"><button id="login2" disabled>Sign in with Google</button><small>Sign in for rated games. You can still play without it, just unrated.</small></div><button class="main" id="host">Create a game</button>
 <form id="jf"><label for="jc">Got a code from a friend?</label><div class="row" style="margin-top:6px"><input id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="AB2CD"><button>Join</button></div></form></div>
 </div>
-<button id="two">Pass and play</button></div></section>
+<button id="two">Pass and play</button></div>
+<button id="getapp" hidden>Get the app</button>
+<div id="howto" class="sub" hidden><b>Put Mini chess on your home screen</b><ol></ol><small></small></div></section>
 <section id="play" hidden><div id="left"><div class="bar" id="top"></div>
 <div id="frame"><div id="ev" hidden aria-hidden="true"><div></div></div><div class="board" id="board" role="group" aria-label="Chess board"></div>
 <div id="over" role="dialog" aria-label="Game over" hidden><button id="shut" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><h2></h2><p></p><button class="main" id="oreview">Game review</button><div><button id="oagain">Rematch</button><button id="onew">New game</button></div></div>
@@ -1098,6 +1104,32 @@ function start(d){
   build();skin();chosen();draw();acct();
   if(S.mode==='net'&&!location.hash.startsWith('#join-'))connect();
   if(ONLINE&&location.hash.startsWith('#join-')){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='menu';known.then(route)}else route();
+}
+// Home screen app. sw.js keeps a copy for when there is no connection, and always prefers the newest version.
+const APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,DROID=/Android/.test(navigator.userAgent);
+let offer=null;
+if(ONLINE&&!APP){
+  $('getapp').hidden=!(IOS||DROID);
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;$('getapp').hidden=false});
+  addEventListener('appinstalled',()=>{offer=null;$('getapp').hidden=$('howto').hidden=true});
+  $('getapp').onclick=async()=>{
+    if(offer){const o=offer;offer=null;o.prompt();await o.userChoice;return}
+    const h=$('howto');h.hidden=!h.hidden;
+    h.querySelector('ol').innerHTML=(IOS?['Tap the Share button, the square with an arrow pointing up. If you can\'t see it, look under the three dots.','Scroll down and tap <b>Add to Home Screen</b>.','If it asks, leave <b>Open as Web App</b> on, then tap <b>Add</b>.']:['Tap the three dots at the top right of Chrome.','Tap <b>Add to Home screen</b> or <b>Install app</b>.','Tap <b>Install</b>.']).map(x=>`<li>${x}</li>`).join('');
+    h.querySelector('small').textContent=`Not there? Open this page in ${IOS?'Safari or Chrome':'Chrome'} first. It doesn't work inside apps like Instagram or Snapchat.`;
+    if(!h.hidden)h.scrollIntoView({block:'nearest'});
+  };
+}
+if(ONLINE&&location.protocol==='https:'||ONLINE&&location.hostname==='localhost'){
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  // Coming back to an app that was left open: load the newest version if the site has changed. Never during an online game.
+  const stamp=()=>fetch('./',{method:'HEAD',cache:'no-cache'}).then(r=>r.ok?r.headers.get('last-modified'):null).catch(()=>null);
+  const mark=stamp();
+  document.addEventListener('visibilitychange',async()=>{
+    if(document.hidden)return;
+    const[a,b]=[await mark,await stamp()];
+    if(a&&b&&a!==b&&!document.hidden&&!rjob&&(S.mode!=='net'||result()))location.reload();
+  });
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S:kept||S,me}));

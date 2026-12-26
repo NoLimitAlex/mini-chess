@@ -5,6 +5,11 @@ addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{
   const q=e.request,u=new URL(q.url);
   if(q.method!=='GET'||u.origin!==location.origin)return;
+  const road=/^.*\/road\/[^/]+\//.exec(u.pathname)?.[0];
+  if(road)return e.respondWith(caches.match(q).then(s=>s||fetch(q).then(r=>{
+    if(r.ok){const k=r.clone();e.waitUntil(caches.open(STORE).then(async c=>{for(const x of await c.keys()){const p=new URL(x.url).pathname;if(p.includes('/road/')&&!p.startsWith(road))await c.delete(x)}await c.put(q,k)}).catch(()=>{}))}
+    return r;
+  })));
   const page=q.mode==='navigate',saved=()=>caches.match(page?'./':q,{ignoreSearch:true});
   const fresh=fetch(q.url,{cache:'no-cache'}).then(async r=>{
     if(r.ok){const c=await caches.open(STORE);await c.put(page?'./':q,r.clone())}

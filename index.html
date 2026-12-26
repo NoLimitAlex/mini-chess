@@ -202,8 +202,55 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 /* On a phone: rating, friends, graph, badges, then the game list. */
 @media(max-width:700px){#profile:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:22px}#profile>div{display:contents}#ph{margin:0 0 -12px}#gist{margin:-8px 0 -14px}#bbox{order:1}#hhead,#hist{order:2}#profile>#bye:not([hidden]){display:grid;order:3}#card{order:-1}#stats{order:-1}#acct{order:-1}#hhead{margin:0 0 -14px}.picked #hhead,.picked #hist{order:0}}
 /* Puzzles above the bottom bar: the board takes the height that is left. On short screens the levels go below it. */
-#puzzles .pz{width:min(100%,520px,max(230px,calc((100vh - 422px - env(safe-area-inset-bottom))*.833)))}#puzzles .pz-f{width:auto;margin:0}#puzzles .pz-f .board{border-radius:6px;border-width:1px}
-@media(max-height:780px){#puzzles .pz{gap:8px;width:min(100%,520px,max(230px,calc((100vh - 340px - env(safe-area-inset-bottom))*.833)))}#puzzles .pz-lv{order:1}#puzzles .pz-top{min-height:44px}#puzzles .back{height:44px;padding:8px}#puzzles .pz-say{min-height:46px}main:has(#puzzles:not([hidden])){padding-top:8px}}
+/* The puzzle road. Everything is under #road. */
+html.rd-on,html.rd-on body{overscroll-behavior:none}
+#puzzles:has(#road:not([hidden])){width:0;height:0}
+#road{position:fixed;left:0;right:0;top:69px;bottom:62px;overflow:hidden;background:#0b0d12;z-index:3;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#road[hidden]{display:none}
+#road button{touch-action:manipulation}
+.rd-view{position:absolute;inset:0;touch-action:none;cursor:grab;overflow:hidden}.rd-view:active{cursor:grabbing}.rd-view[hidden],.rd-list[hidden]{display:none}
+.rd-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .5s}.rd-view.load canvas{opacity:0}
+.rd-sky{position:absolute;inset:0;background:linear-gradient(#4f9df0,#a5d4fb 32%,#fbf3dc 47%,#8dba50 47.500%,#6c9a42);opacity:0;transition:opacity .5s}.rd-view.load .rd-sky{opacity:1}
+.rd-sky i{position:absolute;left:50%;height:9%;background:#ecdcb6;border-radius:14px;box-shadow:0 6px 0 #b59f78;transform:translateX(-50%);animation:rdp 1.2s ease-in-out infinite alternate}.rd-sky i:nth-child(1){top:78%;width:210px}.rd-sky i:nth-child(2){top:65%;width:150px;animation-delay:.2s}.rd-sky i:nth-child(3){top:55%;width:104px;height:6%;animation-delay:.4s}
+.rd-sky b{position:absolute;left:50%;top:69%;width:34px;height:34px;margin:-17px;border:4px solid #fff8;border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}@keyframes rdp{to{opacity:.55}}
+.rd-pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#road .rd-pin{position:absolute;left:0;top:0;padding:0;min-height:0;border:0;background:none;color:#fff;display:block;transform-origin:50% 100%;will-change:transform;pointer-events:auto;overflow:visible}#road .rd-pin[hidden]{display:none}#road span.rd-pin{pointer-events:none}
+.rd-pin::before{content:"";position:absolute;left:-7px;right:-7px;top:-6px;bottom:-4px}
+.rd-pin .pic{display:block;width:38px;height:38px;border-radius:11px;overflow:hidden;background:#111;border:3px solid var(--c,#fff);box-shadow:0 3px 9px #0007;position:relative}.rd-pin .pic>*{display:block;width:100%;height:100%}.rd-pin .pic img{object-fit:cover}
+.rd-pin::after{content:"";display:block;width:0;margin:-1px auto 5px;border:7px solid transparent;border-top-color:var(--c,#fff);border-bottom:0}
+.rd-pin.me .pic{width:50px;height:50px;border-radius:14px;border-color:#fff}
+.rd-pin em{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 12px/17px Figtree,"Segoe UI",sans-serif;background:#000b;border-radius:9px;padding:0 7px;pointer-events:none}.rd-pin.tiny em{display:none}
+.rd-pin.far em{bottom:auto;top:-8px;left:auto;right:-13px;transform:none;background:#fff;color:#000;border-radius:9px;padding:0 5px;box-shadow:0 1px 4px #0006}
+.rd-pin.more .pic{width:auto;min-width:38px;height:28px;border-radius:14px;padding:0 8px;background:#fff;color:#000;font:800 14px/22px Figtree,"Segoe UI",sans-serif;text-align:center;border-color:#fff}
+.rd-top{position:absolute;left:0;right:0;top:0;padding:10px 12px;pointer-events:none;display:flex;justify-content:center;z-index:2}.rd-top[hidden]{display:none}
+.rd-where{display:flex;align-items:center;gap:10px;min-width:216px;max-width:100%;padding:6px 16px 7px 8px;border-radius:16px;background:#000c;color:#fff}.rd-where>div{flex:1}.rd-where b{display:block;font-size:16px;line-height:1.2;font-weight:800}.rd-where small{display:block;font-size:13px;line-height:1.3;color:#c9c9c9}.rd-where i{display:block;height:5px;margin-top:4px;border-radius:3px;background:#fff3;overflow:hidden}.rd-where u{display:block;height:100%;border-radius:3px;background:#fff;transition:width .6s}
+.rd-med{flex:none;display:block;width:42px;height:42px}.rd-med>*{width:42px!important;height:42px!important;display:block}
+.rd-say{position:absolute;left:50%;top:78px;transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:14px;background:#fff;color:#000;font-weight:700;font-size:15px;line-height:1.3;text-align:center;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:4}.rd-say.on{opacity:1;transform:translate(-50%,0)}.rd-say:empty{opacity:0}
+.plain .rd-say{top:12px;box-shadow:0 4px 18px #000a}
+.rd-bot{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 12px;display:grid;gap:10px;justify-items:center;background:linear-gradient(#0000,#000a);pointer-events:none;z-index:3}.rd-bot button{pointer-events:auto}.rd-bot>div{display:grid;grid-template-columns:58px 1fr;gap:8px;width:min(100%,460px)}.rd-bot svg{width:26px;height:26px}
+#road .rd-sw{min-height:58px;padding:0;display:grid;place-items:center;background:#000d;border:1px solid #666;border-radius:14px;color:#fff}#road .rd-sw[aria-pressed=true]{background:#fff;color:#000}#road .rd-sw[hidden]{display:none}#road .rd-sw[hidden]+.rd-go{grid-column:1/-1}
+#road .rd-go{min-height:58px;font-size:21px;font-weight:800;border-radius:14px}
+#road .rd-home{display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 16px 6px 11px;border:0;border-radius:22px;background:#fff;color:#000;font-weight:800;font-size:15px;box-shadow:0 3px 12px #0007;justify-self:end}#road .rd-home[hidden]{display:none}.rd-home svg{width:22px;height:22px}
+#road button:focus-visible{outline:3px solid #ffd447;outline-offset:2px}
+/* the list */
+.rd-list{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:104px;background:#000}
+.rd-list section{position:relative;background:linear-gradient(color-mix(in srgb,var(--w) 82%,#fff),var(--w) 40%,color-mix(in srgb,var(--w) 70%,#000));padding:16px 12px 26px}.rd-list section.hid{filter:saturate(.25) brightness(.55)}
+.rd-list h2{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin:0 auto 18px;padding:7px 18px 7px 9px;border-radius:16px;background:#000c;font-size:18px;line-height:1.2}.rd-list h2 b,.rd-list h2 small{display:block}.rd-list h2 small{color:#c9c9c9;font-size:13px;font-weight:400}
+.rd-list ol{list-style:none;margin:0 auto;padding:0;display:grid;justify-items:center;gap:12px;position:relative;max-width:460px}.rd-list ol::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:58px;transform:translateX(-50%);border-radius:29px;background:#0003}
+.rd-list li{position:relative;display:grid;place-items:center;width:84px;transform:translateX(var(--x,0));min-height:58px}
+#road .rd-t{width:78px;height:58px;min-height:0;padding:0;border-radius:16px;border:0;background:#ece3cf;color:#3d3a2c;font-size:25px;font-weight:800;box-shadow:0 6px 0 #a08d6a,0 9px 14px #0005;display:grid;place-items:center}.rd-t svg{width:34px;height:34px}
+#road .lock .rd-t{background:#b9b6ae;color:#4b4941;box-shadow:0 6px 0 #7c7768,0 9px 14px #0004}#road .done .rd-t{background:#6cc24a;color:#fff;box-shadow:0 6px 0 #37801f,0 9px 14px #0005}#road .now .rd-t{background:#ffd447;color:#3b2a08;box-shadow:0 6px 0 #b4871a,0 0 0 5px #fff8,0 9px 22px #ffd447aa}#road .open .rd-t{background:#fff0b8;color:#3b2a08;box-shadow:0 6px 0 #b4871a}
+.rd-list .pic{display:block;overflow:hidden;background:#111}.rd-list .pic>*{display:block;width:100%;height:100%}
+.rd-li-me{position:absolute;right:calc(100% + 10px);width:48px;height:48px;border-radius:13px;border:3px solid #fff;box-shadow:0 3px 9px #0007}
+.rd-li-s{position:absolute;right:calc(100% + 8px);padding:2px 9px;border-radius:9px;background:#000b;color:#fff;font-weight:700}
+.rd-li-f{position:absolute;left:calc(100% + 8px);display:flex;flex-wrap:wrap;align-items:center;width:118px}#road .rd-li-f .pic{width:36px;height:36px;min-height:0;padding:0;border-radius:10px;border:3px solid var(--c);margin-right:-9px;position:relative}.rd-li-f .pic::after{content:"";position:absolute;inset:-7px 0;display:block;width:auto!important;height:auto!important}.rd-li-f small{flex-basis:100%;color:#fff;font-weight:700;font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:359px){.rd-li-f{width:90px}.rd-list li{transform:translateX(calc(var(--x,0)*.5))}}
+@media(max-height:620px){.rd-where{padding:4px 14px 5px 7px}.rd-med,.rd-med>*{width:36px!important;height:36px!important}.rd-say{top:66px}.rd-bot{padding:18px 10px 9px;gap:7px}#road .rd-go,#road .rd-sw{min-height:52px}#road .rd-go{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.rd-sky *,.rd-view canvas{animation:none;transition:none}}
+/* the puzzle itself: no level buttons any more */
+#puzzles .pz-b .main[aria-disabled=true]{opacity:.55}#pzbox[hidden]{display:none}
+.rd-end{display:grid;place-items:center;width:78px;height:58px;border-radius:16px;background:#ffd447;box-shadow:0 6px 0 #b98a1d}.rd-end svg,.rd-end img{width:44px;height:44px}
+#puzzles .pz{width:min(100%,520px,max(230px,calc((100vh - 366px - env(safe-area-inset-bottom))*.833)))}#puzzles .pz-f{width:auto;margin:0}#puzzles .pz-f .board{border-radius:6px;border-width:1px}
+@media(max-height:780px){#puzzles .pz{gap:8px;width:min(100%,520px,max(230px,calc((100vh - 340px - env(safe-area-inset-bottom))*.833)))}#puzzles .pz-top{min-height:44px}#puzzles .back{height:44px;padding:8px}#puzzles .pz-say{min-height:46px}main:has(#puzzles:not([hidden])){padding-top:8px}}
 @media(max-height:600px){#puzzles .pz{width:min(100%,max(230px,calc((100vh - 262px)*.833)))}}
 /* Play online while it is paused. */
 #ofind.ab-off{background:#141414;color:#fff;border-color:#555;opacity:1;cursor:default}
@@ -383,7 +430,8 @@ background:linear-gradient(45deg,var(--c) 17%,transparent 17.5% 82.5%,var(--c) 8
 #nedit.gu-off,#fqr.gu-off{display:none}
 #gain.gu-line{font-size:13px}
 #over{height:fit-content;min-height:max(236px,75%);max-height:100%;overflow:auto}
-@media(max-width:360px){.rm-tiles>*{column-gap:4px;padding:8px 2px}.rm-tiles i{width:20px;height:20px}.rm-tiles b{font-size:19px}}
+#pzbox .pz-top h1{white-space:nowrap}
+@media(max-width:360px){#pzbox .pz-top h1{font-size:24px}.rm-tiles>*{column-gap:4px;padding:8px 2px}.rm-tiles i{width:20px;height:20px}.rm-tiles b{font-size:19px}}
 </style></head><body>
 <script id="intro-code">
 // Opening animation: the two halves of the logo slam together, the hit runs through a chequered floor, and the floor becomes the board on
@@ -553,7 +601,7 @@ const INTRO=(()=>{
 <div class="stack" id="mypals"><div id="fhead"><h2>Friends <span id="fcount"></span></h2><button id="fboard" aria-pressed="false"><i class="ic" data-ic="podium"></i>Leaderboard</button></div><div id="fmode" aria-label="Rating shown" hidden></div><div class="pals"></div></div>
 <form id="jf" class="sub"><label for="jc">Got a code from a friend?</label><div class="row" style="margin-top:6px"><input id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="AB2CD"><button>Join</button></div></form></div></div></section>
 <!-- The puzzle screen is filled by mountPuzzles, see the script with the id puzzles-code. -->
-<section id="puzzles" hidden></section>
+<section id="puzzles" hidden><div id="road" role="region" aria-label="Puzzle road" hidden></div><div id="pzbox" hidden></div></section>
 <section id="club" hidden><div class="top"><button class="back" data-to="*" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2.6" d="M6 6L18 18M18 6L6 18"/></svg></button><h1>You got here early</h1></div>
 <!-- One .card per offer. More can sit beside it in #cards later. -->
 <div id="cards"><article class="card"><span class="crest"><svg viewBox="0 0 24 24" fill="#ffd447" stroke="#ffd447" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 17L3.500 7.500L8.500 11.500L12 5L15.500 11.500L20.500 7.500L19 17Z"/><path d="M5.500 20.200H18.500"/></svg></span><div class="art"><img src="crown.webp" alt="" loading="lazy" onerror="this.hidden=true"></div>
@@ -1629,6 +1677,133 @@ function think(b,w,level,seen){
   return best;
 }
 </script>
+<script id="road-code">
+// The puzzle road: which puzzle is next, the 3D view with its buttons, and the same road as a plain list.
+// roadRule is the whole rule for what is open. It is pure: puzzles as [{id,level}] in saved order, solved and skipped as objects by id.
+// What is solved stays solved wherever it is. The first unsolved one is open. Up to two can be left open behind you.
+function roadRule(list,done,skip={}){
+  const order=list.map((x,i)=>i).sort((a,b)=>list[a].level-list[b].level||a-b),left=order.filter(i=>!done[list[i].id]),open=left.filter(i=>Object.hasOwn(skip,list[i].id)).slice(0,2),now=left.find(i=>!open.includes(i))??left[0]??-1;
+  return{order,left,now,open:open.filter(i=>i!==now),state:i=>done[list[i].id]?'done':i===now?'now':open.includes(i)?'open':'lock',at:now<0?order.length:order.indexOf(now),room:open.length<2&&left.length>open.length+1}}
+// o: list, saved() {done,skip}, name(), face(uid) html, badge(world,earned) html, friends() [{uid,name,pz}], card(uid,button), solve(i), store, base, toast
+function makeRoad(root,o){
+  const NAMES=['Spring garden','Golden desert','Frozen castle','Windmill islands','Dragon volcano','Space station'],HIDE=['','the sandstorm','the snow clouds','the clouds','the smoke','the stardust'],COL=['#58a13c','#d08a3e','#4c79c4','#38a8c4','#b23a22','#6a45c8'],TINT=['#ff7a59','#4fb4ff','#ffd23f','#b388ff','#4ddb9a','#ff8ad1','#ff5a6e','#7fe3e0'];
+  const L=o.levels,LIST=o.list,N=LIST.length,CH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  const calmQ=matchMedia('(prefers-reduced-motion:reduce)'),many=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  root.innerHTML=`<div class="rd-view"><div class="rd-sky" aria-hidden="true"><i></i><i></i><i></i><b></b></div><canvas aria-hidden="true"></canvas><div class="rd-pins"></div></div>
+<div class="rd-list" hidden></div>
+<div class="rd-top"><div class="rd-where"><span class="rd-med"></span><div><b></b><small></small><i><u></u></i></div></div></div>
+<p class="rd-say" role="status"></p>
+<div class="rd-bot"><button class="rd-home" hidden>${CH}<path d="M12 5V19M6 13L12 19L18 13"/></svg><span>Back to me</span></button><div><button class="rd-sw" aria-pressed="false">${CH}<path d="M9 6H20M9 12H20M9 18H20M4 6H4.01M4 12H4.01M4 18H4.01"/></svg></button><button class="main rd-go"></button></div></div>`;
+  const q=s=>root.querySelector(s),view=q('.rd-view'),pins=q('.rd-pins'),listE=q('.rd-list'),say=q('.rd-say'),home=q('.rd-home'),go=q('.rd-go'),sw=q('.rd-sw'),where=q('.rd-where');let cv=q('canvas');
+  let eng=null,starting=null,on=false,plain=o.store.get('minichess-road')==='list'||calmQ.matches&&o.store.get('minichess-road')!=='3d',broken=false,R=null,came=null,sayT=0,pals=[],shownW=-1,tries=0;
+  const pos=i=>R.order.indexOf(i),worldOf=k=>{let a=0;for(let w=0;w<L.length;w++){a+=L[w].n;if(k<a)return w}return L.length},first=w=>L.slice(0,w).reduce((a,l)=>a+l.n,0);
+  const solvedIn=w=>{let n=0;for(let k=first(w);k<first(w)+L[w].n;k++)if(R.state(R.order[k])==='done')n++;return n};
+  // how far the clouds are gone: up to the world you are in, and any world with something solved in it
+  const clear=w=>w===0||w<=worldOf(R.at)||w<L.length&&solvedIn(w)>0;
+  function tell(t,ms=2600){say.textContent=t;say.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>say.classList.remove('on'),ms)}
+  // ---- friends
+  const hash=s=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
+  function whereIs(pz){if(typeof pz!=='string'||!/^[01]{1,120}$/.test(pz))return 0;const d={};LIST.forEach((x,i)=>{if(pz[i+1]==='1')d[x.id]=1});return roadRule(LIST,d).at}
+  function friends(){
+    let l=[];try{l=o.friends()||[]}catch{}
+    pals=l.filter(f=>f&&typeof f.uid==='string'&&f.uid).slice(0,60).map(f=>({id:f.uid,name:String(f.name||'Friend').slice(0,20),at:whereIs(f.pz),color:TINT[hash(f.uid)%TINT.length]})).sort((a,b)=>b.at-a.at||(a.name<b.name?-1:1));
+    const k=JSON.stringify(pals.map(p=>[p.id,p.name,p.at,face(p.id)]));if(k===friends.k)return;friends.k=k;if(eng)eng.friends(pals);pinsFor();if(!listE.hidden)drawList()}
+  const face=id=>{try{return o.face(id)}catch{return''}},spotName=k=>k>=N?'has finished the road':`is on puzzle ${k+1}`;
+  const names=(l,e)=>l.length>3?`${l.slice(0,2).map(p=>p.name).join(', ')} and ${l.length-2} more ${e[1]}`:`${l.map(p=>p.name).join(l.length===2?' and ':', ')} ${l.length>1?e[1]:e[0]}`;
+  // ---- bubbles over the pieces. Names only ever go in as text.
+  let pin=[];
+  function bubble(cls,label,html,click){const b=document.createElement(click?'button':'span');b.className='rd-pin '+cls;if(click){b.setAttribute('aria-label',label);b.onclick=e=>{e.stopPropagation();click(b)}}else b.setAttribute('aria-hidden','true');const i=document.createElement('span');i.className='pic';i.innerHTML=html;b.append(i);pins.append(b);return b}
+  function pinsFor(){
+    pins.textContent='';pin=[];if(!eng||!R)return;const me=bubble('me','',face('me'));pin.push({b:me,at:()=>eng.head()});
+    const by=new Map;for(const p of pals)(by.get(p.at)||by.set(p.at,[]).get(p.at)).push(p);let n=0;const idx=new Map;
+    for(let i=0;i<eng.pals;i++){const p=eng.palInfo(i);idx.set(p.id,i)}
+    for(const[at,l]of by){l.slice(0,3).forEach(p=>{const b=bubble('fr',`${p.name} ${spotName(at)}`,face(p.id),x=>o.card(p.id,x)),t=document.createElement('em');t.textContent=p.name;b.append(t);b.style.setProperty('--c',p.color);const i=idx.get(p.id);pin.push({b,at:()=>i===undefined?null:eng.pal(i)})});
+      if(l.length>3){const b=bubble('more',`${l.length-3} more here`,'',()=>openList(at));b.firstChild.textContent='+'+(l.length-3);const i=idx.get(l[2].id);pin.push({b,at:()=>{const s=i===undefined?null:eng.pal(i);return s&&{...s,x:s.x+30*Math.min(1,14/s.d),y:s.y-30*Math.min(1,14/s.d)}}})}}
+    // friends behind the clouds stand in front of them, nearest first
+    for(let w=1;w<=L.length;w++){const l=pals.filter(p=>worldOf(p.at)>=w&&!clear(worldOf(p.at))).sort((a,b)=>a.at-b.at);if(!l.length)continue;
+      l.slice(0,3).forEach((p,i)=>{const b=bubble('fr far',`${p.name} ${spotName(p.at)}`,face(p.id),x=>o.card(p.id,x)),t=document.createElement('em');t.textContent=p.at>=N?'Finish':p.at+1;b.append(t);b.style.setProperty('--c',p.color);const off=(i-(Math.min(3,l.length)-1)/2-(l.length>3?.5:0))*50;pin.push({b,at:()=>{const v=eng.veil();return v&&v.w===w?{...v,x:v.x+off*Math.min(1,17/v.d),d:Math.min(v.d,17),keep:1}:null}})});
+      if(l.length>3){const b=bubble('more far',`${l.length-3} more ahead`,'',()=>openList(l[3].at));b.firstChild.textContent='+'+(l.length-3);pin.push({b,at:()=>{const v=eng.veil();return v&&v.w===w?{...v,x:v.x+75*Math.min(1,17/v.d),d:Math.min(v.d,17)}:null}})}}}
+  function frame(e){
+    const H=view.clientHeight,top=where.getBoundingClientRect().bottom-view.getBoundingClientRect().top;
+    for(const p of pin){const s=p.at(),ok=s&&s.in&&s.y>top+26&&s.d<46;if(ok!==p.on){p.on=ok;p.b.hidden=!ok}if(!ok)continue;const k=Math.max(.5,Math.min(1.08,11.5/s.d));p.b.style.transform=`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(3)})`;const z=1e3-s.d*10|0;if(z!==p.z)p.b.style.zIndex=p.z=z;const f=s.d>19&&!p.b.classList.contains('far');if(f!==p.f)p.b.classList.toggle('tiny',p.f=f)}
+    if(e.W[e.world]?.data)hole=0;else if(!hole)hole=performance.now();else if(performance.now()-hole>1e4){hole=0;setTimeout(late)}
+    if(home.hidden!==e.near)home.hidden=e.near;if(e.world!==shownW)head(e.world)}
+  // ---- header and the big button
+  function head(w){
+    shownW=w;const hid=!clear(w),n=L[w]?.n||0,s=L[w]?solvedIn(w):0,all=LIST.filter(x=>o.saved().done[x.id]).length;where.classList.toggle('hid',hid);
+    q('.rd-med').innerHTML=o.badge(w,w<L.length?s>=n:all>=N);where.querySelector('b').textContent=hid?'Still hidden':NAMES[w];where.querySelector('small').textContent=w<L.length?`${L[w].name}, ${s} of ${n} solved`:`${all} of ${N} solved`;q('.rd-where u').style.width=(w<L.length?s/n:all/N)*100+'%';where.style.setProperty('--w',COL[w])}
+  function button(){
+    if(R.now<0){go.textContent='Play one again';go.setAttribute('aria-label','All puzzles solved. Play one again')}else{go.textContent=`Solve puzzle ${pos(R.now)+1}`;go.removeAttribute('aria-label')}
+    sw.setAttribute('aria-pressed',plain);sw.hidden=broken;sw.setAttribute('aria-label',plain?'Show the 3D road':'Show as a list');home.setAttribute('aria-label',R.now<0?'Back to the finish':`Back to puzzle ${pos(R.now)+1}`)}
+  // ---- the list: every tile as a button
+  function drawList(){
+    const by=new Map;for(const p of pals)(by.get(p.at)||by.set(p.at,[]).get(p.at)).push(p);const keep=document.activeElement?.dataset?.k;listE.textContent='';
+    const add=(p,t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;p.append(e);return e};
+    const crowd=(li,k)=>{const l=by.get(k);if(!l)return;const d=add(li,'span','rd-li-f');l.slice(0,3).forEach(p=>{const b=add(d,'button','pic');b.innerHTML=face(p.id);b.setAttribute('aria-label',`${p.name} ${spotName(k)}`);b.style.setProperty('--c',p.color);b.onclick=()=>o.card(p.id,b)});add(d,'small','',l.length>3?`${l[0].name} and ${l.length-1} more`:l.map(p=>p.name).join(', '))};
+    L.forEach((v,w)=>{
+      const h=!clear(w),s=add(listE,'section',h?'hid':'');s.style.setProperty('--w',COL[w]);const t=add(s,'h2'),m=add(t,'span','rd-med');m.innerHTML=o.badge(w,solvedIn(w)>=v.n);const d=add(t,'span');add(d,'b','',h?'Still hidden':NAMES[w]);add(d,'small','',`${v.name}, ${solvedIn(w)} of ${v.n} solved`);const ol=add(s,'ol');
+      for(let k=first(w);k<first(w)+v.n;k++){const i=R.order[k],st=R.state(i),li=add(ol,'li',st);li.style.setProperty('--x',Math.round(Math.sin(k*.9)*26)+'px');const b=add(li,'button','rd-t');b.dataset.k=k;b.innerHTML=st==='done'?CH+'<path d="M5 12.500L10 17.500L19 7"/></svg>':String(k+1);b.setAttribute('aria-label',`Puzzle ${k+1}, ${{done:'solved',now:'next, you are here',open:'skipped, still open',lock:'locked'}[st]}`);if(st==='lock')b.setAttribute('aria-disabled','true');if(st==='now')b.setAttribute('aria-current','step');b.onclick=()=>tap(k,b);
+        if(st==='now'){const f=add(li,'span','rd-li-me pic');f.innerHTML=face('me');f.setAttribute('aria-hidden','true')}else if(st==='open')add(li,'small','rd-li-s','Skipped');crowd(li,k)}});
+    const s=add(listE,'section',clear(5)?'':'hid');s.style.setProperty('--w',COL[5]);const t=add(s,'h2');const m=add(t,'span','rd-med');m.innerHTML=o.badge(5,R.now<0);const d=add(t,'span');add(d,'b','',R.now<0?NAMES[5]:'The finish');add(d,'small','',R.now<0?'All 60 solved. You made it.'.replace('60',N):`Solve all ${N} to get here`);const ol=add(s,'ol'),li=add(ol,'li');if(R.now<0){const e=add(li,'span','rd-end');e.innerHTML=o.badge(5,true);e.setAttribute('aria-hidden','true');const f=add(li,'span','rd-li-me pic');f.innerHTML=face('me')}crowd(li,N);if(!li.children.length)ol.remove();
+    if(keep)listE.querySelector(`[data-k="${keep}"]`)?.focus({preventScroll:true})}
+  const toRow=k=>(listE.querySelector(`[data-k="${k}"]`)||listE.lastChild)?.scrollIntoView({block:'center'});
+  function openList(k){setPlain(true,true);toRow(k)}
+  function setPlain(v,quiet){plain=v;if(!quiet)o.store.put('minichess-road',v?'list':'3d');layout();button();if(v){eng?.stop();drawList();toRow(R.at)}else start3d()}
+  function layout(){hole=0;view.hidden=plain;listE.hidden=!plain;root.classList.toggle('plain',plain);home.hidden=true;where.parentNode.hidden=plain;if(on)size()}
+  // ---- taps
+  function shake(e){if(!e||calmQ.matches)return;e.animate([{transform:'none'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:260})}
+  function tap(k,el){
+    if(k>=N){if(R.now>=0)tell(`Solve all ${N} to get here.`);return}const i=R.order[k];if(R.state(i)!=='lock')return o.solve(i);
+    if(!plain)eng?.shake(k);shake(el?.parentNode);tell(R.now<0?'':`Solve puzzle ${pos(R.now)+1} first.`)}
+  go.onclick=()=>{if(R.now>=0)return o.solve(R.now);const a=eng&&!plain?Math.max(0,Math.min(N-1,nearest())):Math.floor(Math.random()*N);o.solve(R.order[a])};
+  const nearest=()=>{let b=0,d=1e9;for(let k=0;k<N;k++){const x=Math.abs(eng.yOf(k)-2.1-eng.focus);if(x<d){d=x;b=k}}return b};
+  home.onclick=()=>{eng?.home();home.blur()};sw.onclick=()=>setPlain(!plain);
+  // ---- fingers, wheel, keys
+  let fin=null;
+  view.addEventListener('pointerdown',e=>{if(e.button||!eng||fin||e.target.closest('button'))return;fin={id:e.pointerId,x:e.clientX,y:e.clientY,l:e.clientY,t:e.timeStamp,v:0,far:0};eng.held=true;eng.fling(0)});
+  addEventListener('pointermove',e=>{if(!fin||e.pointerId!==fin.id||!eng)return;const d=e.clientY-fin.l,dt=Math.max(1,e.timeStamp-fin.t);fin.far=Math.max(fin.far,Math.hypot(e.clientX-fin.x,e.clientY-fin.y));if(fin.far<7)return;const k=13.5/view.clientHeight;fin.v=fin.v*.6+d*k/dt*1e3*.4;fin.l=e.clientY;fin.t=e.timeStamp;eng.push(d*k);edge()});
+  const let_=e=>{if(!fin||e.pointerId!==fin.id)return;const f=fin;fin=null;if(!eng)return;eng.held=false;if(e.type==='pointercancel')return;if(f.far<7){const r=view.getBoundingClientRect(),k=eng.tileAt(e.clientX-r.left,e.clientY-r.top);if(k>=0){const w=worldOf(k);if(clear(w))tap(k);else hiddenSay(w)}}else if(e.timeStamp-f.t<90)eng.fling(f.v*1.25)};
+  addEventListener('pointerup',let_);addEventListener('pointercancel',let_);view.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  view.addEventListener('wheel',e=>{if(!eng)return;e.preventDefault();eng.push(-e.deltaY*(e.deltaMode?24:1)*.012);edge()},{passive:false});
+  addEventListener('keydown',e=>{if(!on||plain||!eng||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,textarea,.rc-card'))return;const k={ArrowUp:3.1,ArrowDown:-3.1,PageUp:12,PageDown:-12}[e.key];if(k){e.preventDefault();eng.go(eng.aim+k);edge()}else if(e.key==='Home'){e.preventDefault();eng.go(0)}else if(e.key==='End'){e.preventDefault();eng.go(1e9)}});
+  let edgeT=0;const hiddenSay=w=>tell(w<L.length?`Reach puzzle ${first(w)+1} to clear ${HIDE[w]}.`:`Solve all ${N} to clear ${HIDE[w]}.`);
+  function edge(){const v=eng.veilAt;if(v&&eng.focus>eng.limit-.2&&performance.now()-edgeT>6e3){edgeT=performance.now();hiddenSay(v)}}
+  // ---- 3D
+  function size(){const h=document.querySelector('header')?.getBoundingClientRect(),d=document.querySelector('#dock:not([hidden])')?.getBoundingClientRect();root.style.top=Math.max(0,h?h.bottom+scrollY:0)+'px';root.style.bottom=(d?innerHeight-d.top:0)+'px';if(eng&&!plain){const w=view.clientWidth,y=view.clientHeight;if(w&&y)eng.size(w,y,Math.min(devicePixelRatio||1,[2,1.6,1.3,1.1,1][low=Math.max(low,eng.lod||0)]))}}
+  function reach(){let w=0;for(let i=0;i<=L.length;i++)if(clear(i))w=i;return w}
+  function push(jump){const c=[0,1,2,3,4,5].map(clear);eng.set({tiles:R.order.map(R.state),me:R.at,crown:R.now<0,veil:c.map(x=>x?0:1),reach:reach()});if(jump)eng.home(true)}
+  let spare=false,slowT=0,hole=0,low=0;const late=()=>{if(!on||plain)return;setPlain(true,true);tell('The 3D road is still loading. Here is the list.',4200)},wait=()=>{clearTimeout(slowT);slowT=setTimeout(()=>{if(view.classList.contains('load'))late()},1e4)};
+  async function start3d(){
+    if(eng){if(on&&!document.hidden)eng.start();return}if(starting||broken){if(starting)wait();return}view.classList.add('load');wait();
+    starting=(async()=>{const m=await import(new URL(o.base+'road3d.js',document.baseURI).href);const c=cv.cloneNode();cv.replaceWith(c);cv=c;const e=await m.createRoad({canvas:c,base:new URL(o.base,document.baseURI).href,counts:[...L.map(l=>l.n),0],calm:calmQ.matches,frame,lost(){again()}});
+      if(spare)return e.dispose();eng=e;size();push(true);eng.friends(pals);await eng.want(worldOf(R.at));if(eng!==e)return;push(true);pinsFor();if(on&&!plain&&!document.hidden)eng.start();else eng.stop();view.classList.remove('load');tries=0})();
+    try{await starting}catch(e){console.warn(e);giveUp()}finally{starting=null}if(eng&&came)arrive()}
+  function off(){pins.textContent='';pin=[];const e=eng;eng=null;try{e?.dispose()}catch{}}
+  // The picture was lost, which iPhones do when memory is short: build it again, at most three times in a row.
+  function again(){off();starting=null;if(++tries>3)return giveUp();view.classList.add('load');setTimeout(()=>{if(on&&!plain&&!document.hidden)start3d()},400)}
+  function giveUp(){off();view.classList.remove('load');broken=true;plain=true;layout();button();if(on){drawList();toRow(R.at)}}
+  document.addEventListener('visibilitychange',()=>{if(!on||plain)return;if(document.hidden)eng?.stop();else start3d()});addEventListener('resize',()=>{if(on)size()});
+  // ---- coming back with something solved
+  function refresh(){const s=o.saved(),was=R;R=roadRule(LIST,s.done,s.skip);return was}
+  function passed(a,b){
+    const l=pals.filter(p=>p.at>=a&&p.at<b);if(!l.length)return;let m=o.store.get('minichess-passed');if(!m||typeof m!=='object')m={};const n=l.filter(p=>m[p.id]!==p.at);if(!n.length)return;for(const p of n)m[p.id]=p.at;const k=Object.keys(m);for(const x of k.slice(0,Math.max(0,k.length-80)))delete m[x];o.store.put('minichess-passed',m);tell(`You passed ${n[0].name}${n.length>1?` and ${n.length-1} more`:''}.`,3200)}
+  function arrive(){
+    const c=came;came=null;const to=R.at;if(!eng||plain||c.at===to){if(c.at<to)passed(c.at,to);if(eng&&!plain)push(true);return}
+    const nw=worldOf(to)>worldOf(c.at),old=[0,1,2,3,4,5].map(w=>w===0||w<=worldOf(c.at)||clear(w)&&w<worldOf(to)?0:clear(w)&&w!==worldOf(to)?0:clear(w)&&c.clear[w]?0:1);
+    // first the road as it was, with the new tick, then the hop
+    eng.set({tiles:R.order.map((i,k)=>k===to?'lock':R.state(i)),me:c.at,crown:false,veil:old,reach:reach()});eng.home(true);
+    setTimeout(()=>{if(!eng)return;eng.set({tiles:R.order.map(R.state)});eng.hop(c.at,to,()=>{push();pinsFor();passed(c.at,to);if(to>=N)tell('All solved. Your pawn is a queen now.',4200);else if(nw)tell(`Welcome to the ${NAMES[worldOf(to)].toLowerCase()}.`,3400)})},calmQ.matches?0:420)}
+  const api={
+    free(){spare=true;off()},
+    // came: where you stood before, when a puzzle was solved or passed on
+    open(from){spare=false;refresh();on=true;root.hidden=false;document.documentElement.classList.add('rd-on');layout();button();shownW=-1;head(eng&&!plain?eng.world:worldOf(R.at));friends();came=from||null;o.freshen?.();
+      if(plain){drawList();toRow(R.at);if(came){if(came.at<R.at)passed(came.at,R.at);came=null}}else if(eng){eng.start();if(came)arrive();else{push(true);pinsFor()}}else start3d()},
+    leave(){on=false;root.hidden=true;eng?.stop();fin=null;document.documentElement.classList.remove('rd-on')},
+    snap(){refresh();return{at:R.at,clear:[0,1,2,3,4,5].map(clear)}},
+    changed(){refresh();if(!on)return;button();head(shownW<0?worldOf(R.at):shownW);if(plain)drawList();else if(eng&&!eng.moving&&!came){push();pinsFor()}},
+    friends(){if(on||eng)friends()},get rule(){return R||(refresh(),R)},numberOf:i=>(R||refresh(),R.order.indexOf(i)+1),get eng(){return eng},get plain(){return plain},get broken(){return broken},off};
+  refresh();root.hidden=true;return api}
+</script>
 <script id="puzzles-code">
 // Puzzles, easiest first. See puzzles-ui.js for the format. Found by bot games, checked with Fairy-Stockfish.
 const PUZZLE_LEVELS=['Easy','Medium','Hard','Expert','Brutal'];
@@ -1696,7 +1871,7 @@ const PUZZLES=`
 // Puzzle screen. Needs the page's engine script (legal, play, inCheck, takesEp, own, isW) and PUZZLES, PUZZLE_LEVELS from puzzles.js.
 // mountPuzzles(section, {svg, back}) fills the section and returns {draw}. Call draw() when the screen opens or the look changes.
 // svg(c) gives the picture of a piece. back() leaves the screen and is optional.
-function mountPuzzles(root,{svg,back,solved}){
+function mountPuzzles(root,{svg,back,solved,changed,gone}){
   let KEY='minichess-puzzles';const A='0123456789ABCDEFGHIJKLMNOPQRSTUV',NAMES={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
   const cell=s=>'abcde'[s%5]+(6-(s/5|0)),same=(a,b)=>a.f===b.f&&a.t===b.t&&(a.p||'')===(b.p||'');
   // A move in chess notation.
@@ -1716,19 +1891,18 @@ function mountPuzzles(root,{svg,back,solved}){
   const slip=()=>{miss=true;P.run=[];save()};
   const open=from=>{for(let k=0;k<LIST.length;k++){const i=(from+k)%LIST.length;if(!P.done[LIST[i].id])return i}return -1};
   root.innerHTML=`<style>
-.pz{display:grid;gap:10px;width:min(100%,520px,max(250px,calc((100vh - 385px)*.833)));margin:0 auto}
+.pz{display:grid;gap:10px;width:min(100%,520px,max(250px,calc((100vh - 330px)*.833)));margin:0 auto}
 .pz-top{display:flex;align-items:center;gap:12px}.pz-top h1{font-size:28px;flex:1}.pz-top span{color:#a6a6a6;font-weight:600}
-.pz-lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pz-lv button{padding:6px 2px;font-size:14px;line-height:1.25;border-color:#333}.pz-lv small{display:block;font-weight:400;font-size:13px;color:#a6a6a6}.pz-lv [aria-pressed=true]{background:#fff;color:#000;border-color:#fff}.pz-lv [aria-pressed=true] small{color:#444}
 .pz-say{min-height:54px;line-height:1.3}.pz-say b{display:block;font-size:20px;font-weight:800}.pz-say span{color:#bbb}.pz-say.bad b{color:#ff8a7d}.pz-say.good b{color:#4ade80}
 .pz-f{position:relative}.pz-f .board>*{cursor:pointer}.pz-f .board>:focus-visible{box-shadow:inset 0 0 0 4px #ffd447}
 .pz-f .no::before{content:"";position:absolute;inset:0;background:#f0442e;opacity:.75}
 .pz-pr{position:absolute;inset:0;background:#000d;display:flex;justify-content:center;align-items:center;gap:8px;z-index:5}.pz-pr[hidden]{display:none}.pz-pr button{padding:4px;background:#888}.pz-pr svg{width:52px;height:52px}
 .pz-b{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}.pz-b button{min-height:54px}.pz-b .main{font-size:18px}
 .pz-g{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-60%)}
-@media(max-width:700px){.pz-f{width:100vw;margin-left:calc(50% - 50vw)}.pz{width:min(100%,max(250px,calc((100vh - 385px)*.833)))}.pz-f .board{border-radius:0;border-width:1px 0}}
+@media(max-width:700px){.pz-f{width:100vw;margin-left:calc(50% - 50vw)}.pz{width:min(100%,max(250px,calc((100vh - 330px)*.833)))}.pz-f .board{border-radius:0;border-width:1px 0}}
 @media(max-width:700px) and (max-height:780px){.pz-f{width:auto;margin:0}}
 </style><div class="pz"><div class="pz-top"><button class="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5L8 12L15 19"/></svg></button><h1>Puzzles</h1><span></span></div>
-<div class="pz-lv" role="group" aria-label="Level"></div><div class="pz-say" role="status"><b></b><span></span></div>
+<div class="pz-say" role="status"><b></b><span></span></div>
 <div class="pz-f"><div class="board"></div><div class="pz-pr" hidden></div></div>
 <div class="pz-b"><button>Hint</button><button>Restart</button><button class="main">Skip</button></div></div>`;
   const q=s=>root.querySelector(s),bd=q('.board'),say=q('.pz-say'),[hintB,againB,nextB]=q('.pz-b').children;
@@ -1747,9 +1921,16 @@ function mountPuzzles(root,{svg,back,solved}){
       e.style.touchAction=mine()&&own(c,w)?'none':'';
       e.setAttribute('aria-label',cell(s)+(c==='.'?' empty':` ${isW(c)?'white':'black'} ${NAMES[c.toLowerCase()]}`)+(to?', can move here':''))});
     q('.pz-top span').textContent=`${LIST.filter(x=>P.done[x.id]).length} of ${LIST.length} solved`;
-    q('.pz-lv').innerHTML=PUZZLE_LEVELS.map((t,l)=>{const a=LIST.filter(x=>x.level===l+1);return a.length?`<button data-l="${l+1}" aria-pressed="${z.level===l+1}">${t}<small>${a.filter(x=>P.done[x.id]).length}/${a.length}</small></button>`:''}).join('');
+    q('h1').textContent=`Puzzle ${rule().order.indexOf(at)+1}`;
     hintB.disabled=!mine()||hint>1;hintB.textContent=hint?'Show move':'Hint';againB.disabled=state==='wait'||!n&&state!=='done';
-    nextB.textContent=state==='done'?'Next puzzle':'Skip'}
+    {const m=rule().now===at,d=state==='done';nextB.textContent=d?'Continue':m?'Skip':'Back to the road';nextB.setAttribute('aria-disabled',!d&&m&&!(may()&&rule().room))}}
+  // What is open on the road: see roadRule in the script with the id road-code. tries and shown say when a puzzle may be passed on, skip which ones were.
+  const bag=k=>P[k]&&typeof P[k]==='object'&&!Array.isArray(P[k])?P[k]:P[k]={},rule=()=>roadRule(LIST,P.done,bag('skip')),may=()=>!!bag('shown')[z.id]||bag('tries')[z.id]>2;
+  function onward(){
+    if(state==='done'||rule().now!==at)return gone?.();
+    if(!may())return tell('','Give it a try first','You can skip after 3 tries, or after seeing the move.');
+    if(!rule().room)return tell('','Solve a skipped one first','There can be 2 at most.');
+    bag('skip')[z.id]=1;save();gone?.()}
   function slide(m){
     const e=cells[view(m.t)],p=e.querySelector('svg'),a=cells[view(m.f)].getBoundingClientRect(),c=e.getBoundingClientRect();
     if(!p||matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.style.zIndex=2;
@@ -1758,7 +1939,7 @@ function mountPuzzles(root,{svg,back,solved}){
     const p=play(b,m),mated=!legal(p,!w).length&&inCheck(p,!w),old={b,last};sel=null;b=p;last=m;
     // The stored move is the answer. Any other move that is checkmate on the spot also counts.
     if(!same(m,z.line[n])&&!mated){
-      slip();wrong=m.t;state='wait';tell('bad','Not that one','Try again.');draw();if(!dragged)slide(m);
+      slip();bag('tries')[z.id]=(+bag('tries')[z.id]||0)+1;save();wrong=m.t;state='wait';tell('bad','Not that one','Try again.');draw();if(!dragged)slide(m);
       tick=setTimeout(()=>{b=old.b;last=old.last;wrong=null;state='play';draw()},700);return}
     w=!w;n++;const end=mated||n>=z.line.length;hint=0;state=end?'done':'wait';
     if(end){
@@ -1791,24 +1972,24 @@ function mountPuzzles(root,{svg,back,solved}){
   on('pointercancel',()=>{drag.g?.remove();drag=null;sel=null;draw()});
   bd.onclick=e=>{const i=cells.indexOf(e.target.closest('.board>*'));if(i<0||!mine())return;
     if(!e.detail){tap(view(i));if(q('.pz-pr').hidden&&mine())cells[i].focus()}else if(!own(b[view(i)],w))tap(view(i))}; // no detail means the keyboard
-  hintB.onclick=()=>{hint++;slip();sel=null;tell('',hint>1?'Here is the move':'Move this piece',z.mate?`Checkmate in ${(z.line.length-n+1)/2}`:'Find the winning move');draw()};
+  hintB.onclick=()=>{hint++;if(hint>1)bag('shown')[z.id]=1;slip();sel=null;tell('',hint>1?'Here is the move':'Move this piece',z.mate?`Checkmate in ${(z.line.length-n+1)/2}`:'Find the winning move');draw()};
   againB.onclick=()=>{const m=miss;start(at);miss=m};
-  nextB.onclick=()=>{const i=open(at+1);start(i<0?(at+1)%LIST.length:i);bd.scrollIntoView({block:'nearest'})};
+  nextB.onclick=onward;
   q('.back').onclick=()=>back?back():history.back();
-  q('.pz-lv').onclick=e=>{const k=e.target.closest('button');if(!k)return;const l=+k.dataset.l,i=LIST.findIndex(x=>x.level===l&&!P.done[x.id]);start(i<0?LIST.findIndex(x=>x.level===l):i)};
-  const begin=()=>{const i=LIST.findIndex(x=>x.id===P.at);start(i>=0&&!P.done[LIST[i].id]?i:Math.max(0,open(0)))};
+  const begin=()=>start(at??Math.max(0,rule().now));
   begin();
   // Progress as text: first the 10 in a row, then one character per puzzle in the order of PUZZLES. So only ever add puzzles at the end.
   const bits=()=>(P.clean?'1':'0')+LIST.map(x=>P.done[x.id]?'1':'0').join('');
-  function add(t){if(t[0]==='1')P.clean=true;LIST.forEach((x,i)=>{if(t[i+1]==='1'&&!P.done[x.id])P.done[x.id]=1});save();draw()}
+  function add(t){if(t[0]==='1')P.clean=true;LIST.forEach((x,i)=>{if(t[i+1]==='1'&&!P.done[x.id])P.done[x.id]=1});save();draw();changed?.()}
   // Switches to another player's progress. What was solved before signing in moves along into the account.
   function use(k){
     if(k===KEY)return;const guest=KEY==='minichess-puzzles'?P:null,idle=state==='play'&&!n&&!miss&&sel===null;KEY=k;P=read(k);
     if(guest){for(const x in guest.done)P.done[x]=Math.max(P.done[x]||0,guest.done[x]);if(guest.clean)P.clean=true;if(guest.run.length>P.run.length)P.run=guest.run;P.at??=guest.at;localStorage.removeItem('minichess-puzzles')}
-    if(idle||!guest)begin();else P.at=z.id;save();draw()}
+    if(guest)for(const k of['skip','tries','shown'])P[k]={...(guest[k]||{}),...(P[k]||{})};if(idle||!guest)begin();else P.at=z.id;save();draw();changed?.(true)}
   // Solved and total, for one level or for all of them.
   const count=l=>{const a=LIST.filter(x=>!l||x.level===l);return[a.filter(x=>P.done[x.id]).length,a.length]};
-  return{draw,bits,add,use,count,run:()=>P.clean?10:Math.min(10,P.run.length)}}
+  const bags=k=>{const g=read(k);for(const b of['skip','tries','shown'])P[b]={...(g[b]||{}),...bag(b)};save();draw();changed?.()};
+  return{draw,bits,add,use,bags,count,start,list:LIST.map(x=>({id:x.id,level:x.level})),saved:()=>({done:P.done,skip:bag('skip')}),run:()=>P.clean?10:Math.min(10,P.run.length)}}
 </script>
 <script id="premoves-code">
 // Premoves: while the other side is to move, the player picks moves in advance, up to MAX in a row. Each is entered on the board as it
@@ -2685,7 +2866,7 @@ const grp=()=>RT.group(S.tc),lastMode=()=>RT.last(me.hist),now1=()=>RT.of(me,grp
 let gmode='',hmode='',fmode=''; // the mode picked for the graph, the game history and the friends list
 // After every hello from the other side: their rating in this game's mode, and games without a clock are never rated.
 function knew(d){S.foeElo=RT.foe(d,S.tc);S.foePn=GU.heard(d);S.foeGu=d.gu===1;if(!grp()||!S.match&&(S.foeGu||GU.is()))S.rated=false;if(plain()&&!S.moves.length&&innerHeight<=600&&S.said1!==S.g){S.said1=S.g;toast(GU.LINE)}RT.who.meet(d)}
-const asPerson=d=>({name:String(d.name).slice(0,20),elo:d.elo,...RT.own(d),...RT.plays(d),...PH.own(d),icon:icon(d.icon),og:d.og===true,badge:BG.theirs(d),seen:d.seen?.toMillis?.()||0,at:Date.now()});
+const asPerson=d=>({name:String(d.name).slice(0,20),elo:d.elo,...RT.own(d),...RT.plays(d),...PH.own(d),icon:icon(d.icon),og:d.og===true,pz:typeof d.pz==='string'?okPz(d.pz):'',badge:BG.theirs(d),seen:d.seen?.toMillis?.()||0,at:Date.now()});
 const CHEV='<svg class="rc-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg>',more=n=>`<button class="rc-go" aria-label="About ${esc(n)}">${CHEV}</button>`;
 const botOf=n=>{const a=n.match(BOTLIKE),z=n.match(TWIN),b=a?BOTS.find(b=>b.name===a[1]&&b.elo===+a[2]):z&&BOTS.find(b=>b.was===z[1]);return a||z?{id:b?.id||'any',name:a?a[1]:z[1]+' bot',elo:+(a?a[2]:b.elo),line:b?.line||'',all:b?[b.full,b.was+' bot']:[n.replace(', with help','')]}:null};
 // Computer players from Find match keep their name, icon, strength and profile, see the script with the id foes-code.
@@ -3019,7 +3200,7 @@ $('hint').onclick=()=>{
     k.onmessage=e=>{k.terminate();done(e.data)};k.onerror=()=>setTimeout(()=>done(think(...args)),30);k.postMessage(args);
   }catch{setTimeout(()=>done(think(...args)),30)}
 };
-let pz=null; // the puzzle screen. It keeps its own board and saves under minichess-puzzles, apart from games and ratings.
+let RD=null,pz=null; // the puzzle screen. It keeps its own board and saves under minichess-puzzles, apart from games and ratings.
 function skin(){
   const[,l,d]=BOARDS[me.board];document.body.style.setProperty('--l',l);document.body.style.setProperty('--d',d);
   for(const e of document.querySelectorAll('.demo'))e.innerHTML=START.split('').map((c,s)=>`<div class="${((s/5|0)+s%5)%2?'d':''}">${c==='.'?'':svg(c)}</div>`).join('');
@@ -3040,12 +3221,25 @@ function chosen(){
 $('bgrid').innerHTML=BOTS.map(b=>`<button data-v="${b.id}">${avatar(b.id)}<span>${b.name} <small>${b.elo}</small></span></button>`).join('');
 $('peek').innerHTML=['blonde','odd','prof'].map(avatar).join('');
 for(const[id,k]of[['bgrid','who'],['side','side']])$(id).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){pick[k]=v;chosen()}};
-pz=mountPuzzles($('puzzles'),{svg,back:()=>show('menu'),solved(){
+pz=mountPuzzles($('pzbox'),{svg,back:toRoad,gone:toRoad,changed(other){if(other)pzFrom=null;RD?.changed()},solved(){
   const now=pzBadges(),fresh=now.filter(k=>!pzHad.includes(k));pzHad=now;sendPz();ER.later();if(!fresh.length)return;
   me.earned=[...new Set([...(me.earned||[]),...fresh])];put(LS,mekey(),me);
   $('toast').innerHTML=fresh.slice(0,3).map(medal).join('')+`<span>${fresh.length>1?`${fresh.length} new badges`:`New badge: ${BADGES[fresh[0]][0]}<small>${BADGES[fresh[0]][1]}</small>`}</span>`;
   $('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,5000);GU.worth('puzzle',true);
 }});
+// The road through the puzzles, see the script with the id road-code. #puzzles is the road, #puzzles-12 a puzzle on it.
+let pzFrom=null;const PZW=['pzeasy','pzmedium','pzhard','pzexpert','pzbrutal','pzall'];
+RD=makeRoad($('road'),{list:pz.list,levels:PUZZLE_LEVELS.map((name,l)=>({name,n:pz.count(l+1)[1]})),saved:pz.saved,face:u=>face(u==='me'?{icon:me.icon,uid:user?.uid}:{icon:people[u]?.icon,uid:u}),badge:(w,y)=>medal(PZW[w],!y),
+  friends:()=>user&&!palsOff?pals.filter(p=>p.ok&&people[p.uid]?.at).map(p=>({uid:p.uid,name:people[p.uid].name,pz:people[p.uid].pz})):[],
+  // The friends list is loaded already. Only someone who is missing in it is read, once.
+  freshen(){const l=user&&!palsOff?pals.filter(p=>p.ok&&!people[p.uid]):[];if(l.length)Promise.all(l.map(p=>person(p.uid))).then(()=>drawPals(),()=>{})},
+  card:(u,b)=>openCard('u'+u,b),solve:i=>show('puzzles-'+RD.numberOf(i)),store:{get:k=>get(LS,k),put:(k,v)=>put(LS,k,v)},base:'road/9a4752e3/'});
+let roadT=0;
+function puzzles(on,n){
+  clearTimeout(roadT);if(!on){RD.leave();if(location.hash==='#play')RD.free();else roadT=setTimeout(RD.free,6e4);return}
+  const i=n?RD.snap()&&RD.rule.order[n-1]:-1,ok=n&&i!==undefined&&RD.rule.state(i)!=='lock';if(n&&!ok)history.replaceState(null,'','#puzzles');
+  $('pzbox').hidden=!ok;if(!ok){const f=pzFrom;pzFrom=null;RD.open(f);return}
+  pzFrom=RD.snap();RD.leave();pz.start(i)}
 let toastT=0,pzHad=[];
 const pzBadges=()=>Object.keys(BADGES).filter(k=>k.startsWith('pz')&&has(k));
 // Puzzle progress in the account: a string of 0 and 1. Two devices are always added together, so no solve is lost. Its own quiet
@@ -3060,6 +3254,7 @@ function openPz(uid,saved=''){
   if(uid&&pz.bits().includes('1')&&both(t,pz.bits())!==t)sendPz();
 }
 let came='';
+function toRoad(){came==='puzzles'?history.back():location.replace('#puzzles')}
 function route(){
   let v=location.hash.slice(1);const j=v.match(/^join-([A-Za-z0-9]{5})$/);
   if(j&&(underway()||elsewhere())){history.replaceState(null,'','#play');toast('Finish this game first, then open the invite again.');if(!underway())take(elsewhere());v='play'}
@@ -3070,6 +3265,7 @@ function route(){
     history.replaceState(null,'','#friends');v='friends';
     if(TAG.test(n)){put(SS,'minichess-add',n);palSay('')}else{dropAdd();palSay("That add link isn't valid.")}
   }
+  const pzn=v.match(/^puzzles-([1-9]\d{0,2})$/);if(pzn)v='puzzles';
   if(!['play','playmenu','bots','friends','puzzles','club','photos','style','profile','badges'].includes(v))v='menu';
   if(v!=='playmenu')endSeek();
   if(v!=='play'&&kept){S=kept;kept=null;sel=null;build();draw()}
@@ -3077,7 +3273,7 @@ function route(){
   if(v==='friends'){if(!j)uninvite();freshPals();offerAdd()}
   if(v==='club')club();
   v==='badges'?BG.page():BG.leave();
-  if(v==='puzzles')pz.draw();
+  puzzles(v==='puzzles',pzn?+pzn[1]:0);
   if(v==='photos')PH.page();
   $('dock').hidden=v==='play'||v==='bots';
   for(const a of document.querySelectorAll('header a,#dock a'))a.hash==='#'+(v==='playmenu'&&a.closest('#dock')?'menu':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
@@ -3384,7 +3580,7 @@ async function signed(u){
     user=u;note='';ab.merge(id,strikes);PH.signed();Object.assign(me,local());ER.signed(id,s.data()?.got);
     // The account's icon wins, unless this browser has a newer choice that never got through. New accounts keep the guest's.
     if(want&&!me.icon)me.icon=icon(guest);if(!me.iconDue&&isIcon(theirs))me.icon=theirs;
-    openPz(id,cloudPz);BG.signed(s.data()?.bd,want?wore:[]);GU.landed(t=>{pz.add(t);sendPz()});if(!anon)await settle(want||(me.pl&&GU.named(me.name)?GU.tidy(u.displayName)||'Player':me.name));if(gone())return;await settleUp().catch(e=>console.warn(e));if(gone())return;watch();if(me.icon&&me.icon!==theirs)sendIcon();
+    openPz(id,cloudPz);BG.signed(s.data()?.bd,want?wore:[]);GU.landed(t=>{pz.add(t);pz.bags('minichess-puzzles-'+get(LS,'minichess-carry')?.from);sendPz()});if(!anon)await settle(want||(me.pl&&GU.named(me.name)?GU.tidy(u.displayName)||'Player':me.name));if(gone())return;await settleUp().catch(e=>console.warn(e));if(gone())return;watch();if(me.icon&&me.icon!==theirs)sendIcon();
     if(og){me.og=true;me.ogDue=false}else if(!anon&&(me.ogDue||early()||wantOg&&claimable()))sendOg();wantOg=false;offerAdd();ER.later();
   }catch(e){console.warn(e);if(gone())return;going=null;const far=!!user||me!==was;user=null;ER.left();openPz('');if(far)me=guestMe();say(anon?GU.wants()?'':"Your guest progress couldn't be loaded. Playing unrated for now.":"Signed in, but your account couldn't be loaded. Playing unrated for now.");GU.opened();return}
   refresh();GU.opened();
@@ -3747,6 +3943,7 @@ function drawPals(){
   document.querySelector('.pals').innerHTML=palsOff?"<small>Friends aren't switched on yet.</small>":!ok.length?'<small>No friends yet. Add someone by their username.</small>':board?
     [...ok,{me:true,name:me.name,elo:RT.of(me,fm),icon:me.icon,badge:worn(),on:true}].sort((a,b)=>b.elo-a.elo||a.name.localeCompare(b.name)).map((p,i,l)=>{const at=1+l.findIndex(x=>x.elo===p.elo);return row(p,p.me?'You':state(p),`<span class="pts">${+p.elo||0}</span>`,{c:p.me?'me':'',first:`<span class="place p${at}">${at}</span>`})}).join(''):
     ok.sort((a,b)=>(b.on-a.on)||a.name.localeCompare(b.name)).map(p=>row(p,`${p.elo===''?'':+p.elo+', '}${state(p)}`,(dare?.uid===p.uid?btn(p,'stop','Cancel','','Cancel challenge to'):btn(p,'dare',UI.dare,'flat','Challenge'))+btn(p,'more','<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>','flat','More about')+(menuFor===p.id?`<div class="pmenu">${btn(p,'gone',sure===p.id?'Sure? Tap again':'Remove friend')}</div>`:''))).join('');
+  RD?.friends();
 }
 $('fboard').onclick=()=>{board=!board;menuFor=sure='';drawPals()};
 document.addEventListener('click',e=>{

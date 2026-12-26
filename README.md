@@ -6,7 +6,7 @@ Chess on a board 5 squares wide and 6 tall: one of each piece and five pawns a s
 
 - **Play online:** looks for another player. If nobody is around, it can match you with a computer player near your rating, and those games count too
 - **Play bots:** six bots from 200 to 2000, never rated
-- **Puzzles:** 60, from easy to brutal
+- **Puzzles:** 60, from easy to brutal, along a 3D road through six worlds or as a plain list
 - **Play against a person:** create a game and send the link or code
 - **Pass and play:** two people, one screen
 - Profile with separate Bullet, Blitz and Rapid ratings, a progress graph for each and a replayable game history
@@ -42,6 +42,10 @@ Two people connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, 
 Players can sign in with Google (Firebase Authentication). Their rating and games are then saved in Firestore. A game between two people is rated when both are signed in. A Play online game against a computer player is rated when you are. Bullet, Blitz and Rapid each have their own rating, and a game only moves the one it belongs to. Games with no clock and games under Play bots are never rated. Leaving an online game for more than 30 seconds (90 in total per game) loses it, and before both players have moved it is only cancelled. Until then either player can also abort. Three Play online games stopped early within 15 minutes pause Play online for a while. The times are kept in the browser and, for signed-in players, in the account. The two browsers settle this between them, with no server as a judge. Whoever plays without signing in becomes a guest with the first Find match, challenge or finished bot game: an anonymous Firebase account with a name like Guest1234, its own ratings and saved games. Signing in with Google later keeps all of it. Challenges with a guest are unrated. This needs the Anonymous sign-in method to be enabled in Firebase. While it is off, visitors play unrated and their games stay in the browser. New players say how good they are, which sets their starting rating, and the first 7 rated games in each mode move it by 50 more.
 
 `firestore.rules` must be published in the Firebase console under Firestore > Rules. The rules keep each player to their own data and let a rating move only together with the rated game it comes from, by 20 points at most, or 70 in the first 7 games of a mode. Results are reported by the players' own browsers, so a determined cheater could still fake one.
+
+## The puzzle road
+
+The 3D road in `road/` is loaded when Puzzles is opened, one world at a time. Without WebGL, or when a file is missing or takes too long, the list takes its place. The files are in a folder named after their content, so every version has its own. Only the newest folder has to be online. It uses three.js, meshoptimizer and fflate (MIT), see `licences.txt` there.
 
 ## Badges and photos
 

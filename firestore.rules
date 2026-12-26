@@ -2,6 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    // A guest: signed in anonymously, with no Google account linked yet. Linking changes both parts, the first one maybe only later.
+    function isGuest() { return request.auth.token.firebase.sign_in_provider == 'anonymous' && request.auth.token.firebase.get('identities', {}).size() == 0; }
+    function isMember() { return signedIn() && !isGuest(); }
+    // Names like Guest5157. Only guests get them, and guests get no others.
+    function guestName(name) { return name.lower().matches('^guest[0-9]{4,5}$'); }
+    // The starting rating for each answer to "How good are you at chess?". 0: not answered yet. The same list is in index.html.
+    function start(lv) { return {'0': 500, '1': 200, '2': 400, '3': 600, '4': 900, '5': 1200}.get(string(lv), -1); }
     function myself() { return request.auth.uid; }
     function user(uid) { return /databases/$(database)/documents/users/$(uid); }
     function tag(name) { return /databases/$(database)/documents/tags/$(name.lower()); }
@@ -46,9 +53,9 @@ service cloud.firestore {
       }
       allow get: if me() || (signedIn() && (resource == null || resource.data.st in ['fine', 'ok'] || friends(myself(), uid))) || isMod();
       allow list: if isMod();
-      allow create: if me() && mayPut(request.resource.data);
+      allow create: if me() && !isGuest() && mayPut(request.resource.data);
       // Besides the owner: a report puts a photo on hold, and a moderator approves it.
-      allow update: if (me() && mayPut(request.resource.data))
+      allow update: if (me() && !isGuest() && mayPut(request.resource.data))
         || (signedIn() && !me() && resource.data.st == 'fine' && request.resource.data.st == 'held'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && reporting(uid, resource.data.t)
           && existsAfter(flag(uid)) && getAfter(flag(uid)).data.hold == true)
@@ -92,7 +99,7 @@ service cloud.firestore {
     match /users/{uid} {
       function me() { return signedIn() && myself() == uid; }
       function valid(d) {
-        return d.keys().hasOnly(['name', 'elo', 'rated', 'seen', 'icon', 'og', 'pz', 'ab', 'bullet', 'blitz', 'rapid', 'last', 'here', 'bd', 'got', 'pt', 'px']) && d.keys().hasAll(['name', 'elo', 'rated'])
+        return d.keys().hasOnly(['name', 'elo', 'rated', 'seen', 'icon', 'og', 'pz', 'ab', 'bullet', 'blitz', 'rapid', 'last', 'here', 'bd', 'got', 'pt', 'px', 'lv', 'pl']) && d.keys().hasAll(['name', 'elo', 'rated'])
           && d.name is string && d.name.size() > 0 && d.name.size() <= 20
           && d.elo is int && d.rated is int && (!('seen' in d) || d.seen is timestamp)
           && (!('icon' in d) || (d.icon is string && d.icon.matches('^[a-z]{1,12}$')))
@@ -106,6 +113,7 @@ service cloud.firestore {
             && d.bd.split(',').toSet().size() == d.bd.split(',').size()))
           && (!('got' in d) || (d.got is map && d.got.size() <= 200 && d.got.values().hasOnly([true]) && !('og' in d.got)
             && d.got.keys().join(',').matches('^[a-z0-9]{1,16}(,[a-z0-9]{1,16})*$') && d.got.keys().join(',').split(',').size() == d.got.size()))
+          && (('lv' in d) == ('pl' in d)) && (!('lv' in d) || (d.lv is int && d.pl is map))
           && (('pt' in d) == ('px' in d)) && (!('pt' in d) || (d.pt is timestamp && d.px is string && d.px.matches('^[0-9a-f]{192}$')));
       }
       // Times of Play online games stopped before they began, in ms. Six at most. A write that touches the list adds one entry from
@@ -131,28 +139,50 @@ service cloud.firestore {
       // Three ratings: bullet, blitz and rapid. One that isn't there yet stands for elo, the single rating from before, which never
       // moves again. One rating at a time, together with the count and the rated game it comes from: last is that game's ID.
       function ratingsOk(o, n) {
-        return !n.diff(o).affectedKeys().hasAny(['elo', 'rated', 'bullet', 'blitz', 'rapid', 'last'])
+        return !n.diff(o).affectedKeys().hasAny(['elo', 'rated', 'bullet', 'blitz', 'rapid', 'last', 'lv', 'pl'])
+          || answered(o, n)
           || ('last' in n && !exists(/databases/$(database)/documents/users/$(uid)/games/$(n.last))
             && played(o, n, getAfter(/databases/$(database)/documents/users/$(uid)/games/$(n.last)).data));
       }
+      // The answer sets the starting rating: once, for an account made with the question still open, and before its first rated game.
+      function answered(o, n) {
+        return o.get('lv', -1) == 0 && o.rated == 0 && n.lv > 0 && n.elo == start(n.lv)
+          && n.diff(o).affectedKeys().hasOnly(['lv', 'elo']);
+      }
+      // pl counts the rated games of each mode, from 0, one more with every game. The first 7 are placement: a win or a loss moves the
+      // rating by 50 more than usual. Accounts from before pl are past that. Only a loss that ends at 0 may be smaller.
+      function placing(o, m) { return 'pl' in o && o.pl[m] < 7; }
+      function countOk(o, n, m) { return !('pl' in o) || (n.pl.diff(o.pl).affectedKeys().hasOnly([m]) && n.pl[m] == o.pl[m] + 1); }
+      function gainOk(g, more) {
+        return (g.res == 'Win' && g.gain >= more + 1 && g.gain <= more + 20)
+          || (g.res == 'Loss' && g.gain >= -more - 20 && (g.gain <= -more - 1 || (g.gain <= 0 && g.elo == 0)))
+          || (g.res == 'Draw' && g.gain >= -10 && g.gain <= 10);
+      }
       function played(o, n, g) {
         return g.rated == true && group(g.tc) != ''
-          && n.diff(o).affectedKeys().hasOnly([group(g.tc), 'rated', 'last'])
+          && n.diff(o).affectedKeys().hasOnly([group(g.tc), 'rated', 'last', 'pl']) && countOk(o, n, group(g.tc))
           && n.rated == o.rated + 1 && n[group(g.tc)] == g.elo && g.elo - o.get(group(g.tc), o.elo) == g.gain
-          && ((g.res == 'Win' && g.gain >= 1 && g.gain <= 20) || (g.res == 'Loss' && g.gain <= -1 && g.gain >= -20)
-            || (g.res == 'Draw' && g.gain >= -10 && g.gain <= 10));
+          && gainOk(g, placing(o, group(g.tc)) ? 50 : 0);
       }
-      // A new name has to be claimed in the same write, and the old one given up.
+      // A new name has to be claimed in the same write, and the old one given up. Guests can't rename. Someone who was a guest keeps
+      // the old name until there is a new one.
       function nameOk(old, new) {
-        return old == new || (owns(new) && (!isTag(old) || old.lower() == new.lower() || !owns(old)));
+        return old == new || (!isGuest() && !guestName(new) && owns(new) && (!isTag(old) || old.lower() == new.lower() || !owns(old)));
+      }
+      // The OG badge and a photo are for accounts.
+      function memberOk(o, n) { return !isGuest() || (!n.diff(o).addedKeys().hasAny(['og', 'pt', 'px']) && !n.diff(o).changedKeys().hasAny(['og', 'pt', 'px'])); }
+      // A new account: 500 and the question still open. Without lv and pl it comes from a page before the question.
+      function fresh(d) {
+        return d.keys().hasOnly(['name', 'elo', 'rated', 'seen', 'icon', 'og', 'pz', 'lv', 'pl']) && d.rated == 0
+          && d.elo == start(d.get('lv', 0)) && (!('pl' in d) || d.pl == {'bullet': 0, 'blitz': 0, 'rapid': 0});
       }
       allow get: if signedIn();
-      allow create: if me() && valid(request.resource.data) && request.resource.data.keys().hasOnly(['name', 'elo', 'rated', 'seen', 'icon', 'og', 'pz'])
-        && request.resource.data.elo == 500 && request.resource.data.rated == 0
-        && (request.resource.data.name == 'Player' || owns(request.resource.data.name));
+      allow create: if me() && valid(request.resource.data) && fresh(request.resource.data)
+        && (isGuest() ? guestName(request.resource.data.name) && owns(request.resource.data.name) && !('og' in request.resource.data)
+          : request.resource.data.name == 'Player' || (!guestName(request.resource.data.name) && owns(request.resource.data.name)));
       allow update: if me() && valid(request.resource.data) && nameOk(resource.data.name, request.resource.data.name)
         && strikesOk(resource.data, request.resource.data) && ratingsOk(resource.data, request.resource.data)
-        && photoOk(resource.data, request.resource.data) && gotOk(resource.data, request.resource.data);
+        && memberOk(resource.data, request.resource.data) && photoOk(resource.data, request.resource.data) && gotOk(resource.data, request.resource.data);
       // A moderator who rejects a photo takes these two away with it, and nothing else.
       allow update: if isMod() && !('pt' in request.resource.data) && !('px' in request.resource.data) && !existsAfter(pic(uid))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pt', 'px']);
@@ -176,7 +206,7 @@ service cloud.firestore {
     // One document per name, in lower case, so no two players can have the same one.
     match /tags/{name} {
       allow get: if signedIn();
-      allow create: if signedIn() && name == name.lower() && isTag(name) && name != 'player' && !isBot(name)
+      allow create: if signedIn() && name == name.lower() && isTag(name) && name != 'player' && !isBot(name) && guestName(name) == isGuest()
         && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == myself()
         && getAfter(user(myself())).data.name.lower() == name;
       allow delete: if signedIn() && resource.data.uid == myself()
@@ -184,17 +214,19 @@ service cloud.firestore {
     }
 
     // Friendships. The ID is both players' IDs in order. ok turns true when the other player accepts.
+    // Accounts only, on both sides: a guest shows by the name.
     match /friends/{pair} {
+      function known(uid) { return exists(user(uid)) && !guestName(get(user(uid)).data.name); }
       function mine(d) { return signedIn() && myself() in d.ids; }
       allow read: if mine(resource.data);
-      allow create: if mine(request.resource.data)
+      allow create: if isMember() && mine(request.resource.data)
         && request.resource.data.keys().hasOnly(['ids', 'from', 'ok'])
         && request.resource.data.ids is list && request.resource.data.ids.size() == 2
         && request.resource.data.ids[0] < request.resource.data.ids[1]
         && pair == request.resource.data.ids[0] + '_' + request.resource.data.ids[1]
         && request.resource.data.from == myself() && request.resource.data.ok == false
-        && exists(user(request.resource.data.ids[0])) && exists(user(request.resource.data.ids[1]));
-      allow update: if mine(resource.data) && resource.data.from != myself()
+        && known(request.resource.data.ids[0]) && known(request.resource.data.ids[1]);
+      allow update: if isMember() && mine(resource.data) && resource.data.from != myself()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']) && request.resource.data.ok == true;
       allow delete: if mine(resource.data);
     }
@@ -209,8 +241,8 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/friends/$(pair(d.from, d.to))).data.ok == true;
       }
       allow read: if signedIn() && (resource == null || myself() == resource.data.from || myself() == resource.data.to);
-      allow create: if signedIn() && sent(request.resource.data);
-      allow update: if signedIn() && (sent(request.resource.data)
+      allow create: if isMember() && sent(request.resource.data);
+      allow update: if isMember() && (sent(request.resource.data)
         || (myself() == resource.data.to && resource.data.state == 'sent'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
           && request.resource.data.state in ['yes', 'no', 'busy']));

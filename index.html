@@ -432,6 +432,19 @@ background:linear-gradient(45deg,var(--c) 17%,transparent 17.5% 82.5%,var(--c) 8
 #over{height:fit-content;min-height:max(236px,75%);max-height:100%;overflow:auto}
 #pzbox .pz-top h1{white-space:nowrap}
 @media(max-width:360px){#pzbox .pz-top h1{font-size:24px}.rm-tiles>*{column-gap:4px;padding:8px 2px}.rm-tiles i{width:20px;height:20px}.rm-tiles b{font-size:19px}}
+/* Username and password. The forms sit in the sheet of the guest part, #gsheet. */
+#gsheet .pw-link{min-height:44px;padding:0 12px;border-color:transparent;background:none;color:#ddd;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+#gsheet .pw-note{color:#bbb;font-size:15px}#gsheet .pw-ok{margin:6px 0;padding:14px;border:1px solid #555;border-radius:14px;color:#fff}
+#gsheet .pw-form form{gap:6px}#gsheet .pw-form label{margin-top:4px;color:#ddd;font-size:15px}#gsheet .pw-form form .main{margin-top:4px}
+#gsheet .pw-in{position:relative;display:grid}#gsheet .pw-in input{width:100%;min-width:0;min-height:50px;font-size:18px}#gsheet .pw-in input[aria-invalid]{border-color:#fff}
+#gsheet .pw-in input:has(+.pw-eye){padding-right:76px}
+#gsheet .pw-eye{position:absolute;right:3px;top:3px;bottom:3px;width:68px;min-height:44px;padding:0;border-color:transparent;background:none;color:#ddd;font-size:15px}
+#gsheet .pw-gone{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#gsheet .pw-msg{color:#fff;font-size:15px;line-height:1.35;font-weight:600}#gsheet .pw-hint{color:#bbb;font-size:14px;line-height:1.35}
+/* On a phone a form starts at the top, so the keyboard doesn't cover it. */
+@media(max-width:700px){#gsheet>.pw-form{align-self:start;max-height:100dvh;min-height:100dvh;align-content:start;border:0;border-radius:0;padding-top:calc(18px + env(safe-area-inset-top))}}
+#gsheet>.pw-form{position:relative}#gsheet .pw-form h2{padding-right:44px}#gsheet .pw-x{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;min-height:48px;padding:12px;border-color:transparent;background:none}#gsheet .pw-x svg{display:block;width:100%;height:100%}
+#pwbox{margin-top:26px}#pwbox .pw-who{margin:0;color:#fff;overflow-wrap:anywhere}#pwbox .pw-note{margin:0;color:#bbb;font-size:15px;line-height:1.4}#pwbox button{min-height:50px}
 </style></head><body>
 <script id="intro-code">
 // Opening animation: the two halves of the logo slam together, the hit runs through a chequered floor, and the floor becomes the board on
@@ -626,7 +639,7 @@ const INTRO=(()=>{
 <section id="photos" hidden><div class="top"><button class="back" data-to="style" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2.6" d="M20 12H5M11 5L4 12L11 19"/></svg></button><h1>Photos to check</h1></div><div id="phmod"></div></section>
 <section id="style" hidden><h1>Settings</h1><div class="row tabs"><button id="t1" aria-pressed="true">Style</button><button id="t2" aria-pressed="false">Rules</button></div>
 <div id="look"><div class="board demo" aria-hidden="true"></div>
-<div><h2>Board</h2><div class="pick" id="boards"></div><h2>Pieces</h2><div class="pick" id="sets"></div><h2>Moves</h2><div id="preopt"></div><h2>Start</h2><button class="pm-opt" id="introopt" role="switch"><span>Opening animation<small>Plays when you open the game</small></span><i></i></button></div></div>
+<div><h2>Board</h2><div class="pick" id="boards"></div><h2>Pieces</h2><div class="pick" id="sets"></div><h2>Moves</h2><div id="preopt"></div><h2>Start</h2><button class="pm-opt" id="introopt" role="switch"><span>Opening animation<small>Plays when you open the game</small></span><i></i></button><div id="pwbox" hidden></div></div></div>
 <div id="rules" hidden>
 <div><h2>Goal</h2><p>Checkmate the king, same as normal chess. Every piece moves the way it normally does.</p></div>
 <div><h2>Pawns</h2><p>They move one square, or two on their first move. If a pawn jumps two squares and lands next to an enemy pawn, that pawn can take it as if it had moved one, but only right away. That is en passant. On the far row a pawn becomes a queen, rook, bishop or knight.</p></div>
@@ -637,6 +650,7 @@ const INTRO=(()=>{
 <div><h2>Play online</h2><p>Pairs you with whoever else is searching right now. They see your name and rating. Running out of time, resigning or leaving for another game counts as a loss.</p><p>You choose the time first. Each side has that much for the whole game, and 1 + 0.5 or 2 + 1 add half a second or a second after every move. The clocks start once both have made their first move. Whoever runs out loses, unless the other side has too little left to checkmate: then it is a draw.</p><p>If you close the page or lose your connection in any online game, you have 30 seconds to come back, and 90 seconds in total per game. After that you lose. </p><p>Until both players have made their first move you can abort: no loss, no rating change. In a game with a clock everyone has 20 seconds for that first move. Stop three Play online games early within 15 minutes and Play online is paused for a bit.</p><p>If nobody is around, Play online can match you with a computer player. Those games count too.</p></div>
 <div><h2>Friends</h2><p>Signed-in players have a username nobody else can take. Add a friend by theirs, and once they accept you can challenge each other. They need to have the game open to see it.</p></div>
 <div><h2>Rating</h2><p>You have three ratings: Bullet, Blitz and Rapid, and a game only moves the one it belongs to. New players say how good they are, and that sets where all three start. The first 7 rated games in each are placement games. A win or a loss there moves your rating by 50 more, but not the other player's. Games with no clock are unrated. Play online and games with friends count when you are signed in. <span id="gurule">Against a friend, both of you have to be.</span> The bots under Play bots never change your rating. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div>
+<div id="pwrule" hidden><h2>Your account</h2><p>You can sign up with Google, or with a username and a password. The password is kept by Google Firebase, scrambled, and nobody here can read it. An email is optional. If you give one, it is stored there too and only used to log in, to confirm it and to reset your password. Other players never see it.</p></div>
 <div><h2>Photos</h2><p>Signed-in players can use a photo. Your phone checks it first and never sends it anywhere for that. Nothing explicit, hateful or of someone who would not want it. If the check is not sure or someone reports a photo, only friends see it until it has been looked at. You can report a photo on the player's card.</p></div>
 <div><h2>Game review</h2><p>After a game, press Game review. Every move is compared with the engine's best one, by how much it lowered your chance of winning.</p><div id="key" class="stack" style="margin-top:10px"></div></div>
 <p>Mini chess is brand new, so you may meet bots in online games. Their profiles are made up. Their ratings are real, and games against them count.</p><button class="ph-link" id="phopen" onclick="location.hash='photos'">Photo checks<i class="ph-n" hidden></i></button></div></section>
@@ -1221,7 +1235,7 @@ function panel(){
   if(!root.firstChild){root.innerHTML='<button type="button" id="phadd"></button><button type="button" id="phdel">Remove photo</button><input id="phfile" type="file" accept="image/*" hidden><small id="phmsg" role="status"></small>';
     $('phadd').onclick=()=>o.guest?.()?o.login():$('phfile').click();$('phfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)choose(f)};
     $('phdel').onclick=async()=>{tell('Removing',true);try{await drop();tell('Photo removed.')}catch(e){console.warn(e);tell("That didn't work. Try again.")}}}
-  const gu=!!o.guest?.();$('phadd').textContent=gu?'Sign in with Google':p?'Change photo':'Use a photo';$('phadd').disabled=!u||working;$('phdel').hidden=!p;$('phdel').disabled=working;$('phmsg').classList.toggle('busy',working);
+  const gu=!!o.guest?.();$('phadd').textContent=gu?o.pw?.()?'Sign up or log in':'Sign in with Google':p?'Change photo':'Use a photo';$('phadd').disabled=!u||working;$('phdel').hidden=!p;$('phdel').disabled=working;$('phmsg').classList.toggle('busy',working);
   $('phmsg').textContent=msg||(gu?'Photos need an account.':!u?'Sign in to use a photo.':x?.held?'Photo waiting for a check. Only you and your friends see it.':p?'Remove the photo to go back to an icon.':'');
 }
 function mount(e){root=e;panel()}
@@ -1501,10 +1515,10 @@ async function join(provider){
 }
 // The sheet for the name. Closing it takes the suggestion, so nobody keeps a guest name by accident.
 const tidy=n=>{const t=String(n).split(' ')[0].normalize('NFKD').replace(/[^A-Za-z0-9_]/g,'').slice(0,12);return t.length>2&&!/^guest\d*$/i.test(t)?t:''};
-const rename=want=>new Promise(ok=>{
+const rename=(want,why='')=>new Promise(ok=>{
   const first=tidy(want),end=()=>{leaving=null;close();ok()},late=async()=>{end();await p.settle(first||'Player');p.changed()};leaving=late;
   sheet(d=>{
-    const h=el('h2','','Saved to your account');h.id='gst';const f=el('form'),i=el('input'),b=el('button','main','Save name'),m=el('small');m.setAttribute('role','status');
+    const h=el('h2','','Saved to your account');h.id='gst';const f=el('form'),i=el('input'),b=el('button','main','Save name'),m=el('small','',why);m.setAttribute('role','status');
     const l=el('label','','Your username');l.htmlFor=i.id='gname';Object.assign(i,{maxLength:16,autocomplete:'off',spellcheck:false,value:first});i.autocapitalize='off';
     f.append(l,i,b,m);d.append(h,el('p','','Your rating, games, puzzles and badges are all there. Now pick a name.'),f);
     f.onsubmit=async e=>{e.preventDefault();const n=i.value.trim();b.disabled=true;m.textContent='Checking...';
@@ -1518,10 +1532,11 @@ async function switchTo(e,provider){
   const a=await choice('You already have an account',[`That Google account has a Mini chess account already. It keeps its own ratings and games.`,`${name}'s puzzles and badges are added to it. ${name}'s ratings and games can't be moved and will be gone.`],[['Use my account','go',true],['Stay '+name,'']]);
   if(a!=='go')return;if(p.busy())return p.toast('Finish this game first.');
   const cred=c.GoogleAuthProvider.credentialFromError(e);
-  p.put(CARRY,{from:p.user()?.uid,...p.badges(),puzzles:p.puzzles()}); // stays here until it has arrived
+  bag(true); // stays here until it has arrived
   try{cred?await c.signInWithCredential(c.auth,cred):await c.signInWithPopup(c.auth,provider)}catch(x){p.put(CARRY,null);throw x}
 }
 // Account id is about to open: puts the guest's badges next to its own. After it opened, landed() hands over the puzzles.
+const bag=on=>p.put(CARRY,on?{from:p.user()?.uid,...p.badges(),puzzles:p.puzzles()}:null);
 function carry(id){
   const l=p.get(CARRY),k='minichess-me-'+id;if(!l||l.from===id)return;const a=p.get(k)||{};
   p.put(k,{...a,earned:[...new Set([...(Array.isArray(a.earned)?a.earned:[]),...(l.earned||[])])],flags:{...l.flags,...a.flags}});
@@ -1530,7 +1545,7 @@ function landed(add){const l=p.get(CARRY);if(!l||is())return;if(/^[01]+$/.test(l
 
 // ---- Leaving, and one reminder ----
 async function leave(){
-  const n=p.me().name,a=await choice(`Sign out as ${n}?`,[`Nobody can sign in as ${n} again. The ratings, games, puzzles and badges will be gone for good.`],[['Save with Google','save',true],['Sign out and lose them','out'],['Cancel','']]);
+  const n=p.me().name,a=await choice(`Sign out as ${n}?`,[`Nobody can sign in as ${n} again. The ratings, games, puzzles and badges will be gone for good.`],[[p.pw()?'Save my progress':'Save with Google','save',true],['Sign out and lose them','out'],['Cancel','']]);
   if(a==='save')p.login();return a==='out';
 }
 // Once per browser: after the third rated win, or a new badge when a few games are played.
@@ -1538,7 +1553,7 @@ function nudge(badge){
   const h=p.me().hist;if(!is()||p.get(NUDGE)||!(h.filter(g=>g.rated&&g.res==='Win').length>2||badge&&(badge==='puzzle'||h.length>2)))return;
   setTimeout(()=>{
     if(!is()||p.busy()||shut||p.get(NUDGE))return;p.put(NUDGE,Date.now());
-    p.ask({key:'save',icon:p.me().icon,text:'Save your progress?',sub:'It lives in this browser and can disappear. Google sign-in keeps it.',ms:25e3,yes:()=>p.login(),no(){}});
+    p.ask({key:'save',icon:p.me().icon,text:'Save your progress?',sub:`It lives in this browser and can disappear. ${p.pw()?'An account':'Google sign-in'} keeps it.`,ms:25e3,yes:()=>p.login(),no(){}});
   },self.PACE===0?300:2500);
 }
 // Something worth keeping happened: a finished game or a puzzle badge. what: the game, or 'puzzle'.
@@ -1550,8 +1565,248 @@ function worth(what,badges){
 const HOW={p:'Pawns go ahead, take diagonally',n:'Knights jump in an L',b:'Bishops go diagonally',r:'Rooks go in straight lines',q:'Queens go in any direction',k:'The king goes one step'}; // one line at 320
 const hint=c=>{const a=p.me();return a.lv===1&&a.pl&&!Object.values(a.pl).some(Boolean)&&c?HOW[c.toLowerCase()]||'':''};
 
-return{LEVELS,LINE,TRIAL,is,member,named,placing,place,rate,theirs,pn,heard,fit,first,make,born,wants:()=>wanted,opened:()=>done?.(),state,join,rename,tidy,carry,landed,leave,worth,hint,open,close,
+return{LEVELS,LINE,TRIAL,is,member,named,placing,place,rate,theirs,pn,heard,fit,first,make,born,wants:()=>wanted,opened:()=>done?.(),state,join,rename,tidy,carry,landed,leave,worth,hint,open,close,sheet,bag,
   wish:n=>{if(n&&n!=='Player')p.put(WISH,n)},get up(){return!!shut}};
+}
+</script>
+<script id="passw-code">
+// Accounts with a username and a password, next to Google. Firebase keeps the password, this page never stores or shows it.
+// Firebase needs an email for every such account. Without one it gets the made-up address <username>@players.invalid, which can't
+// receive mail (RFC 2606) and is never shown. That address, and with it the name to log in with, stays the same after a rename.
+// While Email/Password isn't switched on in Firebase, on() is false and the page keeps its Google button as it was.
+// p: cloud(), user(), me(), online, get/put saved values, toast, changed() draws the page, busy() a game is on, flush() waits for saves,
+// guest() plays as a guest, make() makes one, named(name) is a guest's name, bag(on) packs what a guest takes along, sheet(fill,bye),
+// close(), claim(name,only), rename(name,why) the sheet for a name, joined() after signing up, $(id).
+function makePassw(p){
+const FAKE='@players.invalid',KEY='minichess-pw',WISH='minichess-sign',MAIL='minichess-mail',HOUR=36e5,NAME=/^[A-Za-z0-9_]{3,16}$/;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const wait=(q,ms=15e3)=>Promise.race([q,new Promise((_,no)=>setTimeout(()=>no({code:'slow'}),ms))]);
+const now=()=>p.cloud()?.auth.currentUser,fake=m=>!!m&&m.toLowerCase().endsWith(FAKE),address=n=>n.toLowerCase()+FAKE;
+const own=u=>!!u?.providerData?.some(x=>x.providerId==='password'); // this account has a password
+const OFF=/operation-not-allowed|configuration-not-found/;
+
+// ---- Is it switched on? ----
+// A log-in to an address nobody has. Firebase answers "not allowed" while the provider is off and "wrong" when it is on. Nothing is made.
+const state=()=>{const l=p.get(KEY);return l?.on?'on':l?.off&&Math.abs(Date.now()-l.off)<HOUR?'off':''};
+const on=()=>p.online&&!!p.cloud()&&state()==='on';
+let asking=null,asked=0;
+const check=()=>asking??=(async()=>{
+  const c=p.cloud();if(!p.online||!c||state()||Date.now()-asked<6e4)return;await c.auth.authStateReady();if(now()&&!now().isAnonymous)return;asked=Date.now();let code='';
+  try{await wait(c.signInWithEmailAndPassword(c.auth,'nobody-'+Math.random().toString(36).slice(2)+FAKE,'nobody-here'))}catch(e){code=e.code||''}
+  if(OFF.test(code))p.put(KEY,{off:Date.now()});else if(/invalid-credential|user-not-found|wrong-password/.test(code)){p.put(KEY,{on:true});p.changed()}
+})().finally(()=>{asking=null});
+
+// Google refuses to sign anyone in inside the browsers built into other apps.
+const inApp=(ua=navigator.userAgent)=>/Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|trill|Snapchat|Pinterest|LinkedInApp|MicroMessenger|Twitter|Reddit|\bLine\//i.test(ua)||/Android.*; wv\)/.test(ua)||/iPhone|iPad|iPod/.test(ua)&&/AppleWebKit/.test(ua)&&!/Safari\//.test(ua)&&!navigator.standalone;
+
+// ---- Words ----
+const EASY=/^(.)\1+$|^(0?123456789?0?|1234567890?|87654321|987654321|12341234|11223344|passwor[dt]\d*!?|p[a@]ss?w[o0]rd\d*!?|pass1234|qwert[yz]\w{2,5}|qwerty12\d*|asdf(ghjk|1234|asdf)l?|1q2w3e4r(5t)?|1qaz2wsx|iloveyou\d*|letmein\d*|welcome\d*|football\d?|baseball\d?|princess\d?|sunshine\d?|superman\d?|abcd1234|abc12345|abcdefgh|trustno1|minichess\d*|mini chess)$/i;
+const weak=(w,n)=>w.length<8?'Use at least 8 characters.':EASY.test(w)||n&&w.toLowerCase()===n.toLowerCase()?'That one is too easy to guess. Pick another.':'';
+const TAKEN={bad:'Use 3 to 16 letters, numbers or underscores.',guest:'Names like Guest1234 are for guests.'};
+function why(e){
+  const c=String(e?.code||'');
+  if(OFF.test(c)){p.put(KEY,{off:Date.now()});p.changed();return"Passwords aren't switched on right now. Use Google."}
+  if(/network|slow|unavailable|deadline/.test(c)||navigator.onLine===false)return"There's no connection. Check it and try again.";
+  if(/too-many|quota|resource-exhausted/.test(c))return'Too many tries. Wait a few minutes and try again.';
+  if(/weak-password|does-not-meet/.test(c))return'Pick a longer password.';
+  if(/invalid-email|missing-email/.test(c))return"That email doesn't look right.";
+  if(/user-disabled/.test(c))return'This account is blocked.';
+  console.warn('account:',c||'error');return"That didn't work. Try again.";
+}
+
+// ---- Building the sheet ----
+let turn=0,over=null;
+addEventListener('hashchange',()=>over?.());
+// One screen of the sheet. ask() of the whole visit resolves when it's left.
+const page=(title,fill,full)=>{const bye=over;p.sheet(d=>{if(full)d.className='pw-form';const h=el('h2','',title);h.id='gst';d.append(h);
+  if(full){const x=button(d,'',()=>bye?.(),'pw-x');x.setAttribute('aria-label','Close');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>'}fill(d)},()=>bye?.());
+  p.$('gsheet').querySelector('input:not([readonly])')?.focus({preventScroll:true})};
+const line=(d,t,c)=>{const e=el('p',c||'',t);d.append(e);return e};
+const button=(d,t,f,c)=>{const b=el('button',c||'',t);b.type='button';b.onclick=f;d.append(b);return b};
+// fields: [name, label, autocomplete, type, value]. run(values,tell) does the work and gives false or a text when it didn't.
+function form(d,fields,go,run){
+  const f=el('form'),e={},m=el('small','pw-msg');f.method='post';f.noValidate=true;m.setAttribute('role','alert'); // post: a password never ends up in the address
+  for(const[name,label,auto,type='text',value='']of fields){
+    const l=el('label','',label),i=el('input'),r=el('div','pw-in');l.htmlFor=i.id='pw-'+name;Object.assign(i,{name,type,value,autocomplete:auto,spellcheck:false,maxLength:type==='password'?200:120});i.autocapitalize='off';i.setAttribute('autocorrect','off');
+    r.append(i);if(type==='password'){const b=el('button','pw-eye','Show');b.type='button';b.setAttribute('aria-label','Show password');b.setAttribute('aria-pressed',false);b.onclick=()=>{const s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-pressed',s);i.focus()};r.append(b)}
+    if(name==='known'){i.name='username';i.readOnly=true;i.tabIndex=-1;r.className='pw-gone';r.setAttribute('aria-hidden',true);f.append(r)}else f.append(l,r);
+    e[name]=i;
+  }
+  const b=el('button','main',go);b.type='submit';f.append(m,b);d.append(f);let busy=false;
+  const tell=(t,at)=>{m.textContent=t||'';for(const i of Object.values(e))i.removeAttribute('aria-invalid');if(at){e[at].setAttribute('aria-invalid',true);e[at].focus()}};
+  f.onsubmit=async x=>{
+    x.preventDefault();if(busy)return;busy=true;b.disabled=true;tell('One moment...');
+    const v=Object.fromEntries(Object.entries(e).map(([k,i])=>[k,i.type==='password'||k==='pass'||k==='next'?i.value:i.value.trim()]));
+    try{await run(v,tell)}catch(y){tell(why(y))}busy=false;b.disabled=false;
+  };
+  return{f,e,m,b,tell};
+}
+const done=(f,t)=>{const e=el('p','pw-ok',t);e.tabIndex=-1;e.setAttribute('role','status');f.replaceWith(e);e.focus()};
+const MAILOK=/^[^\s@]+@[^\s@]+\.[^\s@]+$/,mailBad=m=>!MAILOK.test(m)||fake(m);
+
+// ---- The choice ----
+// google() opens the Google window and has to run inside the click. Resolves when the player is done here, signed in or not.
+let google=null;
+function open(g){
+  google=g;over?.();return new Promise(ok=>{
+    let left=false;over=()=>{if(left)return;left=true;turn++;over=null;p.close();ok()};
+    const mine=over,viaGoogle=()=>{over=null;left=true;turn++;p.close();Promise.resolve(g()).then(ok,ok)};mine.google=viaGoogle;first();
+  });
+}
+function first(){
+  const guest=p.guest(),app=inApp(),{google:g}=over;
+  page(guest?'Save your progress':'Sign up or log in',d=>{
+    line(d,guest?`${p.me().name}'s ratings, games, puzzles and badges all stay.`:'Keep your name, rating and games on every device.');
+    const goo=c=>button(d,'Continue with Google',g,c);
+    if(!app)goo('main');button(d,'Username and password',()=>signUp(),app?'main':'');
+    if(app){goo();line(d,'Google only works in Safari or Chrome.','pw-note')}
+    button(d,'I already have an account',()=>logIn(),'pw-link');
+  });
+}
+
+// ---- Signing up ----
+const HAVE='You log in with this email. Other players never see it.',NONE="Without an email, a forgotten password can't be reset. The account is then lost for good.";
+function signUp(){
+  const g=over;page('Pick a name and password',d=>{
+    const x=form(d,[['user','Username','username'],['pass','Password, 8 characters or more','new-password','password'],['mail','Email, if you like','email','email']],'Create account',async(v,tell)=>{
+      if(!NAME.test(v.user))return tell(TAKEN.bad,'user');if(p.named(v.user))return tell(TAKEN.guest,'user');
+      const w=weak(v.pass,v.user);if(w)return tell(w,'pass');if(v.mail&&mailBad(v.mail))return tell("That email doesn't look right.",'mail');
+      const t=turn,r=await create(v.user,v.pass,v.mail);
+      if(r==='mail')return tell("That email can't be used for a new account. If it's yours, log in with it, or use Google.",'mail');
+      if(r==='there')return tell('You already have an account in another tab. Load this page again.');
+      if(r==='login')return tell(`${v.user} can't be used without an email. Pick another name, or log in if it's yours.`,'user');
+      if(r)return tell(TAKEN[r]||`${v.user} is taken. Try another one.`,'user');
+      if(t===turn)g?.();if(await finish(v.user)&&v.mail)p.toast('Account made. Check your mail to confirm it.');
+    });
+    const n=el('small','pw-hint',NONE);n.id='pw-hint';x.e.mail.setAttribute('aria-describedby','pw-hint');x.m.before(n);x.e.mail.inputMode='email';
+    // A password manager has to save what is typed at the next log-in: the email if there is one, or else the username.
+    x.e.mail.oninput=()=>{const m=!!x.e.mail.value.trim();n.textContent=m?HAVE:NONE;x.e.mail.autocomplete=m?'username':'email';x.e.user.autocomplete=m?'nickname':'username'};
+    x.e.mail.onchange=x.e.mail.oninput;x.e.user.maxLength=16;
+    button(d,'I already have an account',()=>logIn(),'pw-link');
+  },true);
+}
+// Makes the account. Everything a guest has stays, because the guest becomes the account. The name comes last, so it is written down
+// before: if this stops halfway, the next visit finishes it, see wished(). Gives '' or what is wrong.
+let late=false; // signed() opens the account and names it
+async function create(n,pass,mail){
+  late=false;const c=p.cloud(),to=mail||address(n);
+  if(!p.user())await p.make().catch(()=>{});
+  // Without a guest the names can't be read yet. Then a taken name shows up afterwards, and the player picks another.
+  try{const x=await wait(p.claim(n,true));if(x!=='ok')return x}catch(e){if(p.user()||e?.code!=='permission-denied')throw e}
+  const u=now(),guest=!!u?.isAnonymous;
+  if(u&&!guest){const l=p.get(WISH);if(l?.uid!==u.uid||l.name!==n)return'there';await u.getIdToken(true).catch(()=>{});await p.joined();return''} // the last try went through late
+  p.put(WISH,{name:n,uid:guest?u.uid:'',t:Date.now()});
+  try{
+    if(guest)try{await wait(c.linkWithCredential(u,c.EmailAuthProvider.credential(to,pass)),2e4)}
+    catch(e){
+      // The answer may have got lost on the way. Then this is an account already, or Firebase has ended the guest's old session.
+      await wait(u.reload(),8e3).catch(()=>{});
+      if(!now()){late=true;await wait(c.signInWithEmailAndPassword(c.auth,to,pass)).catch(()=>{throw e})}
+      else if(now()!==u||u.isAnonymous||u.email!==to.toLowerCase())throw e;
+    }else late=true,await wait(c.createUserWithEmailAndPassword(c.auth,to,pass),2e4);
+  }catch(e){
+    if(!/network|slow/.test(e?.code))p.put(WISH,null);
+    if(/email-already|credential-already/.test(e?.code))return mail?'mail':'login';throw e;
+  }
+  if(!late){await u.getIdToken(true).catch(()=>{});await p.joined()}
+  if(mail&&now())c.sendEmailVerification(now()).catch(()=>{});
+  return'';
+}
+const until=async(f,ms=12e3)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await new Promise(ok=>setTimeout(ok,60));return f()};
+// The account is there. Now its name, unless signed() has already given it.
+async function finish(n){
+  const id=now()?.uid;if(!await until(()=>p.user()?.uid===id&&!p.guest()))return;
+  let r=p.me().name===n?'ok':'';
+  if(!r&&late){const none=()=>p.me().name==='Player'||p.named(p.me().name);await until(()=>!none(),6e3);r=p.me().name===n?'ok':none()?'':'taken'}
+  try{r||=await wait(p.claim(n))}catch{return p.toast('Your account is made. Your name is set the next time you open the game.')}
+  if(r!=='ok')await p.rename(n,`${n} was just taken. Pick another one.`);
+  p.put(WISH,null);p.changed();if(r==='ok')p.toast(`Welcome, ${n}.`);return r==='ok';
+}
+// For signed(): the name this account was meant to get, if signing up was cut off before it had one.
+function wished(u,name){
+  if(name&&name!=='Player'&&!p.named(name)){if(p.get(WISH)?.uid===u.uid)p.put(WISH,null);return''}
+  if(!own(u))return'';const l=p.get(WISH);
+  if(l&&(l.uid===u.uid||!l.uid&&Date.parse(u.metadata?.creationTime)>l.t-3e5))return l.name;
+  return fake(u.email)?u.email.slice(0,-FAKE.length):'';
+}
+
+// ---- Logging in ----
+const WRONG="That's not right. If you gave an email when you signed up, type the email. If not, type the name you signed up with, even if you changed it later.";
+function logIn(){
+  const g=over,guest=p.guest(),n=p.me().name;page('Log in',d=>{
+    if(guest)line(d,`${n}'s puzzles and badges come along. ${n}'s ratings and games can't be moved and will be gone.`);
+    const x=form(d,[['user','Username or email','username'],['pass','Password','current-password','password']],'Log in',async(v,tell)=>{
+      if(!v.user)return tell('Type your username or email.','user');if(!v.pass)return tell('Type your password.','pass');
+      const mail=v.user.includes('@');if(!mail&&!NAME.test(v.user))return tell(WRONG,'user');
+      if(p.guest()){if(p.busy())return tell('Finish your game first.');await p.flush();p.bag(true)}
+      const c=p.cloud(),t=turn,from=p.guest();
+      try{await wait(c.signInWithEmailAndPassword(c.auth,mail?v.user:address(v.user),v.pass),2e4)}
+      catch(e){p.bag(false);if(/invalid-credential|user-not-found|wrong-password|invalid-email/.test(e?.code))return tell(mail?'Wrong email or password.':WRONG,'pass');throw e}
+      const id=now()?.uid;await until(()=>p.user()?.uid===id);if(t===turn)g?.();
+      if(p.user()?.uid===id){if(!from)p.toast(`Welcome back, ${p.me().name}.`)}else location.hash='profile';
+    });
+    x.e.user.setAttribute('autocorrect','off');
+    button(d,'Forgot password?',()=>forgot(MAILOK.test(x.e.user.value.trim())?x.e.user.value.trim():''),'pw-link');
+    if(!inApp())button(d,'Continue with Google',g.google,'pw-link');button(d,'Create an account',()=>signUp(),'pw-link');
+  },true);
+}
+// The answer is the same whether or not someone has that email.
+function forgot(mail){
+  page('Forgot password?',d=>{
+    line(d,'Type the email of your account. You get a mail with a link to set a new password.');
+    const x=form(d,[['mail','Email','email','email',mail]],'Send mail',async(v,tell)=>{
+      if(!MAILOK.test(v.mail))return tell("That email doesn't look right.",'mail');const c=p.cloud();
+      try{if(!fake(v.mail))await wait(c.sendPasswordResetEmail(c.auth,v.mail))}catch(e){if(!/user-not-found/.test(e?.code))throw e}
+      done(x.f,'If an account has that email, the mail is on its way. Look in your spam folder too.');
+    });
+    line(d,"No email on your account? Then the password can't be reset.",'pw-note');button(d,'Back',()=>logIn(),'pw-link');
+  },true);
+}
+
+// ---- Settings ----
+// What this account logs in with, in words. '' for Google.
+const label=()=>{const u=now();return!own(u)?'':fake(u.email)?(l=>l===p.me().name.toLowerCase()?p.me().name:l)(u.email.slice(0,-FAKE.length)):u.email};
+// After a rename: the log-in doesn't change with it.
+const hint=()=>{const u=now();return!own(u)?'':fake(u.email)?label()===p.me().name?'':` You still log in as ${label()}.`:' You still log in with your email.'};
+function box(){
+  const b=p.$('pwbox');if(!b)return;const u=now(),l=p.user()?label():'';b.hidden=!l;if(!l)return b.replaceChildren();
+  const no=fake(u.email),d=el('div','stack');b.replaceChildren(el('h2','','Account'),d);
+  line(d,`You log in ${no?'as':'with'} ${l}.`,'pw-who');
+  line(d,no?NONE:u.emailVerified?'If you forget your password, a mail to that email sets a new one.':"This email isn't confirmed yet. Tap the link in the mail we sent.",'pw-note');
+  if(!no&&!u.emailVerified)button(d,'Send the mail again',async e=>{const k=e.currentTarget;k.disabled=true;try{await wait(p.cloud().sendEmailVerification(u));p.toast('Mail sent. Look in spam too.')}catch(x){p.toast(why(x));k.disabled=false}});
+  button(d,no?'Add an email':'Change email',addMail);button(d,'Change password',change);
+}
+const visit=f=>{over?.();over=()=>{over=null;turn++;p.close()};f(over)};
+const again=async pass=>{const c=p.cloud(),u=now();await wait(c.reauthenticateWithCredential(u,c.EmailAuthProvider.credential(u.email,pass)));return u};
+const notMine=e=>/invalid-credential|wrong-password/.test(e?.code);
+const change=()=>visit(g=>page('Change password',d=>{
+  form(d,[['known','','username','text',label()],['pass','Current password','current-password','password'],['next','New password, 8 characters or more','new-password','password']],'Save password',async(v,tell)=>{
+    if(!v.pass)return tell('Type your current password.','pass');const w=weak(v.next,p.me().name);if(w)return tell(w,'next');
+    let u;try{u=await again(v.pass)}catch(e){if(notMine(e))return tell("That's not your current password.",'pass');throw e}
+    await wait(p.cloud().updatePassword(u,v.next));g();p.toast('Password changed. Other devices have to log in again.');
+  });
+},true));
+// The new address only counts once the link in the mail was opened. Firebase signs everyone out then.
+const addMail=()=>visit(()=>page(fake(now().email)?'Add an email':'Change email',d=>{
+  line(d,'We send a mail with a link. Once you tap it, you log in with this email and the same password.');
+  const x=form(d,[['mail','Email','email','email'],['pass','Your password','current-password','password']],'Send mail',async(v,tell)=>{
+    if(mailBad(v.mail))return tell("That email doesn't look right.",'mail');if(!v.pass)return tell('Type your password.','pass');
+    let u;try{u=await again(v.pass)}catch(e){if(notMine(e))return tell("That's not your password.",'pass');throw e}
+    try{await wait(p.cloud().verifyBeforeUpdateEmail(u,v.mail))}catch(e){if(!/email-already/.test(e?.code))throw e}
+    p.put(MAIL,{uid:u.uid});done(x.f,"If that email isn't used by another account, the mail is on its way. Look in your spam folder too. After you tap the link, log in again with the email.");
+  });
+},true));
+// Has the link in the mail been opened? Asked when Settings opens or the page is looked at again, and only while a mail is out.
+let looking=false;
+async function fresh(){
+  const u=now(),l=p.get(MAIL);if(looking||!p.cloud()||document.hidden)return;
+  if(!u){if(l){p.put(MAIL,null);p.toast('Log in with your email now if you tapped the link.')}return}
+  if(!own(u)||!(l?.uid===u.uid||!fake(u.email)&&!u.emailVerified&&location.hash==='#style'))return;
+  looking=true;const was=u.email;try{await wait(u.reload());if(u.email!==was){p.put(MAIL,null);p.toast('Your email is saved. Log in with it from now on.')}box()}
+  catch(e){if(l&&/token-expired|user-not-found/.test(e?.code)){p.put(MAIL,null);p.toast('Your email is saved. Log in with it now.')}}looking=false;
+}
+document.addEventListener('visibilitychange',fresh);addEventListener('hashchange',()=>{if(location.hash==='#style')fresh()});
+return{on,check,inApp,weak,open,wished,label,hint,box,fresh,bye:()=>p.put(MAIL,null)};
 }
 </script>
 <script id="engine">
@@ -2878,7 +3133,13 @@ let againK=''; // what an open card last knew about the Rematch button
 // Guests, the question for new players and placement games, see the script with the id guest-code.
 const GU=makeGuest({cloud:()=>cloud,user:()=>user,me:()=>me,game:()=>S,get online(){return ONLINE&&self===top},known:()=>known,signed:u=>signed(u),get:k=>get(LS,k),put:(k,v)=>put(LS,k,v),toast:t=>toast(t),ask:o=>ask(o),art:k=>svg(k.toUpperCase()),
   login:()=>$('login').onclick(),busy:()=>underway(),flush:()=>Promise.race([Promise.all([saving,ab.saved()]),new Promise(ok=>setTimeout(ok,3e3))]),puzzles:()=>pz.bits(),badges:()=>({earned:Object.keys(BADGES).filter(k=>k!=='og'&&has(k)),flags:me.flags||{}}),
-  claim:n=>claim(n),settle:n=>settle(n),write:o=>cloud.updateDoc(mydoc(),o),changed:()=>{save();refresh()},joined:async()=>{acct();palsOff=false;watch();if(wantOg&&claimable())sendOg();wantOg=false;PH.panel();refresh()}});
+  claim:n=>claim(n),settle:n=>settle(n),write:o=>cloud.updateDoc(mydoc(),o),changed:()=>{save();refresh()},joined:()=>joined(),pw:()=>PW.on()});
+// A guest has just become an account.
+async function joined(){acct();palsOff=false;watch();if(wantOg&&claimable())sendOg();wantOg=false;PH.panel();refresh()}
+// Accounts with a username and a password, see the script with the id passw-code.
+const PW=makePassw({cloud:()=>cloud,user:()=>user,me:()=>me,get online(){return ONLINE&&self===top},get:k=>get(LS,k),put:(k,v)=>put(LS,k,v),toast:t=>toast(t),changed:()=>refresh(),busy:()=>underway(),
+  flush:()=>Promise.race([Promise.all([saving,ab.saved()]),new Promise(ok=>setTimeout(ok,3e3))]),guest:()=>GU.is(),make:()=>GU.make(),named:n=>GU.named(n),bag:on=>GU.bag(on),sheet:(f,b)=>GU.sheet(f,b),close:()=>GU.close(),
+  claim:(n,only)=>claim(n,only),rename:(n,w)=>GU.rename(n,w),joined:()=>joined(),$});
 // Does this game count for me? Not in a challenge as a guest.
 const counts=()=>!!user&&!(GU.is()&&!S.match),plain=()=>S.mode==='net'&&!!S.foe&&!S.match&&!!grp()&&!S.rated&&!!user&&(GU.is()||!!S.foeGu);
 // Who a finished game was against, as far as it's known.
@@ -2917,7 +3178,7 @@ async function openCard(k,from){
 document.addEventListener('click',e=>{const c=e.target.closest('[data-card]');if(c&&!e.target.closest('[data-pal]'))openCard(c.dataset.card,e.target.closest('button')||c)});
 addEventListener('hashchange',()=>RT.card.close());
 // Profile photos, see the script with the id photo-code. face() asks PH.pic() first whenever it knows the account.
-const PH=makePhoto({guest:()=>GU.is(),login:()=>$('login').onclick(),cloud:()=>cloud,uid:()=>user?.uid||'',me:()=>me,get people(){return people},person:(u,ms)=>person(u,ms),toast:t=>toast(t),esc:s=>esc(s),when:t=>day(t),base:self.PHOTO_CHECK||'check/',
+const PH=makePhoto({pw:()=>PW.on(),guest:()=>GU.is(),login:()=>$('login').onclick(),cloud:()=>cloud,uid:()=>user?.uid||'',me:()=>me,get people(){return people},person:(u,ms)=>person(u,ms),toast:t=>toast(t),esc:s=>esc(s),when:t=>day(t),base:self.PHOTO_CHECK||'check/',
   store:{get:k=>get(LS,k),put:(k,v)=>put(LS,k,v)},save:()=>put(LS,mekey(),me),changed:()=>{draw();drawPals();showAsk();RT.card.refresh();PH.panel()}});
 PH.mount($('phpan'));
 let G=null;
@@ -3516,11 +3777,11 @@ function acct(){
   if(!$('club').hidden)club();
   const gu=GU.is(),on=gu||GU.state()==='on';
   $('acct').hidden=self!==top||GU.member()&&!note;$('login').hidden=GU.member();$('bye').hidden=!user;$('unrated').style.display=GU.member()?'none':'grid';
-  $('login').disabled=$('login2').disabled=!cloud;$('login').textContent=gu?'Save your progress':'Sign in with Google';$('nedit').classList.toggle('gu-off',gu);$('fqr').classList.toggle('gu-off',gu);if(gu){fold('nedit','nform',false);fold('fqr','qrbox',false)}
-  $('acctmsg').textContent=note||(gu?`You play as a guest. ${me.name} lives in this browser and can disappear when its data is cleared, in Safari also after a week without a visit. Google sign-in keeps everything and lets you pick a name.`:on?'Sign in to keep your rating and games on every device.':'Sign in to play rated games and keep your rating on every device.');
+  $('login').disabled=$('login2').disabled=!cloud;$('login').textContent=gu?'Save your progress':PW.on()?'Sign up or log in':'Sign in with Google';$('login2').textContent=PW.on()?'Sign up or log in':'Sign in with Google';$('pwrule').hidden=!PW.on();PW.box();if(cloud&&!GU.member())PW.check();$('nedit').classList.toggle('gu-off',gu);$('fqr').classList.toggle('gu-off',gu);if(gu){fold('nedit','nform',false);fold('fqr','qrbox',false)}
+  $('acctmsg').textContent=note||(gu?`You play as a guest. ${me.name} lives in this browser and can disappear when its data is cleared, in Safari also after a week without a visit. ${PW.on()?'An account':'Google sign-in'} keeps everything and lets you pick a name.`:on?'Sign in to keep your rating and games on every device.':'Sign in to play rated games and keep your rating on every device.');
   $('unrated').lastElementChild.textContent=gu?'Adding friends needs an account. Challenge links work without one.':on?'Sign in to add friends and keep your rating.':'Sign in for rated games. You can still play without it, just unrated.';
   $('gurule').textContent=on?'Guests have ratings too, but a challenge with a guest is unrated.':'Against a friend, both of you have to be.';fnote();
-  $('bye').firstChild.textContent=gu?`Playing as ${me.name}, a guest.`:user?`Signed in as ${user.email||'you'}. Your rating and games are saved to your account.`:'';
+  $('bye').firstChild.textContent=gu?`Playing as ${me.name}, a guest.`:user?`Signed in as ${PW.label()||user.email||'you'}. Your rating and games are saved to your account.`:'';
 }
 async function accounts(){
   if(!ONLINE)return;
@@ -3529,7 +3790,7 @@ async function accounts(){
     const app=a.initializeApp(FIREBASE),auth=b.getAuth(app),db=c.getFirestore(app);
     if(self.FB_EMU){b.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});c.connectFirestoreEmulator(db,'127.0.0.1',8085)}
     cloud={...b,...c,auth,db};acct();
-    await new Promise(ok=>b.onAuthStateChanged(auth,async u=>{await signed(u);ok()}));
+    await new Promise(ok=>b.onAuthStateChanged(auth,async u=>{await signed(u);ok()}));PW.fresh();
   }catch(e){console.warn(e);say("Couldn't reach the sign-in service. You can still play unrated.")}
 }
 const local=()=>{const l=get(LS,mekey())||{};return{flags:l.flags||{},earned:Array.isArray(l.earned)?l.earned:[],badge:l.badge,...BG.kept(l),...ER.kept(l),icon:icon(l.icon),iconDue:!!l.iconDue,og:l.og===true,ogDue:!!l.ogDue}};
@@ -3585,8 +3846,8 @@ async function signed(u){
     user=u;note='';ab.merge(id,strikes);PH.signed();Object.assign(me,local());ER.signed(id,s.data()?.got);
     // The account's icon wins, unless this browser has a newer choice that never got through. New accounts keep the guest's.
     if(want&&!me.icon)me.icon=icon(guest);if(!me.iconDue&&isIcon(theirs))me.icon=theirs;
-    openPz(id,cloudPz);BG.signed(s.data()?.bd,want?wore:[]);GU.landed(t=>{pz.add(t);pz.bags('minichess-puzzles-'+get(LS,'minichess-carry')?.from);sendPz()});if(!anon)await settle(want||(me.pl&&GU.named(me.name)?GU.tidy(u.displayName)||'Player':me.name));if(gone())return;await settleUp().catch(e=>console.warn(e));if(gone())return;watch();if(me.icon&&me.icon!==theirs)sendIcon();
-    if(og){me.og=true;me.ogDue=false}else if(!anon&&(me.ogDue||early()||wantOg&&claimable()))sendOg();wantOg=false;offerAdd();ER.later();
+    openPz(id,cloudPz);BG.signed(s.data()?.bd,want?wore:[]);GU.landed(t=>{pz.add(t);pz.bags('minichess-puzzles-'+get(LS,'minichess-carry')?.from);sendPz()});if(!anon)await settle(PW.wished(u,want?'':me.name)||want||(me.pl&&GU.named(me.name)?GU.tidy(u.displayName)||'Player':me.name));if(gone())return;await settleUp().catch(e=>console.warn(e));if(gone())return;watch();if(me.icon&&me.icon!==theirs)sendIcon();
+    if(og){me.og=true;me.ogDue=false}else if(!anon&&(me.ogDue||early()||wantOg&&claimable()))sendOg();if(!anon)wantOg=false;offerAdd();ER.later();
   }catch(e){console.warn(e);if(gone())return;going=null;const far=!!user||me!==was;user=null;ER.left();openPz('');if(far)me=guestMe();say(anon?GU.wants()?'':"Your guest progress couldn't be loaded. Playing unrated for now.":"Signed in, but your account couldn't be loaded. Playing unrated for now.");GU.opened();return}
   refresh();GU.opened();
 }
@@ -3635,11 +3896,11 @@ $('gretry').onclick=()=>{fill();profile()};
 // Usernames. tags/<name in lower case> says who owns a name, and the database rules allow one owner per name and one name per player.
 const TAG=/^[A-Za-z0-9_]{3,16}$/,at=(...p)=>cloud.doc(cloud.db,...p);
 let palsOff=false; // the database doesn't have the rules for names and friends yet
-async function claim(n){
+async function claim(n,only=false){ // only: just look
   if(!TAG.test(n)||n.toLowerCase()==='player')return'bad';if(GU.named(n))return'guest';
   if(ALIAS.some(x=>x.toLowerCase()===n.toLowerCase()))return'taken';
   const low=n.toLowerCase(),old=me.name.toLowerCase(),t=(await cloud.getDoc(at('tags',low))).data();
-  if(t&&t.uid!==user.uid)return'taken';
+  if(t&&t.uid!==user.uid)return'taken';if(only)return'ok';
   const w=cloud.writeBatch(cloud.db);
   if(!t)w.set(at('tags',low),{uid:user.uid});
   if(old!==low&&TAG.test(old)&&(await cloud.getDoc(at('tags',old))).data()?.uid===user.uid)w.delete(at('tags',old));
@@ -3660,11 +3921,12 @@ async function settle(want){
 $('nform').onsubmit=async e=>{
   e.preventDefault();const n=$('name').value.trim(),m=$('nmsg'),shut=()=>{fold('nedit','nform',false);$('nedit').focus()};if(!GU.member()||n===me.name){m.textContent='';shut();return}
   $('nsave').disabled=true;m.textContent='Checking...';
-  try{const x=await claim(n);m.textContent={ok:`${n} is yours. Nobody else can use it.`,taken:`${n} is taken. Try another one.`,guest:'Names like Guest1234 are for guests.',bad:'Use 3 to 16 letters, numbers or underscores.'}[x];if(x==='ok'){draw();shut()}}
+  try{const x=await claim(n);m.textContent={ok:`${n} is yours. Nobody else can use it.${PW.hint()}`,taken:`${n} is taken. Try another one.`,guest:'Names like Guest1234 are for guests.',bad:'Use 3 to 16 letters, numbers or underscores.'}[x];if(x==='ok'){draw();shut()}}
   catch(e){console.warn(e);m.textContent=palsOff?"Usernames aren't switched on yet.":"That didn't save. Someone may have just taken it, so try again."}
   $('nsave').disabled=false;
 };
-$('login').onclick=$('login2').onclick=async()=>{
+$('login').onclick=$('login2').onclick=()=>PW.on()?PW.open(google):google();
+const google=async()=>{
   const p=new cloud.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await(GU.is()?GU.join(p):cloud.signInWithPopup(cloud.auth,p))}
   catch(e){
@@ -3673,7 +3935,7 @@ $('login').onclick=$('login2').onclick=async()=>{
     location.hash='profile';
   }
 };
-$('logout').onclick=async()=>{if(GU.is()&&!await GU.leave())return;forfeit();await Promise.race([Promise.all([saving,ab.saved()]),new Promise(ok=>setTimeout(ok,3000))]);await Promise.race([goodbye(),new Promise(ok=>setTimeout(ok,1500))]);pass='';cloud.signOut(cloud.auth)};
+$('logout').onclick=async()=>{if(GU.is()&&!await GU.leave())return;PW.bye();forfeit();await Promise.race([Promise.all([saving,ab.saved()]),new Promise(ok=>setTimeout(ok,3000))]);await Promise.race([goodbye(),new Promise(ok=>setTimeout(ok,1500))]);pass='';cloud.signOut(cloud.auth)};
 // Resolves once we know whether someone is signed in, or after 5 seconds.
 let known;
 

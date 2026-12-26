@@ -6,20 +6,107 @@ service cloud.firestore {
     function user(uid) { return /databases/$(database)/documents/users/$(uid); }
     function tag(name) { return /databases/$(database)/documents/tags/$(name.lower()); }
     function isTag(name) { return name.matches('^[A-Za-z0-9_]{3,16}$'); }
+    // Which rating a time control belongs to. The same list is in index.html. Without one a game can't be rated.
+    function group(tc) {
+      return {'30': 'bullet', '60': 'bullet', '60+0.5': 'bullet', '90': 'blitz', '120': 'blitz', '120+1': 'blitz',
+        '150': 'rapid', '180': 'rapid', '300': 'rapid'}.get(tc, '');
+    }
     // True if, once this write is done, the name belongs to the player making it.
     function owns(name) { return isTag(name) && existsAfter(tag(name)) && getAfter(tag(name)).data.uid == myself(); }
+
+    // Moderators are the accounts with a document in admins. Those are only ever made by hand in the Firebase console.
+    function isMod() { return signedIn() && exists(/databases/$(database)/documents/admins/$(myself())); }
+    function pic(uid) { return /databases/$(database)/documents/pics/$(uid); }
+    function flag(uid) { return /databases/$(database)/documents/flags/$(uid); }
+    function friends(a, b) { return a < b ? isPair(a + '_' + b) : isPair(b + '_' + a); }
+    function isPair(id) { return exists(/databases/$(database)/documents/friends/$(id)) && get(/databases/$(database)/documents/friends/$(id)).data.ok == true; }
+    // My report about version t of someone's photo: written by this very write.
+    function report(uid, t) { return /databases/$(database)/documents/reports/$(uid + '_' + string(t.toMillis()) + '_' + myself()); }
+    function reporting(uid, t) { return !exists(report(uid, t)) && existsAfter(report(uid, t)); }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && myself() == uid;
+    }
+
+    // Profile photos. st: fine (the phone's check found nothing) and ok (a moderator approved it) are for every signed-in player,
+    // held is for the owner, accepted friends and moderators.
+    match /pics/{uid} {
+      function me() { return signedIn() && myself() == uid; }
+      function flagged(k) { return exists(flag(uid)) && get(flag(uid)).data.get(k, false) == true; }
+      function photo(d) {
+        return d.keys().hasOnly(['img', 't', 'st', 'why']) && d.keys().hasAll(['img', 't', 'st'])
+          && d.t == request.time && d.img is string && d.img.size() <= 16410
+          && d.img.matches('^data:image/(jpeg;base64,/9j/|webp;base64,UklGR)[A-Za-z0-9+/]+={0,2}$')
+          && (!('why' in d) || d.why in ['unsure', 'nocheck']);
+      }
+      // The owner's word is fine or held. While a hold is open only held counts, and a hold always leaves its mark in flags.
+      function mayPut(d) {
+        return photo(d) && !flagged('block')
+          && ((d.st == 'fine' && !('why' in d) && !flagged('hold')) || (d.st == 'held' && existsAfter(flag(uid)) && getAfter(flag(uid)).data.hold == true));
+      }
+      allow get: if me() || (signedIn() && (resource == null || resource.data.st in ['fine', 'ok'] || friends(myself(), uid))) || isMod();
+      allow list: if isMod();
+      allow create: if me() && mayPut(request.resource.data);
+      // Besides the owner: a report puts a photo on hold, and a moderator approves it.
+      allow update: if (me() && mayPut(request.resource.data))
+        || (signedIn() && !me() && resource.data.st == 'fine' && request.resource.data.st == 'held'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && reporting(uid, resource.data.t)
+          && existsAfter(flag(uid)) && getAfter(flag(uid)).data.hold == true)
+        || (isMod() && request.resource.data.st == 'ok' && request.resource.data.t == resource.data.t && request.resource.data.img == resource.data.img
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'why']) && !('why' in request.resource.data));
+      allow delete: if (me() || isMod()) && !('pt' in getAfter(user(uid)).data);
+    }
+
+    // hold: the next photo waits for a moderator too. block: no new photos. Only a moderator turns either one off.
+    match /flags/{uid} {
+      function me() { return signedIn() && myself() == uid; }
+      function held(d) { return d.keys().hasOnly(['hold', 'block']) && d.hold == true; }
+      function reported() {
+        return exists(pic(uid)) && get(pic(uid)).data.st == 'fine' && getAfter(pic(uid)).data.st == 'held' && reporting(uid, get(pic(uid)).data.t);
+      }
+      allow get: if me() || isMod();
+      allow list: if isMod();
+      allow create: if (signedIn() && held(request.resource.data) && !('block' in request.resource.data) && (me() || reported()))
+        || (isMod() && set(request.resource.data));
+      allow update: if (signedIn() && held(request.resource.data) && (me() || reported())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hold']))
+        || (isMod() && set(request.resource.data));
+      function set(d) { return d.keys().hasOnly(['hold', 'block']) && d.hold is bool && d.block is bool; }
+    }
+
+    // One per player and photo. The ID is <owner>_<photo time in ms>_<reporter>. Only moderators can read them.
+    match /reports/{id} {
+      function real(d) {
+        let p = get(pic(d.of)).data;
+        return d.t == p.t && id == d.of + '_' + string(p.t.toMillis()) + '_' + myself()
+          && (p.st in ['fine', 'ok'] || friends(myself(), d.of)) && (p.st != 'fine' || getAfter(pic(d.of)).data.st == 'held');
+      }
+      allow read: if isMod();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['of', 'by', 't', 'at', 'done']) && request.resource.data.keys().hasAll(['of', 'by', 't', 'at', 'done'])
+        && request.resource.data.of is string && request.resource.data.of != myself() && request.resource.data.by == myself()
+        && request.resource.data.at == request.time && request.resource.data.done == false && real(request.resource.data);
+      allow update: if isMod() && request.resource.data.done == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done']);
+    }
 
     // Name and rating can be seen by any signed-in player who knows the ID. Only the owner can change them or see the games.
     match /users/{uid} {
       function me() { return signedIn() && myself() == uid; }
       function valid(d) {
-        return d.keys().hasOnly(['name', 'elo', 'rated', 'seen', 'icon', 'og', 'pz', 'ab']) && d.keys().hasAll(['name', 'elo', 'rated'])
+        return d.keys().hasOnly(['name', 'elo', 'rated', 'seen', 'icon', 'og', 'pz', 'ab', 'bullet', 'blitz', 'rapid', 'last', 'here', 'bd', 'got', 'pt', 'px']) && d.keys().hasAll(['name', 'elo', 'rated'])
           && d.name is string && d.name.size() > 0 && d.name.size() <= 20
           && d.elo is int && d.rated is int && (!('seen' in d) || d.seen is timestamp)
           && (!('icon' in d) || (d.icon is string && d.icon.matches('^[a-z]{1,12}$')))
           && (!('og' in d) || d.og == true)
           && (!('pz' in d) || (d.pz is string && d.pz.matches('^[01]{1,120}$')))
-          && (!('ab' in d) || (d.ab is list && d.ab.size() > 0 && d.ab.size() <= 6));
+          && (!('ab' in d) || (d.ab is list && d.ab.size() > 0 && d.ab.size() <= 6))
+          && (!('bullet' in d) || d.bullet is int) && (!('blitz' in d) || d.blitz is int) && (!('rapid' in d) || d.rapid is int)
+          && (!('last' in d) || (d.last is string && d.last.matches('^[A-Za-z0-9]{16,40}$')))
+          && (!('here' in d) || (d.here is string && d.here.matches('^[0-9a-f]{32}$')))
+          && (!('bd' in d) || (d.bd is string && d.bd.matches('^([a-z0-9]{1,16}(,[a-z0-9]{1,16}){0,2})?$')
+            && d.bd.split(',').toSet().size() == d.bd.split(',').size()))
+          && (!('got' in d) || (d.got is map && d.got.size() <= 200 && d.got.values().hasOnly([true]) && !('og' in d.got)
+            && d.got.keys().join(',').matches('^[a-z0-9]{1,16}(,[a-z0-9]{1,16})*$') && d.got.keys().join(',').split(',').size() == d.got.size()))
+          && (('pt' in d) == ('px' in d)) && (!('pt' in d) || (d.pt is timestamp && d.px is string && d.px.matches('^[0-9a-f]{192}$')));
       }
       // Times of Play online games stopped before they began, in ms. Six at most. A write that touches the list adds one entry from
       // this very minute at the end and changes nothing else. When there are six, the oldest makes room.
@@ -33,27 +120,51 @@ service cloud.firestore {
           && n[n.size() - 1] >= request.time.toMillis() - 60000 && n[n.size() - 1] <= request.time.toMillis() + 60000
           && (n.size() == 1 || n[0:n.size() - 1] == (o.size() < 6 ? o : o[1:6]));
       }
+      // got: the badges earned so far, each key with true. They only ever get more. OG isn't one of them, it has its own field.
+      function gotOk(o, n) { return n.get('got', {}).keys().hasAll(o.get('got', {}).keys()); }
+      // pt says that there is a photo in pics/<uid> and which one, px is that photo in 8 by 8 colours. They come and go with it.
+      function photoOk(o, n) {
+        return !n.diff(o).affectedKeys().hasAny(['pt', 'px'])
+          || (!('pt' in n) && !existsAfter(pic(uid)))
+          || ('pt' in n && n.pt == request.time && existsAfter(pic(uid)) && getAfter(pic(uid)).data.t == n.pt);
+      }
+      // Three ratings: bullet, blitz and rapid. One that isn't there yet stands for elo, the single rating from before, which never
+      // moves again. One rating at a time, together with the count and the rated game it comes from: last is that game's ID.
+      function ratingsOk(o, n) {
+        return !n.diff(o).affectedKeys().hasAny(['elo', 'rated', 'bullet', 'blitz', 'rapid', 'last'])
+          || ('last' in n && !exists(/databases/$(database)/documents/users/$(uid)/games/$(n.last))
+            && played(o, n, getAfter(/databases/$(database)/documents/users/$(uid)/games/$(n.last)).data));
+      }
+      function played(o, n, g) {
+        return g.rated == true && group(g.tc) != ''
+          && n.diff(o).affectedKeys().hasOnly([group(g.tc), 'rated', 'last'])
+          && n.rated == o.rated + 1 && n[group(g.tc)] == g.elo && g.elo - o.get(group(g.tc), o.elo) == g.gain
+          && ((g.res == 'Win' && g.gain >= 1 && g.gain <= 20) || (g.res == 'Loss' && g.gain <= -1 && g.gain >= -20)
+            || (g.res == 'Draw' && g.gain >= -10 && g.gain <= 10));
+      }
       // A new name has to be claimed in the same write, and the old one given up.
       function nameOk(old, new) {
         return old == new || (owns(new) && (!isTag(old) || old.lower() == new.lower() || !owns(old)));
       }
       allow get: if signedIn();
-      allow create: if me() && valid(request.resource.data) && !('ab' in request.resource.data)
+      allow create: if me() && valid(request.resource.data) && request.resource.data.keys().hasOnly(['name', 'elo', 'rated', 'seen', 'icon', 'og', 'pz'])
         && request.resource.data.elo == 500 && request.resource.data.rated == 0
         && (request.resource.data.name == 'Player' || owns(request.resource.data.name));
-      // The rating only moves together with the rated game count, by 20 at most.
       allow update: if me() && valid(request.resource.data) && nameOk(resource.data.name, request.resource.data.name)
-        && strikesOk(resource.data, request.resource.data) && (
-        (request.resource.data.elo == resource.data.elo && request.resource.data.rated == resource.data.rated)
-        || (request.resource.data.rated == resource.data.rated + 1
-          && request.resource.data.elo - resource.data.elo <= 20
-          && request.resource.data.elo - resource.data.elo >= -20));
+        && strikesOk(resource.data, request.resource.data) && ratingsOk(resource.data, request.resource.data)
+        && photoOk(resource.data, request.resource.data) && gotOk(resource.data, request.resource.data);
+      // A moderator who rejects a photo takes these two away with it, and nothing else.
+      allow update: if isMod() && !('pt' in request.resource.data) && !('px' in request.resource.data) && !existsAfter(pic(uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pt', 'px']);
       match /games/{game} {
         allow read: if me();
         allow create: if me()
-          && request.resource.data.keys().hasOnly(['t', 'opp', 'side', 'res', 'end', 'rated', 'gain', 'elo', 'moves', 'tc'])
+          && request.resource.data.keys().hasOnly(['t', 'opp', 'side', 'res', 'end', 'rated', 'gain', 'elo', 'moves', 'tc', 'vs'])
           && (!('tc' in request.resource.data) || (request.resource.data.tc is string && request.resource.data.tc.matches('^[a-z0-9.+]{1,8}$')))
-          && request.resource.data.moves is list && request.resource.data.moves.size() <= 1000;
+          && request.resource.data.moves is list && request.resource.data.moves.size() <= 1000
+          && (!('vs' in request.resource.data) || (request.resource.data.vs is string && request.resource.data.vs.matches('^[A-Za-z0-9_-]{1,128}$')))
+          // A rated game only comes together with the rating it moves.
+          && (request.resource.data.rated == false || (request.resource.data.rated == true && getAfter(user(uid)).data.last == game));
       }
     }
 
@@ -92,8 +203,9 @@ service cloud.firestore {
     match /challenges/{id} {
       function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
       function sent(d) {
-        return d.keys().hasOnly(['from', 'to', 'code', 't', 'state']) && d.from == myself() && id == d.from + '_' + d.to
+        return d.keys().hasOnly(['from', 'to', 'code', 't', 'state', 'tc']) && d.from == myself() && id == d.from + '_' + d.to
           && d.code is string && d.code.matches('^[A-Z0-9]{5}$') && d.t == request.time && d.state == 'sent'
+            && (!('tc' in d) || d.tc == 'none' || group(d.tc) != '')
           && get(/databases/$(database)/documents/friends/$(pair(d.from, d.to))).data.ok == true;
       }
       allow read: if signedIn() && (resource == null || myself() == resource.data.from || myself() == resource.data.to);

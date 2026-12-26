@@ -4,16 +4,15 @@
 
 Chess on a board 5 squares wide and 6 tall: one of each piece and five pawns a side, with the back row shuffled every game. It grew out of Gardner minichess (5x5).
 
-- **Play online:** looks for another player for 8 seconds, then gives you a bot near your rating
-- **Play bots:** six bots from 200 to 2000
-- **Play a friend:** challenge them, or send a link or code
-- **Puzzles:** 60, from easy to brutal, each with one winning first move
+- **Play online:** looks for another player. If nobody is around, it can match you with a computer player near your rating, and those games count too
+- **Play bots:** six bots from 200 to 2000, never rated
+- **Puzzles:** 60, from easy to brutal
+- **Play against a person:** create a game and send the link or code
 - **Pass and play:** two people, one screen
 - Profile with an Elo rating, progress graph and replayable game history
 - Game review: every move labelled from Brilliant to Blunder, with accuracy, the better move and an explanation
 - Hints, undo and move-by-move replay
-- Profile icons to choose from, and badges to earn and wear
-- Friends list with a leaderboard, an add-me link and a QR code
+- Badges to earn and wear
 - Six boards and five piece sets
 
 ## Run it
@@ -30,15 +29,15 @@ Signed-in players have a username that only one account can hold. They can add f
 
 ## Bot ratings
 
-The bots played 4,920 games against each other to get their ratings. Dougie is fixed at 400, which puts Coco at about 200, Milo at about 1230 and Otto at about 2000. Matchmaking uses 14 bots from 0 to 2000. The strongest ones played the fewest games, so their ratings are the roughest. None of this has been measured against people.
+The bots played 4,920 games against each other to get their ratings. Dougie is fixed at 400, which puts Coco at about 200, Milo at about 1230 and Otto at about 2000. Play online falls back on 14 computer players from 0 to 2000. The strongest ones played the fewest games, so their ratings are the roughest. None of this has been measured against people.
 
 ## How online play works
 
-The two browsers connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, MIT) and its free public server introduce them. Each side checks the moves it receives. 
+Two people connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, MIT) and its free public server introduce them. Each side checks the moves it receives. After 7 to 11 seconds without anyone, a computer player takes the other side.
 
 ## Accounts and ratings
 
-Players can sign in with Google (Firebase Authentication). Their rating and games are then saved in Firestore. A game is rated when both players are signed in. Without an account, games are unrated and saved in the browser.
+Players can sign in with Google (Firebase Authentication). Their rating and games are then saved in Firestore. A game between two people is rated when both are signed in. A Play online game against a computer player is rated when you are. Games under Play bots are never rated. Leaving an online game for more than 30 seconds (90 in total per game) loses it, and before both players have moved it is only cancelled. The two browsers settle this between them, with no server as a judge. Without an account, games are unrated and saved in the browser.
 
 `firestore.rules` must be published in the Firebase console under Firestore > Rules. The rules keep each player to their own data and limit a rating change to 20 points per game. Results are reported by the players' own browsers, so a determined cheater could still fake one.
 

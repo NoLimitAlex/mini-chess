@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mini chess</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mini chess">
+<meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mini chess">
 <meta name="claude:search" content="A playable chess game on a small board, 5 squares wide and 6 tall, with one of each piece and five pawns a side, and the back row shuffled every game. The front page is a board and a Play button that opens bot and friend options. Has six bots to play, a profile with a rating graph and game history, and a choice of board colours and piece styles. Pure black and white, laid out like a chess website. Based on Gardner minichess.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M24%201H36A11%2011%200%200%201%2047%2012V36A11%2011%200%200%201%2036%2047H24Z%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22/%3E%3Cpath%20fill%3D%22%23000%22%20d%3D%22M24%206H21.500V9H18.500V14H21.500V17C15%2013%208%2017%209.500%2024C10.500%2028.500%2014%2030.500%2014.500%2034H24ZM12.500%2036.500H24V41H12.500Z%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M24%206H26.500V9H29.500V14H26.500V17C33%2013%2040%2017%2038.500%2024C37.500%2028.500%2034%2030.500%2033.500%2034H24ZM35.500%2036.500H24V41H35.500Z%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
@@ -213,11 +213,20 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 #ofind.ab-off small{color:#fff;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 #ofind.ab-off .ab-why{color:#bbb;font-size:14px;font-weight:400}
 #ofind .ab-why[hidden]{display:none}
-/* Premoves are violet with a white edge: apart from the yellow of the last move and selection, the red of check, and all board colours. */
-.board .pm-set::before,.board .pm-sel::before{content:"";position:absolute;inset:0;background:#7a35f0;opacity:1;box-shadow:inset 0 0 0 3px #fff}
-.board .pm-sel::before{background:#a87bff}
-.board .pm-to::after{content:"";position:absolute;inset:35%;border-radius:50%;background:#7a35f0;border:0;box-shadow:0 0 0 2.5px #fff}
-.board .pm-cap::after{inset:0;border-radius:0;background:none;border:4px solid #7a35f0;box-shadow:inset 0 0 0 2px #fff}
+/* Premoves are whole squares in purple, later ones lighter (--pm), without any edge. Apart from the yellow of the last move, the red of check, and all board colours. */
+.board .pm-set::before,.board .pm-sel::before{content:"";position:absolute;inset:0;background:var(--pm);opacity:1}
+.board .pm-set i,.board .pm-sel i{color:#fff}.board .pm-lite i{color:#1d0a45}
+#board>.pm-set:focus-visible::before,#board>.pm-sel:focus-visible::before{inset:4px}
+.board .pm-to::after{content:"";position:absolute;inset:35%;border-radius:50%;background:#6a22e0;border:0;box-shadow:none}
+.board .pm-to.d:not(.pm-cap)::after{background:#d9c4ff}.board .pm-to.pm-set:not(.pm-cap)::after{background:#fff}.board .pm-to.pm-lite:not(.pm-cap)::after{background:#1d0a45}
+.board .pm-cap::after{inset:0;border-radius:0;box-shadow:none;--c:#6a22e0;
+background:linear-gradient(45deg,var(--c) 17%,transparent 17.5% 82.5%,var(--c) 83%)} /* the two corners without a letter or number */
+.board .pm-cap.d::after{--c:#d9c4ff}.board .pm-cap.pm-set::after{--c:#fff}.board .pm-cap.pm-lite::after{--c:#1d0a45}
+.board .pm-off::before{content:"";position:absolute;inset:0;animation:pm-off .35s ease-out}@keyframes pm-off{from{background:var(--pm);opacity:1}}
+@media(prefers-reduced-motion:reduce){.board .pm-off::before{animation:none}}
+#board svg{pointer-events:none}
+/* The promotion choice while the other side thinks: the board stays in view. */
+#promo.pm-ask{background:none}#promo.pm-ask b,#promo.pm-ask .row{background:#000;border-radius:10px;padding:8px 10px;margin:0}#promo.pm-ask{gap:4px}
 .pm-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 14px;text-align:left}
 .pm-opt span{flex:1}.pm-opt small{display:block;font-weight:400}
 .pm-opt i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;border:2px solid #888;background:#000}
@@ -355,9 +364,156 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 .rc-last li:has(button){display:block;min-height:0}
 .rc-last li button{display:grid;grid-template-columns:22px 44px 1fr auto 18px;align-items:center;gap:8px;width:100%;min-height:46px;padding:0;border:0;border-radius:0;background:none;color:inherit;font-size:15px;font-weight:400;text-align:left}
 .rc-last li button svg.rc-ch{display:block;width:16px;height:16px;color:#aaa}
+/* Opening animation */
+#intro{position:fixed;inset:0;z-index:999;background:#000;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#intro canvas{display:block;width:100%;height:100%}#intro.open{background:none}
+#preopt+h2{margin-top:26px}
 #over{height:fit-content;min-height:max(236px,75%);max-height:100%;overflow:auto}
 @media(max-width:360px){.rm-tiles>*{column-gap:4px;padding:8px 2px}.rm-tiles i{width:20px;height:20px}.rm-tiles b{font-size:19px}}
 </style></head><body>
+<script id="intro-code">
+// Opening animation: the two halves of the logo slam together, the hit runs through a chequered floor, and the floor becomes the board on
+// the home screen. One canvas until the board is in place, then the real page moves in with transform and opacity only.
+// Runs as the first thing in the page. ready() is called once home is drawn. In between it waits in a calm loop.
+const INTRO=(()=>{
+  const KEY='minichess-intro',AWAY=18e5,D=document,none=()=>{};
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},kept=()=>read(KEY)||{},keep=o=>{try{localStorage.setItem(KEY,JSON.stringify({...kept(),...o}));return true}catch{return false}};
+  // Only for a cold start that lands on home: not after a reload, not when the app was open in the last half hour, not with a game running.
+  const s=kept(),now0=Date.now(),kind=performance.getEntriesByType?.('navigation')[0]?.type||'navigate';
+  const play=!s.off&&self===top&&!D.hidden&&kind==='navigate'&&['','#menu'].includes(location.hash)&&(s.next||!(now0>=s.at&&now0-s.at<AWAY))&&!read('minichess-live')?.S&&keep({at:now0,next:0});
+  const away=()=>{if(D.hidden)keep({at:Date.now()})};
+  if(!play)keep({at:now0});
+  D.addEventListener('visibilitychange',away);addEventListener('pagehide',()=>keep({at:Date.now()}));
+  // iPhone shows this picture while an app from the home screen starts. It has to be there when the app is added.
+  if(navigator.standalone===false)setTimeout(()=>{try{const c=D.createElement('canvas'),r=devicePixelRatio;c.width=screen.width*r;c.height=screen.height*r;c.getContext('2d').fillRect(0,0,c.width,c.height);const l=D.createElement('link');l.rel='apple-touch-startup-image';l.href=c.toDataURL();c.width=0;D.head.append(l)}catch{}},4000);
+  const api={get on(){return!kept().off},set(v){keep({off:v?0:1,next:v?1:0})},ready:none,playing:false};
+  if(!play)return api;
+
+  const HIT=230,STOP=50,SWING=640,LAND=1175,END=1745; // ms. The picture stands still for STOP at the hit.
+  const box=D.createElement('div'),cv=D.createElement('canvas'),g=cv.getContext('2d');box.id='intro';box.setAttribute('aria-hidden','true');box.append(cv);D.body.append(box);
+  let W,H,K,dpx=1,raf=0,last=0,t=-1,idle=0,calm=0,wait=0,home=false,open=false,over=false,anims=[],pal=null,seen=0;
+  const{min,max,sin,cos,exp,abs,PI,hypot}=Math,cl=x=>x<0?0:x>1?1:x,mix=(a,b,p)=>a+(b-a)*p,io=x=>x<.5?4*x*x*x:1-(2-2*x)**3/2,out=x=>1-(1-x)**3;
+  let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const size=()=>{W=innerWidth;H=innerHeight;const k=min(devicePixelRatio||1,2,Math.sqrt(2.6e6/(W*H)));cv.width=W*k;cv.height=H*k;g.setTransform(k,0,0,k,0,0);K=min(W*.5,H*.31,250);dpx=k};
+  // A soft light, drawn once and stretched.
+  const glow=D.createElement('canvas');glow.width=glow.height=128;{const c=glow.getContext('2d'),r=c.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.45)');r.addColorStop(.6,'rgba(255,255,255,.1)');r.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=r;c.fillRect(0,0,128,128)}
+  const light=(x,y,w,h,a)=>{if(a>.004){g.globalAlpha=min(1,a);g.drawImage(glow,x-w/2,y-h/2,w,h);g.globalAlpha=1}};
+  // The floor. The 30 tiles in the middle are the board.
+  const tiles=[];for(let i=-14;i<=14;i++)for(let j=-14;j<14;j++){const z=j+.5,r=hypot(i,z);if(r<14.3)tiles.push({x:i,z,r,l:(i+j)%2===0,b:abs(i)<3&&abs(z)<3,q:rnd(),v:rnd(),d:0})}
+  const GREY=Array.from({length:256},(_,i)=>`rgb(${i},${i},${i})`),grey=v=>GREY[v<0?0:v>1?255:v*255|0],rgb=(c,m)=>`rgb(${c[0]*m|0},${c[1]*m|0},${c[2]*m|0})`;
+  const cam={},P=new Float64Array(16);
+  const aim=u=>{
+    const p=io(cl((u-SWING+40)/(LAND-SWING-70))),b=home?D.querySelector('#menu .board').getBoundingClientRect():null,F=H*1.15,s0=K*.46,c=b?(b.width-2)/5:s0,hit=max(0,u-HIT)/1e3;
+    const a=mix(.27,PI/2,p),y=mix(.62-hit*.25,0,p),jolt=u>HIT?exp(-hit*9)*K*.055:0;
+    cam.F=F;cam.D=F/mix(s0,c,p)*(1-.05*exp(-hit*7)*(u>HIT)*(1-p));cam.sa=sin(a);cam.ca=p===1?0:cos(a);cam.sy=sin(y);cam.cy=cos(y);
+    cam.x=mix(W/2,b?b.left+b.width/2:W/2,p)+jolt*sin(hit*95);cam.y=mix(H*.42+K*.5,b?b.top+b.height/2:H/2,p)+jolt*cos(hit*80);
+  };
+  const quad=(a,b,c,d,f)=>{ // only when it faces the camera
+    const ax=P[a*2],ay=P[a*2+1],cx=P[c*2],cy=P[c*2+1],bx=P[b*2],by=P[b*2+1],dx=P[d*2],dy=P[d*2+1];
+    if((cx-ax)*(dy-by)-(cy-ay)*(dx-bx)<=0)return;g.fillStyle=f;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(cx,cy);g.lineTo(dx,dy);g.fill();
+  };
+  // A tile: middle, height, turn around its own edge, half its width. snap: on whole screen points, as the page draws its squares. Corners 0 to 3 are the upper side, 4 to 7 the lower one.
+  const tile=(x,y,z,turn,alongX,h,top,under,side,flat,snap)=>{
+    const s=sin(turn),c=cos(turn),n=flat?4:8;let lx=1e9,hx=-1e9,ly=1e9,hy=-1e9;
+    for(let i=0;i<n;i++){
+      let a=(i%4===0||i%4===3?-h:h),b=(i%4<2?h:-h),e=i<4?0:-.22;
+      if(turn){const o=alongX?b:a,m=e+.11,q=o*c-m*s;e=o*s+m*c-.11;if(alongX)b=q;else a=q}
+      const X=x+a,Z=z+b,Y=y+e,x1=X*cam.cy-Z*cam.sy,z1=X*cam.sy+Z*cam.cy,dep=cam.D+z1*cam.ca-Y*cam.sa;if(dep<1)return;
+      const k=cam.F/dep;let px=cam.x+x1*k,py=cam.y-(Y*cam.ca+z1*cam.sa)*k;if(snap){px=Math.round(px*dpx)/dpx;py=Math.round(py*dpx)/dpx}P[i*2]=px;P[i*2+1]=py;if(px<lx)lx=px;if(px>hx)hx=px;if(py<ly)ly=py;if(py>hy)hy=py;
+    }
+    if(hx<0||lx>W||hy<0||ly>H)return;
+    if(!flat){quad(3,2,6,7,side(.62));quad(1,0,4,5,side(.4));quad(0,3,7,4,side(.5));quad(2,1,5,6,side(.36));if(turn)quad(7,6,5,4,under)}
+    quad(0,1,2,3,top);
+  };
+  const floor=u=>{
+    const h=(u-HIT)/1e3+idle,w=calm;if(u<=HIT)return;
+    for(const o of tiles)o.d=(o.x*cam.sy+o.z*cam.cy)*cam.ca-(o.y||0)*cam.sa;tiles.sort((a,b)=>b.d-a.d);
+    for(const o of tiles){
+      const a=h-o.r/21;if(a<=0)continue; // the wave isn't here yet
+      const soft=sin(o.r*1.05-idle*4.2)*w,hit=exp(-a*6.5),fog=cl(1.18-o.r/12.5)**1.4;
+      let y=sin(a*15)*hit*(.95-o.r*.035)+soft*.13,b=fog*((o.l?.3:.045)*min(1,a*9)+(o.l?.85:.2)*exp(-a*7)+(soft>0?soft*(o.l?.16:.05):0)),f=(u-SWING)/1e3;
+      if(!o.b){
+        f-=o.v*.09+o.r*.008;if(f>0){y-=f*f*34;b*=1-f*3.4;if(b<=.004)continue}
+        o.y=y;tile(o.x,y,o.z,f>0?f*(o.q-.5)*9:0,o.v>.5,.488,grey(b),grey(b),m=>grey(b*m),abs(y)<.012);continue;
+      }
+      // Board tiles jump, turn over to the player's own colours and come down in their place, from the middle outwards.
+      const p=cl((u-SWING-o.r*26-o.q*50)/(LAND-SWING-137)),e=io(p),c=pal?.[o.l?0:1],up=sin(PI*p);
+      y=y*(1-cl(p*4))+up*(1.5+o.q*1.7);o.y=y;const gap=1+up*(.32+o.v*.2),lit=mix(.8,1,p);
+      tile(o.x*gap,y,o.z*gap,p<1?PI*e:0,o.v>.5,mix(.488,.5,p),p<1?grey(max(b,.05)):rgb(c,1),c?rgb(c,lit):grey(b),m=>c&&e>.5?rgb(c,m*.8):grey(max(b,.1)*m),!p&&abs(y)<.012||p===1,p===1&&cam.ca===0);
+    }
+  };
+  // The logo in its own 48 units: each half with its rim, and its half of the king.
+  const L=['M24 0H12A12 12 0 0 0 0 12V36A12 12 0 0 0 12 48H24Z','M24 6H21.5V9H18.5V14H21.5V17C15 13 8 17 9.5 24C10.5 28.5 14 30.5 14.5 34H24ZM12.5 36.5H24V41H12.5Z','M24 0H36A12 12 0 0 1 48 12V36A12 12 0 0 1 36 48H24Z','M24 2H36A10 10 0 0 1 46 12V36A10 10 0 0 1 36 46H24Z','M24 6H26.5V9H29.5V14H26.5V17C33 13 40 17 38.5 24C37.5 28.5 34 30.5 33.5 34H24ZM35.5 36.5H24V41H35.5Z','M23.6 1H25V47H23.6Z'].map(p=>new Path2D(p));
+  const half=(side,apart)=>{
+    if(side<0){g.fillStyle='#fff';g.fill(L[0]);g.fillStyle='#000';g.fill(L[1])}
+    else{g.fillStyle='#fff';g.fill(L[2]);g.fillStyle='#000';g.fill(L[3]);g.fillStyle='#fff';g.fill(L[4]);if(apart)g.fill(L[5])}
+  };
+  const put=(x,y,k,sx,sy,f)=>{g.save();g.translate(x,y);g.scale(k/48*sx,k/48*sy);f();g.restore()};
+  const king=u=>{
+    const x=W/2,y=H*.42,h=(u-HIT)/1e3+idle;
+    if(u<HIT){ // they come in faster and faster, leaning into it, with a streak behind
+      const p=cl(u/HIT),off=(1-p**1.8)*(W/2+4),v=p*K*1.5;
+      for(const s of[-1,1]){
+        const X=x+s*off,m=g.createLinearGradient(X+s*K*.3,0,X+s*(K*.45+v),0);m.addColorStop(0,`rgba(255,255,255,${(s<0?.34:.2)*p})`);m.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=m;
+        for(const[a,b]of[[-.44,.2],[-.13,.1],[.08,.26],[.4,.07]])g.fillRect(min(X+s*K*.3,X+s*(K*.45+v)),y+a*K,K*.15+v,b*K);
+        g.save();g.translate(X,y);g.transform(1,s*.2*(1-p),-s*.3*(1-p*p),1,0,0);g.scale(K/48,K/48);g.translate(-24,-24);half(s,true);g.restore();
+      }
+      return;
+    }
+    const spring=exp(-h*13)*cos(h*42),fly=io(cl((u-SWING+30)/(LAND-SWING+30))),r=home?D.querySelector('#logo svg').getBoundingClientRect():null,dip=cl((u-SWING+110)/80)*(1-cl((u-SWING+30)/70))*.07;
+    const k=r?K*(r.width/K)**fly:K,X=r?mix(x,r.left+r.width/2,fly):x,bob=calm*(1-cos(idle*2.6))*K*.018,Y=(r?mix(y,r.top+r.height/2,fly):y)-bob+dip*K*.5,rest=1-fly;
+    const sx=1-(spring*.13-dip)*rest,sy=1+(spring*.09-dip)*rest,gap=exp(-h*15)*abs(sin(h*30))*2.2*rest;
+    // its shine on the floor
+    const see=.16*(1-cl((u-SWING+190)/150));if(see>.004){g.globalAlpha=see;put(x,y+K*1.02+bob,K,sx,-sy*.98,()=>{g.translate(-24,-24);g.fillStyle='#fff';for(const i of[0,4])g.fill(L[i]);g.fillStyle='#000';g.fill(L[1])});g.globalAlpha=1}
+    put(X,Y,k,sx,sy,()=>{g.translate(-24-gap,-24);half(-1);g.translate(gap*2,0);half(1)});
+  };
+  const bits=[];for(let i=0;i<44;i++){const s=i%2?1:-1,a=rnd();bits.push({s,y:rnd()*.96-.48,vx:s*(2.4+rnd()**1.3*6.5),vy:-(.1+a*3.4),c:rnd(),r:.009+rnd()**3*.055,w:(rnd()-.5)*26,a:rnd()*6,p:[0,1,2].map(j=>[j*2.1+rnd()*.9,.6+rnd()*.7])})}
+  const sparks=u=>{
+    const h=(u-HIT)/1e3+idle,x=W/2,y=H*.42;if(u<HIT||h>.75)return;
+    const f=exp(-h*13);g.globalCompositeOperation='lighter';
+    light(x,y,K*(3.4+h*12),K*(3+h*9),f*1.2);light(x,y,K*.34*(1+h*4),K*3.6,f*1.4);light(x,y+K*.5,K*(3+h*16),K*.5,exp(-h*8)*.75);
+    for(let i=0;i<8;i++){const s=i%2?1:-1,q=out(cl(h/.6));light(x+s*K*(.25+q*(.5+i*.16)),y+K*(.48-q*.1),K*(.3+q*.6),K*(.2+q*.3),(1-q)*.3)}
+    g.globalCompositeOperation='source-over';
+    for(const b of bits){const q=min(1-cl((h-.22)/.3),h*50);if(q<=0)continue;
+      g.save();g.translate(x+b.vx*(1-exp(-h*5))/5*1.5*K,y+(b.y+b.vy*h*.75+4.3*h*h)*K);g.rotate(b.a+b.w*h);g.globalAlpha=q;g.beginPath();for(const[a,r]of b.p)g.lineTo(cos(a)*r*b.r*K,sin(a)*r*b.r*K);g.closePath();
+      g.fillStyle=grey(.45+.55*abs(sin(b.a+b.w*h*1.7))*(b.c>.35?1:.5));g.fill();g.restore()}
+  };
+  const draw=()=>{const u=t<HIT?t:max(HIT,t-STOP)+.01;g.fillStyle='#000';g.fillRect(0,0,W,H);if(t<0)return;aim(u);floor(u);king(u);sparks(u)};
+  // From here on it is the real page, and everything in it ends where it belongs.
+  const page=()=>{
+    open=true;box.classList.add('open');cv.remove();cv.width=glow.width=0;const $=q=>D.querySelector(q),go=(e,k,o)=>{if(e&&!e.hidden)anims.push(e.animate(k,{fill:'backwards',...o}))};
+    const from=(e,x,y,delay,duration=340)=>go(e,[{transform:`translate(${x},${y})`,opacity:0},{transform:'none',opacity:1}],{delay,duration,easing:'cubic-bezier(.16,1.15,.35,1)'});
+    go($('#logo svg'),[{transform:'none'},{transform:'scale(1.14)',easing:'ease-in-out'},{transform:'none'}],{duration:240,easing:'ease-out'});
+    from($('#logo span'),'14px',0,50);from($('#face'),'-60px',0,40);from($('#tops'),'60px',0,40);from($('#dock'),0,'100%',60);
+    [...$('#menu').children].forEach((e,i)=>{if(!e.classList.contains('board'))from(e,0,i?'46px':'14px',i?90+i*30:60)});
+    go($('#menu .board'),[{transform:'none'},{transform:'scale(1.018)',easing:'ease-in-out'},{transform:'none'}],{duration:200,easing:'ease-out'});
+    const c=[...$('#menu .board').children],h=c[0].offsetHeight;
+    c.map((e,i)=>[e.firstElementChild,i%5*4+[1,0,0,0,2,3][i/5|0]]).filter(e=>e[0]).forEach(([e,n])=>go(e,[{transform:`translateY(${-h*(n%4===1?.12:.6)}px) scale(1.55)`,opacity:0,easing:'cubic-bezier(.4,.1,1,.8)'},{opacity:1,offset:.16},{transform:'translateY(0) scale(1.1,.86)',offset:.58,easing:'ease-out'},{transform:`translateY(${-h*.07}px) scale(.97,1.04)`,offset:.78,easing:'ease-in'},{transform:'none',opacity:1}],{delay:n*12,duration:290}));
+  };
+  const stop=()=>{ // the page as it is, and nothing left behind but the layer that takes the rest of a tap
+    if(over)return;over=true;api.playing=false;api.ready=none;cancelAnimationFrame(raf);clearTimeout(wait);for(const a of anims)a.cancel();anims=[];cv.remove();cv.width=glow.width=0;box.classList.add('open');
+    removeEventListener('resize',size);removeEventListener('hashchange',end);removeEventListener('keydown',end);removeEventListener('wheel',end);D.removeEventListener('visibilitychange',end);
+  };
+  const end=()=>{stop();box.remove()};
+  const step=n=>{
+    raf=requestAnimationFrame(step);const d=min(n-last,50);last=n;
+    if(t<0){seen+=d;if(home||seen>250)t=0;return} // let the page load first, for a moment
+    if(!home&&t>=SWING-40){idle+=d/1e3;calm=min(1,calm+d/500)}else{t+=d;if(calm){idle+=d/1e3;calm=max(0,calm-d/160)}}
+    if(t>=END)return end();if(t>=LAND+STOP&&!open)page();if(!open)draw();
+  };
+  box.addEventListener('pointerdown',()=>{stop()});box.addEventListener('pointerup',()=>setTimeout(()=>box.remove(),350));box.addEventListener('pointercancel',end);box.addEventListener('click',end);
+  addEventListener('hashchange',end);addEventListener('keydown',end);addEventListener('wheel',end,{passive:true});D.addEventListener('visibilitychange',end);
+  wait=setTimeout(end,12e3);api.playing=true;
+  const soft=()=>{cancelAnimationFrame(raf);cv.remove();const a=box.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'});a.onfinish=end;anims.push(a);open=true};
+  api.ready=()=>{
+    api.ready=none;const m=D.querySelector('#menu');if(!m||m.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return soft();
+    const c=[...m.querySelectorAll('.board>*')].slice(0,2).map(e=>getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number));if(c.length<2)return soft();pal=c;home=true;
+  };
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return api;
+  size();addEventListener('resize',size);last=performance.now();raf=requestAnimationFrame(n=>{last=n;step(n)});
+  return api;
+})();
+</script>
 <header><a id="face" href="#profile" aria-label="Your profile"><span class="pic mypic"></span></a>
 <a id="logo" href="#menu" aria-label="Mini chess, home"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#fff"/><path d="M24 1H36A11 11 0 0 1 47 12V36A11 11 0 0 1 36 47H24Z" fill="#000"/><rect x="1" y="1" width="46" height="46" rx="11" fill="none" stroke="#fff" stroke-width="2"/><path fill="#000" d="M24 6H21.500V9H18.500V14H21.500V17C15 13 8 17 9.500 24C10.500 28.500 14 30.500 14.500 34H24ZM12.500 36.500H24V41H12.500Z"/><path fill="#fff" d="M24 6H26.500V9H29.500V14H26.500V17C33 13 40 17 38.500 24C37.500 28.500 34 30.500 33.500 34H24ZM35.500 36.500H24V41H35.500Z"/></svg><span>Mini chess</span></a>
 <div id="tops"><a id="crown" href="#club" aria-label="OG club"><i class="ic" data-ic="crown"></i></a><a id="tofriends" href="#friends" aria-label="Friends"><i class="ic" data-ic="friends"></i><i id="dockn" hidden></i></a></div></header>
@@ -408,11 +564,11 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 6px;font-weight:600}
 <section id="photos" hidden><div class="top"><button class="back" data-to="style" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2.6" d="M20 12H5M11 5L4 12L11 19"/></svg></button><h1>Photos to check</h1></div><div id="phmod"></div></section>
 <section id="style" hidden><h1>Settings</h1><div class="row tabs"><button id="t1" aria-pressed="true">Style</button><button id="t2" aria-pressed="false">Rules</button></div>
 <div id="look"><div class="board demo" aria-hidden="true"></div>
-<div><h2>Board</h2><div class="pick" id="boards"></div><h2>Pieces</h2><div class="pick" id="sets"></div><h2>Moves</h2><div id="preopt"></div></div></div>
+<div><h2>Board</h2><div class="pick" id="boards"></div><h2>Pieces</h2><div class="pick" id="sets"></div><h2>Moves</h2><div id="preopt"></div><h2>Start</h2><button class="pm-opt" id="introopt" role="switch"><span>Opening animation<small>Plays when you open the game</small></span><i></i></button></div></div>
 <div id="rules" hidden>
 <div><h2>Goal</h2><p>Checkmate the king, same as normal chess. Every piece moves the way it normally does.</p></div>
 <div><h2>Pawns</h2><p>They move one square, or two on their first move. If a pawn jumps two squares and lands next to an enemy pawn, that pawn can take it as if it had moved one, but only right away. That is en passant. On the far row a pawn becomes a queen, rook, bishop or knight.</p></div>
-<div><h2>Premoves</h2><p>While the other side thinks you can already pick your next move. It is played as soon as it is your turn and takes 0.1 seconds. If it is not possible by then, nothing happens. Tap the piece again or an empty square to take it back. A pawn that reaches the last row this way becomes a queen.</p></div>
+<div><h2>Premoves</h2><p>While the other side thinks you can already pick your next moves, up to 10 in a row. Their squares turn purple, later ones lighter. One is played each time it is your turn and takes 0.1 seconds. If it is not possible by then, it and the ones after it are dropped. Tap an empty square, or right click, to take them all back. When a pawn reaches the last row you choose the piece right away.</p></div>
 <div><h2>Shuffled start</h2><p>The back row pieces are shuffled every game, the same way for both sides. Only setups that a strong chess engine rates as even are used, so neither colour starts ahead.</p></div>
 <div><h2>No castling</h2><p>The king has to walk.</p></div>
 <div><h2>Draws</h2><p>Stalemate, the same position three times, 50 moves each without a capture or pawn move, or too few pieces left to checkmate.</p></div>
@@ -1467,108 +1623,170 @@ function mountPuzzles(root,{svg,back,solved}){
   return{draw,bits,add,use,count,run:()=>P.clean?10:Math.min(10,P.run.length)}}
 </script>
 <script id="premoves-code">
-// Premoves: while the other side is to move, the player picks one move in advance. It plays as soon as it is their turn, if legal.
+// Premoves: while the other side is to move, the player picks moves in advance, up to MAX in a row. Each is entered on the board as it
+// would look after the ones before it, and one is played per turn, if it is legal then. If not, it and all later ones are dropped.
+// Nothing here ever reaches the game itself before it is played: the page keeps drawing the true position, paint() goes over it.
 // p: board (element), cells() (its squares in order), view(i) (cell number to board square and back), svg(c), legal(b,w), now(), store,
+//    say(s,c): what a square with piece c is called. draw(): draws the page.
 //    game(): null where premoves make no sense, else {root,id,n,b,w,me,last}: state object, game id, moves so far, position,
 //            white to move, player is white, last move.
-//    play(m,{premove:true}): makes the move. grab(s,drag): hands a selection and a drag that is under way to the normal board code.
-// The page calls sync() first thing in draw() and paint() after it has filled the squares.
+//    room(): how many ms a premove may wait so that quick ones can be watched. play(m,{premove:true,held}): makes the move, after held ms.
+//    grab(s,drag): hands a selection and a drag that is under way to the normal board code.
+//    ask(c): opens the promotion choice for pawn c, or closes it. promote(f,t): the open choice is for a normal move now. False: not legal.
+// The page calls sync() first thing in draw() and paint(b) after it has filled the squares with position b.
 function premoves(p){
-  const KEY='minichess-premove',{targets}=premoves,own=(c,w)=>c!=='.'&&(c<'a')===w;
-  let on=true,at=null,set=null,sel=null; // at: the turn that set and sel belong to
-  let down=null,tapped=null,skip=false,calm={s:-1,till:0},given=null;
+  const KEY='minichess-premove',MAX=10,PIECES='qrbn',{targets,after}=premoves,own=(c,w)=>c!=='.'&&(c<'a')===w;
+  let on=true,at=null,queue=[],sel=null,to=null; // at: the turn all this belongs to. to: the last-row square a piece is being chosen for
+  let due=null,mine=false,moved=-1/0; // due: a premove is about to be played. mine: it is being played. moved: when the player last moved
+  let down=null,skip=false,calm={s:-1,till:0},given=null,base=[],shown=[],lost=[];
   try{on=p.store.getItem(KEY)!=='0'}catch{}
-  const wait=()=>{const g=on?p.game():null;return g&&g.w!==g.me?g:null};
   const same=(a,b)=>!!a&&!!b&&a.root===b.root&&a.id===b.id&&a.me===b.me;
+  const wait=()=>{const g=on?p.game():null;return g&&(g.w!==g.me||due&&same(g,at)&&g.n===at.n)?g:null};
+  const ahead=g=>queue.reduce(after,g.b);
   const hush=s=>calm={s,till:p.now()+300},still=s=>s===calm.s&&p.now()<calm.till; // the second tap of a double tap does nothing
   const eat=()=>{skip=true;setTimeout(()=>skip=false,60)};
-  const clear=()=>{set=sel=tapped=null;if(down?.g){down.g.remove();eat()}down=null};
+  const letGo=()=>{if(down?.g){down.g.remove();eat()}down=null};
+  const unask=()=>{if(to!==null){to=sel=null;p.ask(null)}};
+  const undue=()=>{if(due)clearTimeout(due.timer);due=null};
+  const reset=()=>{unask();undue();queue=[];sel=null;lost=[];letGo()};
+  // Drops the premoves from number i on, and whatever was picked up on top of them.
+  function cut(i,g){
+    const l=queue.splice(i),v=ahead(g),off=s=>l.some(m=>m.f===s||m.t===s)||!own(v[s],g.me);
+    lost.push(...l);if(!queue.length)undue();
+    if(sel!==null&&(off(sel)||to!==null&&!targets(v,sel).includes(to))){unask();sel=null}
+    if(down?.own&&off(down.s))letGo();
+  }
+  // The position changed: a piece that is gone can't move any more.
+  function trim(g){let v=g.b,i=0;for(;i<queue.length&&v[queue[i].f]===queue[i].c;i++)v=after(v,queue[i]);cut(i,g)}
+  // It is the player's turn and nothing is left to play by itself: the page takes over.
+  function hand(g){
+    const ok=s=>own(g.b[s],g.me),keep=down?.own&&ok(down.s)?down:null,pick=keep?.g?keep.s:sel!==null&&ok(sel)?sel:null,t=to,l=lost;
+    if(keep)down=null;to=null;reset();lost=l;
+    if(t!==null){if(pick!==null&&p.promote(pick,t))return;p.ask(null)}
+    if(keep||pick!==null)p.grab(pick,keep&&{s:keep.s,x:keep.x,y:keep.y,id:keep.id,g:keep.g});
+    given=keep?.g?keep.s:null;
+  }
   function sync(){
     const g=on?p.game():null,was=at;
     if(g&&same(g,was)&&g.n===was.n)return;
-    const m=set,s=sel,d=down;at=g&&g.w!==g.me?g:null;
-    if(was&&same(g,was)&&g.n===was.n+1&&g.w===g.me){
-      if(m){clear();queueMicrotask(()=>fire(m,g));return}
-      const mine=s=>own(g.b[s],g.me),keep=d?.own&&mine(d.s)?d:null,pick=keep?.g?keep.s:s!==null&&mine(s)?s:null;
-      if(keep)down=null;clear();
-      if(keep||pick!==null)p.grab(pick,keep&&{s:keep.s,x:keep.x,y:keep.y,id:keep.id,g:keep.g});
-      given=keep?.g?keep.s:null;return;
+    at=g;const next=same(g,was)&&g.n===was.n+1,yours=next&&g.w===g.me;
+    if(yours&&down?.clears)return reset(); // the finger is taking them back right now
+    if(yours){
+      trim(g);if(!queue.length)return hand(g);
+      // At once, or a little later when moves follow each other so fast that nobody could watch them.
+      const t=p.now(),d=due={},ms=t-moved<1500&&!document.hidden?p.room():0,run=()=>{if(due===d)fire(g,t)};
+      if(ms>0)d.timer=setTimeout(run,ms);else queueMicrotask(run); // that is right after the page is done with the move that came in
+      return;
     }
-    clear();
-    if(at?.last&&at.last.f!==undefined)hush(at.last.t); // the player just moved there
+    moved=next?p.now():-1/0;
+    if(next&&mine)return trim(g);
+    reset();
+    if(g&&g.w!==g.me&&g.last?.f!==undefined)hush(g.last.t); // the player just moved there
   }
-  // Runs right after the page is done with the move that came in, before any tap can get in between.
-  function fire(m,g){
-    const h=on?p.game():null;if(!same(h,g)||h.n!==g.n||h.w!==h.me)return;
-    const x=p.legal(h.b,h.w).find(x=>x.f===m.f&&x.t===m.t&&(!x.p||x.p==='q'));
-    if(x)p.play(x,{premove:true});
+  function fire(g,since){
+    const h=on?p.game():null;due=null;if(!same(h,g)||h.n!==g.n||h.w!==h.me)return;
+    const m=queue[0],x=p.legal(h.b,h.w).find(x=>x.f===m.f&&x.t===m.t&&x.p===m.p);
+    if(x){queue.shift();mine=true;try{p.play(x,{premove:true,held:p.now()-since})}finally{mine=false}}
+    else{cut(0,h);hand(h);p.draw()}
   }
-  function paint(){
-    const cells=p.cells(),g=wait(),to=g&&sel!==null?targets(g.b,sel):[];
-    cells.forEach((e,i)=>{
-      const s=p.view(i),mine=g&&own(g.b[s],g.me),put=!!g&&!!set&&(set.f===s||set.t===s),can=to.includes(s);
-      e.classList.toggle('pm-set',put);e.classList.toggle('pm-sel',!!g&&sel===s);
-      e.classList.toggle('pm-to',can);e.classList.toggle('pm-cap',can&&g.b[s]!=='.');
-      if(mine)e.style.touchAction='none';
-      if(g||e.pm){
-        const l=(e.getAttribute('aria-label')||'').replace(/, (premove|can premove) .*$/,''),x=put?`, premove ${set.f===s?'from':'to'} here`:can?', can premove here':'';
-        e.setAttribute('aria-label',l+x);e.pm=!!x;
-      }
-      const v=e.querySelector('svg');if(v&&g)v.style.opacity=down?.g&&down.s===s?.3:'';else if(v&&given===s)v.style.opacity=.3;
+  function enter(f,t,g){
+    const c=ahead(g)[f],r=t/5|0;
+    if((c==='P'||c==='p')&&(r===0||r===g.b.length/5-1)){sel=f;to=t;p.ask(c)}
+    else{queue.push({f,t,c});sel=null}
+  }
+  // The answer to ask(): the number of a piece, or nothing to leave it.
+  function choose(i,focus){
+    const g=wait(),f=sel,t=to;unask();
+    if(g&&t!==null&&PIECES[i])queue.push({f,t,p:PIECES[i],c:ahead(g)[f]});
+    paint();if(focus&&t!==null)p.cells()[p.view(t)].focus();
+  }
+  const light=i=>50+34*(1-.7**i); // later ones are lighter
+  function paint(b){
+    if(b){base=b;shown=b.slice()}
+    const cells=p.cells(),g=wait(),v=g?ahead(g):base,can=g&&sel!==null&&to===null?targets(v,sel):[],tone=new Map(),note=new Map();
+    if(g)queue.forEach((m,i)=>{
+      if(!tone.has(m.f))tone.set(m.f,i);tone.set(m.t,i);
+      const n=queue.length>1?`premove ${i+1}`:'premove';for(const[s,x]of[[m.f,'from'],[m.t,'to']])note.set(s,(note.get(s)||'')+`, ${n} ${x} here`);
     });
-    given=null;
+    cells.forEach((e,i)=>{
+      const s=p.view(i),c=v[s],put=tone.has(s),pick=!!g&&(sel===s||to===s),l=light(pick?queue.length:tone.get(s));
+      if(c!==shown[s]){e.querySelector('svg')?.remove();if(c!=='.')e.insertAdjacentHTML('beforeend',p.svg(c));shown[s]=c}
+      e.classList.toggle('pm-set',put);e.classList.toggle('pm-sel',pick);e.classList.toggle('pm-lite',(put||pick)&&l>66);e.classList.remove('pm-off');
+      if(put||pick)e.style.setProperty('--pm',`hsl(266 80% ${l.toFixed(1)}%)`);
+      const go=can.includes(s);e.classList.toggle('pm-to',go);e.classList.toggle('pm-cap',go&&c!=='.');
+      if(g)e.style.touchAction=own(c,g.me)?'none':'';
+      if(g||e.pm){e.setAttribute('aria-label',p.say(s,c)+(note.get(s)||'')+(go?', can premove here':''));e.pm=!!g}
+      const x=e.querySelector('svg');if(x&&g)x.style.opacity=down?.g&&down.s===s?.3:'';else if(x&&given===s)x.style.opacity=.3;
+    });
+    given=null;if(lost.length)back(cells,tone);
   }
+  // Dropped premoves: the purple fades and the pieces slide back to where they are.
+  function back(cells,tone){
+    const from={},l=lost,cell=s=>cells[p.view(s)];lost=[];
+    for(const m of l){const o=from[m.f]??m.f;delete from[m.f];from[m.t]=o;for(const s of[m.f,m.t])if(!tone.has(s)&&s!==sel)cell(s).classList.add('pm-off')}
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    for(const t in from){
+      const o=from[t],e=cell(o).querySelector('svg');if(+t===o||!e||!l.some(m=>m.f===o&&m.c===shown[o])||down?.s===o)continue;
+      const a=cell(t).getBoundingClientRect(),z=cell(o).getBoundingClientRect();
+      e.animate([{transform:`translate(${a.x-z.x}px,${a.y-z.y}px)`},{transform:'none'}],{duration:220,easing:'ease-out'});
+    }
+  }
+  function clear(){const g=wait();if(g){cut(0,g);unask();sel=null;letGo()}else reset();paint()}
   const where=e=>{const i=p.cells().indexOf(e.target.closest?.('button'));return i<0?null:p.view(i)};
+  const goes=(v,s)=>sel!==null&&targets(v,sel).includes(s);
   // Capture listeners: they only step in while waiting for the other side, everything else reaches the page untouched.
+  let kind='';addEventListener('pointerdown',e=>{kind=e.pointerType},true);
   p.board.addEventListener('pointerdown',e=>{
-    tapped=null;const g=wait();if(!g){down=null;return}
+    const g=wait();if(!g){down=null;return}
     e.stopPropagation();if(e.button||down?.g)return;
     const s=where(e);if(s===null)return;
-    skip=false;down={s,own:own(g.b[s],g.me),x:e.clientX,y:e.clientY,id:e.pointerId,g:null,was:null};
-    if(set&&!still(s)){down.was=set;set=null;paint()} // taken back as soon as the finger is down, so it can't play any more
+    const v=ahead(g),o=own(v[s],g.me);skip=false;
+    // Taking premoves back counts from the moment the finger is down: none is played any more.
+    down={s,own:o,x:e.clientX,y:e.clientY,id:e.pointerId,g:null,clears:!!queue.length&&!o&&!goes(v,s)&&!still(s)};
   },true);
   p.board.addEventListener('click',e=>{
     if(skip){skip=false;e.stopPropagation();return}
     const g=wait();if(!g)return;e.stopPropagation();
-    const s=where(e),old=set||(tapped?.s===s?tapped.was:null),mine=s!==null&&own(g.b[s],g.me);tapped=null;
-    if(s===null||still(s))return;
-    if(old){set=null;sel=mine&&s!==old.f?s:null}
-    else if(sel!==null&&targets(g.b,sel).includes(s)){set={f:sel,t:s};sel=null;hush(s)}
-    else sel=mine&&s!==sel?s:null;
+    const s=where(e);if(s===null||still(s)||to!==null)return;
+    const v=ahead(g);
+    if(goes(v,s))enter(sel,s,g);
+    else if(own(v[s],g.me))sel=s===sel||queue.length>=MAX?null:s;
+    else return clear();
     paint();
   },true);
+  // A right click takes everything back. A long press on a phone doesn't.
+  p.board.parentElement.addEventListener('contextmenu',e=>{if(kind==='mouse'&&wait()){e.preventDefault();clear()}});
   addEventListener('pointermove',e=>{
     if(!down||e.pointerId!==down.id)return;
     if(!down.g){
-      if(!down.own||Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)return;
+      if(!down.own||queue.length>=MAX||Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)return;
       const g=wait();if(!g){down=null;return}
-      set=null;sel=down.s;const o=down.g=document.createElement('div');
-      o.id='ghost';o.innerHTML=p.svg(g.b[sel]);o.style.width=p.board.firstElementChild.offsetWidth+'px';document.body.append(o);paint();
+      sel=down.s;const o=down.g=document.createElement('div');
+      o.id='ghost';o.innerHTML=p.svg(ahead(g)[sel]);o.style.width=p.board.firstElementChild.offsetWidth+'px';document.body.append(o);paint();
     }
     down.g.style.left=e.clientX+'px';down.g.style.top=e.clientY+'px';
   });
   const up=e=>{
-    if(!down||e.pointerId!==down.id)return;const d=down,g=wait();down=null;
-    if(!d.g){
-      if(e.type==='pointerup')tapped=d;else if(d.was&&g){set=d.was;paint()} // the finger was scrolling the page
-      return;
-    }
+    if(!down||e.pointerId!==down.id)return;const d=down,g=wait();down=null;if(!d.g)return;
     d.g.remove();eat();sel=null;
     const c=e.type==='pointerup'&&document.elementFromPoint(e.clientX,e.clientY)?.closest('button'),i=c?p.cells().indexOf(c):-1,t=i<0?-1:p.view(i);
-    if(g&&targets(g.b,d.s).includes(t)){set={f:d.s,t};hush(t)}
+    if(g&&targets(ahead(g),d.s).includes(t))enter(d.s,t,g);
     paint();
   };
   addEventListener('pointerup',up);addEventListener('pointercancel',up);
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&(set||sel!==null||down)){clear();paint()}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&(queue.length||sel!==null||down))clear()});
   // The switch for the settings page.
   function mount(box){
-    box.innerHTML='<button class="pm-opt" role="switch"><span>Premoves<small>Pick your next move while the other side thinks</small></span><i></i></button>';
+    box.innerHTML='<button class="pm-opt" role="switch"><span>Premoves<small>Pick your next moves while the other side thinks</small></span><i></i></button>';
     const b=box.firstChild,show=()=>b.setAttribute('aria-checked',on);show();
     b.onclick=()=>{on=!on;try{p.store.setItem(KEY,on?'1':'0')}catch{}show();sync();paint()};
   }
-  return{sync,paint,mount,clear(){clear();paint()},get set(){return set&&{...set}},get sel(){return sel},get on(){return on}};
+  return{sync,paint,mount,clear,choose,unask,get asking(){return to!==null},shows:s=>shown[s]===base[s], // shows: the square has its true piece
+    get queue(){return queue.map(m=>({...m}))},get set(){return queue[0]?{...queue[0]}:null},get sel(){return sel},get on(){return on}};
 }
-// Every square the piece on s could reach after one move by the other side. Pieces in the way may be gone by then and own pieces may
+// The board after a premove. What it takes, also en passant, is not known yet.
+premoves.after=(b,m)=>{const n=b.slice();n[m.f]='.';n[m.t]=m.p?(m.c<'a'?m.p.toUpperCase():m.p):m.c;return n};
+// Every square the piece on s could reach once the other side has moved. Pieces in the way may be gone by then and own pieces may
 // have been taken. The own king is never taken, so nothing can go onto or through it, and pawns can't step onto own pieces.
 premoves.targets=(b,s)=>{
   const c=b[s],k=c.toLowerCase(),w=c<'a',R=b.length/5,r=s/5|0,f=s%5,K=w?'K':'k',out=[];if(c==='.')return out;
@@ -1667,6 +1885,7 @@ function words(e,board){
 // 2. A move carries c:[u,y]. u is the mover's time before the increment, y what the mover's device ruled the other clock to be.
 //    The receiver rules u down to its own estimate plus the measured lag, LAG at most, and never under LEAST. The mover takes over that
 //    ruling with the next move. Garbage counts as the estimate. Nothing can go above what the player had.
+//    A premove that waited so that it can be watched adds how long, c:[u,y,held], and that much more is believed, still up to LAG.
 // 3. If the other side's time is over by GRACE plus the lag on my estimate, I send a claim with that estimate s. The answer is the flag,
 //    'more' with the true time u, or a move that was already on its way. A claim answered by a move or by 'more' uses up u-s of that
 //    player's EXTRA for the game. Both devices know u and s, so both add up the same. Beyond EXTRA the claim wins, and a move that
@@ -1677,7 +1896,7 @@ function words(e,board){
 // 6. With the connection down nobody claims. A flag waits. The first messages after a reconnect carry both sides' state (snap, meet).
 // A ruling can take TRIM and the time cut off at most, against forged ones. Two late deliveries in a row stay well below that.
 // Only lengths of time are ever sent, never clock times.
-const LAG=600,SLACK=60,GRACE=1e3,PATIENT=2e3,LEAST=200,EXTRA=1e4,TRIM=15e3,PING=2e3;
+const LAG=600,SLACK=60,HOLD=300,GRACE=1e3,PATIENT=2e3,LEAST=200,EXTRA=1e4,TRIM=15e3,PING=2e3;
 // o: tc, side (0, 1, or null when both play on this device), first, state (from an earlier session),
 // send(message) for {t:'clk'}, live() true while connected, onEnd(ending), called once. bot: the side a computer player has. It never
 // runs out while the page was closed, because its move is made with bot(delay).
@@ -1711,11 +1930,11 @@ function game(o){
   function heardMove(n,msg){
     if(y.end||n!==y.c.n||turn())return false;
     const t=now();y.c=touch(start(y.c,t),t);const c=y.c,had=span(c),est=rest(c,t);
-    let[u,mineNow]=Array.isArray(msg)?msg:[];if(!num(u)||u<0)u=null;else u=Math.min(u,had);
+    let[u,mineNow,held]=Array.isArray(msg)?msg:[];held=num(held)?Math.max(0,Math.min(held,HOLD+100)):0;if(!num(u)||u<0)u=null;else u=Math.min(u,had);
     let a=had;
     if(had<1/0){
       if(y.claim){if(u===null||!grant(them,u-y.claim.s)){over(n,them);return false}a=u;y.claim=null}
-      else{const l=lag(),hi=Math.min(had,est+(l===null?LAG:Math.min(LAG,l+SLACK))+y.gap);a=Math.min(u??est,hi)}
+      else{const l=lag(),hi=Math.min(had,est+(l===null?LAG:Math.min(LAG,l+SLACK+held))+y.gap);a=Math.min(u??est,hi)}
       a=Math.round(Math.max(LEAST,Math.min(a,had)));
     }
     const left=c.left.slice(),inc=tc(c.tc).inc;
@@ -1741,8 +1960,10 @@ function game(o){
       if(opt?.cost&&!opt.when&&y.c.at!==null&&now()-y.c.at>1500)opt=null; // not a premove: the turn began long ago
       const r=press(y.c,now(),opt||{});y.c=r.c;
       if(r.late){over(y.c.n,s);return null}
-      y.last={n:y.c.n-1,u:r.u};y.gap=0;return[r.u,y.c.left[y.c.n%2]];
+      y.last={n:y.c.n-1,u:r.u};y.gap=0;return opt?.held>0?[r.u,y.c.left[y.c.n%2],Math.round(opt.held)]:[r.u,y.c.left[y.c.n%2]];
     },
+    // How long a premove may wait: never so long that the time runs out or the other device would charge for it.
+    room:()=>Math.max(0,Math.min(HOLD,rest(y.c,now())-250,solo?HOLD:LAG-SLACK-(lag()??0))),
     // A computer player's move, charged what it planned. If the page was closed, its move was made on time all the same.
     bot(delay){const t=now(),at=y.c.at??t,then=at+delay;return this.move({cost:delay,when:t-then>2e3?then:t})},
     heardMove,
@@ -2470,7 +2691,7 @@ function draw(){
     e.style.touchAction=ready()&&own(c,w)?'none':'';
     e.setAttribute('aria-label',sq(s)+(c==='.'?' empty':` ${isW(c)?'white':'black'} ${NAME[c.toLowerCase()]}`)+(to?', can move here':''));
   });
-  pre.paint();
+  pre.paint(b);
   $('status').className=S.gone&&live&&!end?'warn':'';$('status').textContent=live&&!end&&(awayText()||firstText())||(!live?at?`Move ${at} of ${H.length-1}`:rv?'Game review':'Start of the game':end&&tale(end)||(S.mode==='net'&&link!=='on'?S.match&&!S.foe?'Found someone. Connecting':S.match||S.direct?LINK[link].replace('your friend to join','the other player').replace('your friend','the other player'):LINK[link]:busy&&!S.pool?'Bot is thinking':`${w?'White':'Black'} to move${chk?', in check':''}`));
   $('undo').disabled='net replay'.includes(S.mode)||!!S.pool||!S.moves.length||(S.mode==='cpu'&&S.side==='b'&&S.moves.length<2);
   $('resign').disabled=!!end||S.mode==='net'&&!S.foe||!!S.ab?.ask;$('resign').lastChild.data=ab.label();ab.paint($('ofind'));
@@ -3590,10 +3811,12 @@ $('again').onclick=()=>{
 $('resume').onclick=()=>show('play');
 function go(m,slide,o={}){
   const g=o.heard?null:ticker();let c;
-  if(g){c=o.bot?g.bot(o.bot):g.move(o.premove?{cost:100}:{});if(!c){sel=null;draw();return}} // the time was up
+  if(g){c=o.bot?g.bot(o.bot):g.move(o.premove?{cost:100,held:o.held}:{});if(!c){sel=null;draw();return}} // the time was up
   if(S.mode==='net'&&human())send({t:'move',g:S.g,n:S.moves.length,m,c});
   S.moves.push(m);build();boardEnd();sel=null;ab.moved();draw();
-  if(slide&&!still.matches&&!$('play').hidden){
+  // A premoved piece stands there already, so the move before it is shown instead.
+  const mv=m;if(o.premove)m=S.moves[S.moves.length-2];
+  if(slide&&!still.matches&&!$('play').hidden&&m&&(m===mv||cur().b[m.t]===H[H.length-2].b[m.t])&&pre.shows(m.t)){
     const at=s=>cells[view(s)],a=at(m.f).getBoundingClientRect(),e=at(m.t),z=e.getBoundingClientRect();
     e.style.zIndex=3;
     e.querySelector('svg').animate([{transform:`translate(${a.x-z.x}px,${a.y-z.y}px)`},{transform:'none'}],{duration:200,easing:'ease-out'}).onfinish=()=>e.style.zIndex='';
@@ -3603,8 +3826,12 @@ function go(m,slide,o={}){
 // Premoves, see the script with the id premoves-code.
 const pre=premoves({board:$('board'),cells:()=>cells,view,svg:c=>svg(c),legal,now:()=>Date.now(),get store(){return localStorage},
   game:()=>look!==null||S.late||S.clk?.end||!(S.mode==='net'?S.foe:S.mode==='cpu'&&timed())||result()?null:{root:S,id:[S.id,S.g,S.s]+'',n:S.moves.length,...cur(),me:S.side==='w',last:S.moves[S.moves.length-1]},
-  play:(m,o)=>go(m,true,o),grab:(s,d)=>{sel=s;if(d)drag=d}});
+  play:(m,o)=>go(m,true,o),grab:(s,d)=>{sel=s;if(d)drag=d},
+  say:(s,c)=>sq(s)+(c==='.'?' empty':` ${isW(c)?'white':'black'} ${NAME[c.toLowerCase()]}`),draw:()=>draw(),room:()=>ticker()?.room()??300,
+  ask:c=>{if(c)askPromo([...'qrbn'],isW(c),true);else if(!pend)$('promo').hidden=true},
+  promote:(f,t)=>{const m=legal(cur().b,cur().w).filter(m=>m.f===f&&m.t===t&&m.p);if(m.length)sel=f,pend=m;return!!m.length}});
 pre.mount($('preopt'));
+{const b=$('introopt'),f=()=>b.setAttribute('aria-checked',INTRO.on);b.onclick=()=>{INTRO.set(!INTRO.on);f()};f()}
 function computer(){
   if(S.mode!=='cpu'||busy||human()||result())return;
   busy=true;draw();const id=++job,{b,w}=cur(),skill=(ladder()||picked()).skill,g=ticker(),l=legal(b,w),was=S.moves[S.moves.length-1],t0=Date.now(),
@@ -3625,12 +3852,16 @@ function attempt(to,slide){
   const m=legal(cur().b,cur().w).filter(m=>m.f===sel&&m.t===to);
   if(!m.length)return false;
   if(m.length===1){go(m[0],slide);return true}
-  pend=m;$('promo').hidden=false;
-  $('promo').querySelector('div').innerHTML=m.map((x,i)=>`<button data-i="${i}" aria-label="${NAME[x.p]}">${svg(cur().w?x.p.toUpperCase():x.p)}</button>`).join('');
-  $('promo').querySelector('button').focus();return true;
+  pend=m;askPromo(m.map(x=>x.p),cur().w);return true;
 }
-function closePromo(){pend=null;$('promo').hidden=true}
-$('promo').onclick=e=>{const t=e.target.closest('button'),m=t&&pend[t.dataset.i];closePromo();if(m)go(m,true);else{sel=null;draw()}};
+// early: for a premove, while the other side thinks. The board stays in view. The order is always the one of legal().
+function askPromo(l,w,early){
+  const P=$('promo');P.hidden=false;P.classList.toggle('pm-ask',!!early);
+  P.querySelector('div').innerHTML=l.map((p,i)=>`<button data-i="${i}" aria-label="${NAME[p]}">${svg(w?p.toUpperCase():p)}</button>`).join('');
+  P.querySelector('button').focus();
+}
+function closePromo(){pend=null;$('promo').hidden=true;pre.unask()}
+$('promo').onclick=e=>{const t=e.target.closest('button');if(pre.asking)return pre.choose(t?.dataset.i,!e.detail);const m=t&&pend?.[t.dataset.i];closePromo();if(m)go(m,true);else{sel=null;draw()}};
 addEventListener('keydown',e=>{
   if(/^Arrow(Left|Right)$/.test(e.key)&&!$('play').hidden&&S.moves.length&&!/INPUT/.test(e.target.tagName)&&!e.target.closest?.('#board')){e.preventDefault();step((look??H.length-1)+(e.key==='ArrowLeft'?-1:1));return}
   if(e.key==='Escape'){closePromo();sel=null;draw()}});
@@ -3714,6 +3945,7 @@ function start(d){
   }
   if(S.mode==='net'&&!location.hash.startsWith('#join-'))connect();
   if(ONLINE&&location.hash.startsWith('#join-')){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='friends';known.then(route)}else route();
+  INTRO.ready();
 }
 // Home screen app. sw.js keeps a copy for when there is no connection, and always prefers the newest version.
 const APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,DROID=/Android/.test(navigator.userAgent);

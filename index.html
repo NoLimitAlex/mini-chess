@@ -1628,7 +1628,8 @@ function evaluate(b,w){
   return w?v:-v;
 }
 // How a bot plays: chance of a random move, search depth, how much it misjudges moves, thinking time in ms.
-const SKILL={4:[.54,1,120,700],1:[.3,1,120,700],2:[0,3,25,700],3:[0,30,0,1500]};
+// A fifth number: positions the strong player in boss/ looks at instead. The rest is then only for when boss/ can't be loaded.
+const SKILL={4:[.54,1,120,700],1:[.3,1,120,700],2:[0,3,25,700],3:[0,30,0,1500,2600]};
 // Picks a move. level is 1 to 3, or a list like the ones above. seen holds the earlier positions, so a repeat scores as a draw.
 function think(b,w,level,seen){
   const rnd=Math.random,moves=legal(b,w);if(!moves.length)return null;
@@ -2743,8 +2744,8 @@ const LADDER=[
 ['Granite',1230,0,3,25,700],
 ['Titan',1430,0,4,12,900],
 ['Reaper',1570,0,5,8,1200],
-['Mirage',1780,0,6,4,1500],
-['Oracle',2000,0,30,0,1500]
+['Mirage',1780,0,6,4,1500,1000],
+['Oracle',2000,0,30,0,1500,2600]
 ].map(([name,elo,...skill])=>({name,elo,skill}));
 const near=e=>LADDER.reduce((a,b,i)=>Math.abs(b.elo-e)<Math.abs(LADDER[a].elo-e)?i:a,0),ladder=()=>S.mode==='cpu'?LADDER[S.bot]:null;
 // ===== BOT PORTRAITS: swap the art here. One 96x96 SVG per bot. =====
@@ -4203,7 +4204,7 @@ $('again').onclick=()=>{
   if(S.mode!=='cpu'||!result())return fresh();
   // Bots always say yes, after a moment's thought.
   const o=S;re='mine';draw();
-  setTimeout(()=>{if(S!==o||re!=='mine')return;re='';if(result()&&!$('play').hidden&&!$('panel').classList.contains('rev'))S.pool?poolGame({tc:S.tc,bot:S.bot,foe:S.foe,foeElo:S.foeElo,foeIcon:S.foeIcon,side:S.side==='w'?'b':'w'}):fresh();else draw()},Math.random()*2400);
+  setTimeout(()=>{if(S!==o||re!=='mine')return;re='';if(result()&&!$('play').hidden&&!$('panel').classList.contains('rev'))S.pool?poolGame({tc:S.tc,bot:S.bot,foe:S.foe,foeElo:LADDER[S.bot].elo,foeIcon:S.foeIcon,side:S.side==='w'?'b':'w'}):fresh();else draw()},Math.random()*2400);
 };
 $('resume').onclick=()=>show('play');
 function go(m,slide,o={}){
@@ -4229,6 +4230,18 @@ const pre=premoves({board:$('board'),cells:()=>cells,view,svg:c=>svg(c),legal,no
   promote:(f,t)=>{const m=legal(cur().b,cur().w).filter(m=>m.f===f&&m.t===t&&m.p);if(m.length)sel=f,pend=m;return!!m.length}});
 pre.mount($('preopt'));
 {const b=$('introopt'),f=()=>b.setAttribute('aria-checked',INTRO.on);b.onclick=()=>{INTRO.set(!INTRO.on);f()};f()}
+// Mirage and stronger think in boss/, a separate file loaded when one of them plays. The limit is in positions and not in time, so every phone plays alike.
+let boss=null,bossJob=0,bossLate=false,bossBad=0;
+function strong(nodes,s,moves,done,fail,ms){
+  if(boss?bossLate:Date.now()-bossBad<6e4)return fail();
+  // Still loading after 4 seconds: the usual search takes this move and the file keeps loading.
+  const id=++bossJob,out=keep=>{if(id!==bossJob)return;bossJob++;clearTimeout(late);keep?bossLate=true:lost();fail()},late=setTimeout(out,ms,true),lost=()=>{if(boss!==mine)return;boss?.terminate();boss=null;bossLate=false;bossBad=Date.now()};let mine=null;
+  try{
+    boss??=new Worker('boss/cb695cf6/boss-worker.js');
+    mine=boss;boss.onmessage=({data:r})=>{if(r.error)lost();else bossLate=false;if(r.id!==id||id!==bossJob)return;clearTimeout(late);r.move?done(r.move):out()};boss.onerror=()=>{id===bossJob?out():lost()};
+    boss.postMessage({fresh:!moves.length||moves.length===1?1:0,id,start:setup(s),moves:moves.map(m=>[m.f,m.t,m.p?'.pnbrq'.indexOf(m.p):0]),nodes:Math.round(nodes*(.8+Math.random()*.4))});
+  }catch{out()}
+}
 function computer(){
   if(S.mode!=='cpu'||busy||human()||result())return;
   busy=true;draw();const id=++job,{b,w}=cur(),skill=(ladder()||picked()).skill,g=ticker(),l=legal(b,w),was=S.moves[S.moves.length-1],t0=Date.now(),
@@ -4236,13 +4249,15 @@ function computer(){
       type:MC.typeOf({moves:l.length,caps:l.filter(x=>b[x.t]!=='.').length,check:inCheck(b,w),back:!!was&&l.some(x=>x.t===was.t)&&H[H.length-2].b[was.t]!=='.'})}):null,
     args=[b,w,plan?[...(SKILL[skill]||skill).slice(0,3),plan.think]:skill,H.slice(0,-1).map(x=>key(x.b,x.w))];
   const done=m=>setTimeout(()=>{if(id!==job)return;busy=false;m?go(m,true,{bot:plan?plan.delay*(self.PACE??1):Date.now()-t0}):draw()},Math.max(0,plan?g.y.c.at+plan.delay*(self.PACE??1)-Date.now():450-(Date.now()-t0)));
-  const local=()=>setTimeout(()=>{if(id===job)done(think(...args))},60);
-  try{
+  const local=()=>setTimeout(()=>{if(id===job)done(think(...args))},60),nodes=(SKILL[skill]||skill)[4];
+  const usual=()=>{try{
     worker??=new Worker(URL.createObjectURL(new Blob([$('engine').textContent+';onmessage=e=>postMessage(think(...e.data))'],{type:'text/javascript'})));
     worker.onmessage=e=>done(e.data);
     worker.onerror=()=>{worker=null;local()};
     worker.postMessage(args);
-  }catch{worker=null;local()}
+  }catch{worker=null;local()}};
+  if(!nodes||b.length!==30)return usual();
+  strong(nodes,S.s,S.moves,([f,t,p])=>{if(id===job){const m=l.find(m=>m.f===f&&m.t===t&&(m.p?'.pnbrq'.indexOf(m.p):0)===p);m?done(m):usual()}},()=>{if(id===job)usual()},plan?Math.min(4e3,g.had()/4):4e3);
 }
 function attempt(to,slide){
   if(!ready())return false;

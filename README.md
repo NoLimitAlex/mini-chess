@@ -33,6 +33,8 @@ Signed-in players have a username that only one account can hold. They can add f
 
 The bots played 4,920 games against each other to get their ratings. Dougie is fixed at 400, which puts Coco at about 200, Milo at about 1230 and Otto at about 2000. Play online falls back on 14 computer players from 0 to 2000. The strongest ones played the fewest games, so their ratings are the roughest. None of this has been measured against people.
 
+Mirage, Oracle, Brock and Otto use a small engine of their own in `boss/`, written for this board. It looks at a fixed number of positions a move, so they play alike on every phone. It is loaded when one of them plays, and the older search takes over if that fails. The folder is named after its content, like the one in `road/`.
+
 ## How online play works
 
 Two people connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, MIT) and its free public server introduce them. Each side checks the moves it receives. Each game has one of nine time controls, from 30 seconds to 5 minutes, and the search looks for the same one first and after 2 seconds for others in its group too. The devices keep the clocks between them, without a server. After 4 to 8 seconds without anyone, more often close to 4, a computer player takes the other side.

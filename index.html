@@ -368,6 +368,20 @@ background:linear-gradient(45deg,var(--c) 17%,transparent 17.5% 82.5%,var(--c) 8
 #intro{position:fixed;inset:0;z-index:999;background:#000;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #intro canvas{display:block;width:100%;height:100%}#intro.open{background:none}
 #preopt+h2{margin-top:26px}
+/* Guests and the question for new players. Everything is under #gsheet or starts with gu-. */
+#gsheet{position:fixed;inset:0;z-index:52;display:grid;align-items:end;justify-items:center;background:#000b}#gsheet[hidden]{display:none}
+#gsheet>div{display:grid;gap:10px;width:min(100%,460px);max-height:96vh;overflow-y:auto;overscroll-behavior:contain;padding:22px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid #555;border-bottom:0;border-radius:20px 20px 0 0;background:#111;color:#fff}
+@media(min-width:701px){#gsheet{align-items:center}#gsheet>div{border-bottom:1px solid #555;border-radius:20px}}
+#gsheet h2{margin:0 0 4px;font-size:24px;line-height:1.2;overflow-wrap:anywhere}#gsheet p{margin:0 0 2px;color:#ddd;line-height:1.4;overflow-wrap:anywhere}#gsheet button{min-height:54px;font-size:17px}#gsheet h2+p{margin-top:-4px}
+#gsheet form{display:grid;gap:10px;margin-top:4px}#gsheet input{min-height:54px;font-size:19px}#gsheet small{min-height:20px;color:#bbb}
+#gsheet .gu-lv{display:flex;align-items:center;gap:14px;min-height:62px;padding:6px 16px;border-color:#444;border-radius:14px;background:#1a1a1a;text-align:left;font-size:19px}#gsheet .gu-lv:hover{border-color:#fff}
+.gu-pc{flex:none;width:42px;height:42px}.gu-pc svg{display:block;width:100%;height:100%}
+#gsheet .gu-skip{justify-self:center;min-width:120px;min-height:44px;border-color:transparent;background:none;color:#bbb;font-size:16px}
+@media(max-height:600px){#gsheet>div{gap:8px;padding-top:14px}#gsheet .gu-lv{min-height:54px}.gu-pc{width:36px;height:36px}}
+.gu-wait{opacity:.6;pointer-events:none}
+.rm-tiles .gu-pl{font-size:12px;color:#fff;line-height:1.25}
+#nedit.gu-off,#fqr.gu-off{display:none}
+#gain.gu-line{font-size:13px}
 #over{height:fit-content;min-height:max(236px,75%);max-height:100%;overflow:auto}
 @media(max-width:360px){.rm-tiles>*{column-gap:4px;padding:8px 2px}.rm-tiles i{width:20px;height:20px}.rm-tiles b{font-size:19px}}
 </style></head><body>
@@ -574,7 +588,7 @@ const INTRO=(()=>{
 <div><h2>Draws</h2><p>Stalemate, the same position three times, 50 moves each without a capture or pawn move, or too few pieces left to checkmate.</p></div>
 <div><h2>Play online</h2><p>Pairs you with whoever else is searching right now. They see your name and rating. Running out of time, resigning or leaving for another game counts as a loss.</p><p>You choose the time first. Each side has that much for the whole game, and 1 + 0.5 or 2 + 1 add half a second or a second after every move. The clocks start once both have made their first move. Whoever runs out loses, unless the other side has too little left to checkmate: then it is a draw.</p><p>If you close the page or lose your connection in any online game, you have 30 seconds to come back, and 90 seconds in total per game. After that you lose. </p><p>Until both players have made their first move you can abort: no loss, no rating change. In a game with a clock everyone has 20 seconds for that first move. Stop three Play online games early within 15 minutes and Play online is paused for a bit.</p><p>If nobody is around, Play online can match you with a computer player. Those games count too.</p></div>
 <div><h2>Friends</h2><p>Signed-in players have a username nobody else can take. Add a friend by theirs, and once they accept you can challenge each other. They need to have the game open to see it.</p></div>
-<div><h2>Rating</h2><p>You have three ratings: Bullet, Blitz and Rapid. Each starts at 500, and a game only moves the one it belongs to. Games with no clock are unrated. Play online and games with friends count when you are signed in. Against a friend, both of you have to be. The bots under Play bots never change your rating. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div>
+<div><h2>Rating</h2><p>You have three ratings: Bullet, Blitz and Rapid, and a game only moves the one it belongs to. New players say how good they are, and that sets where all three start. The first 7 rated games in each are placement games. A win or a loss there moves your rating by 50 more, but not the other player's. Games with no clock are unrated. Play online and games with friends count when you are signed in. <span id="gurule">Against a friend, both of you have to be.</span> The bots under Play bots never change your rating. Win or lose against someone at your level and it moves 10 points. Beat someone rated higher and you gain more, up to 20. Beat someone rated far lower and you gain as little as 1.</p></div>
 <div><h2>Photos</h2><p>Signed-in players can use a photo. Your phone checks it first and never sends it anywhere for that. Nothing explicit, hateful or of someone who would not want it. If the check is not sure or someone reports a photo, only friends see it until it has been looked at. You can report a photo on the player's card.</p></div>
 <div><h2>Game review</h2><p>After a game, press Game review. Every move is compared with the engine's best one, by how much it lowered your chance of winning.</p><div id="key" class="stack" style="margin-top:10px"></div></div>
 <p>Mini chess is brand new, so you may meet bots in online games. Their profiles are made up. Their ratings are real, and games against them count.</p><button class="ph-link" id="phopen" onclick="location.hash='photos'">Photo checks<i class="ph-n" hidden></i></button></div></section>
@@ -735,7 +749,7 @@ function makeRatings(o){
 const MODES=['bullet','blitz','rapid'],FIRST=500,sane=n=>Number.isInteger(n)&&n>=0&&n<=4000,el=(t,c,x='')=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};
 const group=id=>{const g=typeof id==='string'?o.tc(id)?.group:'';return MODES.includes(g)?g:''};
 const of=(a,m)=>a?.[m]??a?.elo??FIRST,all=a=>Object.fromEntries(MODES.map(m=>[m,of(a,m)])),best=a=>Math.max(...MODES.map(m=>of(a,m)));
-const own=d=>Object.fromEntries(MODES.filter(m=>Number.isInteger(d?.[m])).map(m=>[m,d[m]]));
+const own=d=>Object.fromEntries(MODES.filter(m=>Number.isInteger(d?.[m])).map(m=>[m,d[m]])),plays=d=>d?.pl?{pl:{...d.pl}}:{};
 const last=h=>{for(let i=h.length-1;i>=0;i--)if(h[i].rated&&group(h[i].tc))return group(h[i].tc);return o.fallback()};
 // Rated games from before the split are part of all three histories.
 const counts=(g,m)=>(group(g.tc)||(g.rated?m:''))===m;
@@ -748,14 +762,14 @@ async function save({cloud,uid,g,pack}){
   if(!g.rated)return void await setDoc(at,pack(g));
   return runTransaction(db,async t=>{
     const[a,b]=await Promise.all([t.get(me),t.get(at)]);if(b.exists())return b.data().elo; // it did arrive before, only the answer got lost
-    const v=of(a.data(),m)+g.gain;t.update(me,{[m]:v,rated:increment(1),last:g.id});t.set(at,pack({...g,elo:v}));return v;
+    const d=a.data(),plus=o.fit?.(d,g,m,of(d,m)),v=of(d,m)+g.gain;t.update(me,{[m]:v,rated:increment(1),last:g.id,...plus});t.set(at,pack({...g,elo:v}));return v;
   });
 }
 
 // Tiles with icon, rating and name. With pick they are buttons. A switch is the same without ratings, and can start with All.
 function tiles(root,a,{on,pick,modes=MODES}={}){
   root.className='rm-tiles';root.replaceChildren(...modes.map(m=>{
-    const e=el(pick?'button':'div'),i=el('i');i.innerHTML=o.icons[m];i.setAttribute('aria-hidden','true');e.append(i,el('b','',of(a,m)),el('small','',o.names[m]));
+    const e=el(pick?'button':'div'),i=el('i');i.innerHTML=o.icons[m];i.setAttribute('aria-hidden','true');e.append(i,el('b','',of(a,m)),el('small','',o.names[m]));const pl=o.place?.(a,m);if(pl)e.append(el('small','gu-pl',pl));
     if(pick){e.type='button';e.setAttribute('aria-pressed',m===on);e.onclick=()=>pick(m)}return e;
   }));
 }
@@ -777,7 +791,7 @@ const claimed=()=>{const s=o.game();return s.mode==='net'&&o.uid()&&s.claim?s:nu
 const who={
   add(){const s=o.game(),u=o.uid();return s.mode==='net'&&u?{u,w:s.word??=o.newId()}:{}},
   meet(d){
-    const s=o.game(),u=o.uid()&&d.signed===true&&typeof d.u==='string'&&UID.test(d.u)&&d.u!==o.uid()&&typeof d.w==='string'&&WORD.test(d.w)?d.u:'';
+    const s=o.game(),u=o.uid()&&(d.signed===true||d.gu===1)&&typeof d.u==='string'&&UID.test(d.u)&&d.u!==o.uid()&&typeof d.w==='string'&&WORD.test(d.w)?d.u:'';
     if(s.vs&&s.vs!==u)s.vs='';s.claim=u?{u,w:d.w}:null;if(u&&s.said===d.w)o.send({t:'here'});
   },
   tick(){const s=claimed();if(s&&s.moves.length>1)who.tell(s)},
@@ -831,7 +845,7 @@ function refresh(){
 function say(t){note=t;refresh()}
 function open(g,from){if(!box)build();get=g;note='';back=from||null;box.hidden=false;refresh();box.querySelector('[role=dialog]').scrollTop=0;if(!box.hidden)box.querySelector('#rcx').focus({preventScroll:true})}
 function close(){if(!box||box.hidden)return;box.hidden=true;get=null;(back?.isConnected?back:back?.id&&document.getElementById(back.id))?.focus?.({preventScroll:true});back=null}
-return{MODES,group,of,all,best,own,last,counts,mine,foe,save,tiles,choose,who,mark,record,card:{open,close,refresh,get up(){return!!box&&!box.hidden}}};
+return{MODES,group,of,all,best,own,plays,last,counts,mine,foe,save,tiles,choose,who,mark,record,card:{open,close,refresh,get up(){return!!box&&!box.hidden}}};
 }
 </script>
 <script id="badges-code">
@@ -1142,7 +1156,7 @@ async function put({img,px},say){
 async function drop(){const c=o.cloud(),u=o.uid(),w=c.writeBatch(c.db);w.delete(doc('pics',u));w.update(doc('users',u),{pt:c.deleteField(),px:c.deleteField()});await w.commit();if(o.uid()===u){delete o.me().pt;delete o.me().px;have.delete(u);o.save();o.changed()}}
 let msg='',working=false;const tell=(t,w=false)=>{msg=t;working=w;panel()};
 async function choose(f){
-  if(working||!o.uid())return;tell('Opening the photo',true);let c;
+  if(working||!o.uid()||o.guest?.())return;tell('Opening the photo',true);let c;
   try{c=await decode(f)}catch(e){return tell(e.message==='small'?'That picture is too small.':"That file can't be used. Pick a photo.")}
   const early=load().catch(()=>{}),v=await crop(c);if(!v)return tell('');
   tell('Checking the photo',true);
@@ -1157,10 +1171,10 @@ let root=null;
 function panel(){
   if(!root)return;const u=o.uid(),p=u&&o.me().pt,x=p&&look(u);
   if(!root.firstChild){root.innerHTML='<button type="button" id="phadd"></button><button type="button" id="phdel">Remove photo</button><input id="phfile" type="file" accept="image/*" hidden><small id="phmsg" role="status"></small>';
-    $('phadd').onclick=()=>$('phfile').click();$('phfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)choose(f)};
+    $('phadd').onclick=()=>o.guest?.()?o.login():$('phfile').click();$('phfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)choose(f)};
     $('phdel').onclick=async()=>{tell('Removing',true);try{await drop();tell('Photo removed.')}catch(e){console.warn(e);tell("That didn't work. Try again.")}}}
-  $('phadd').textContent=p?'Change photo':'Use a photo';$('phadd').disabled=!u||working;$('phdel').hidden=!p;$('phdel').disabled=working;$('phmsg').classList.toggle('busy',working);
-  $('phmsg').textContent=msg||(!u?'Sign in to use a photo.':x?.held?'Photo waiting for a check. Only you and your friends see it.':p?'Remove the photo to go back to an icon.':'');
+  const gu=!!o.guest?.();$('phadd').textContent=gu?'Sign in with Google':p?'Change photo':'Use a photo';$('phadd').disabled=!u||working;$('phdel').hidden=!p;$('phdel').disabled=working;$('phmsg').classList.toggle('busy',working);
+  $('phmsg').textContent=msg||(gu?'Photos need an account.':!u?'Sign in to use a photo.':x?.held?'Photo waiting for a check. Only you and your friends see it.':p?'Remove the photo to go back to an icon.':'');
 }
 function mount(e){root=e;panel()}
 
@@ -1316,6 +1330,180 @@ function makeFoes(p){
     const n=one(open(),Math.random());p.put(DECK,d.filter(i=>i!==n));return p.names[n];
   }
   return{who,deal,BIOS,PINS};
+}
+</script>
+<script id="guest-code">
+// Guests, the question for new players, and placement games.
+// A guest is a Firebase account without a sign-in (user.isAnonymous). It's made when it is needed and becomes a real account by linking
+// Google to it, so the ID and everything saved stay the same. While Firebase doesn't allow it, nothing here shows and nothing changes.
+// p: cloud(), user(), me(), game(), online (can this page sign in at all), known() the first look at who is signed in, signed(user) opens an
+// account, get/put saved values, toast, ask (the small popup), art(k) a piece, login() the sign-in button, busy() a game is on,
+// flush() waits for saves, puzzles() and badges() what the guest has, claim(name), settle(name), write(fields), joined() after signing up.
+function makeGuest(p){
+// The answers with their starting ratings. The same list is in firestore.rules, start(). An account keeps the number of its answer in lv.
+const LEVELS=[[200,'New to it','p'],[400,'I know the rules','n'],[600,'I play sometimes','b'],[900,"I'm decent",'r'],[1200,"I'm really good",'q']],SKIP=2;
+const TRIAL=7,EXTRA=50,K=20,HOUR=36e5,ANON='minichess-anon',CARRY='minichess-carry',NUDGE='minichess-nudge',WISH='minichess-wish';
+const LINE='Unrated. Challenges count once you both have an account.';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},wait=(q,ms)=>Promise.race([q,new Promise((_,no)=>setTimeout(()=>no(Error('slow')),ms))]);
+const is=()=>!!p.user()?.isAnonymous,member=()=>!!p.user()&&!is(),named=n=>/^guest[0-9]{4,5}$/i.test(n||'');
+
+// ---- Ratings ----
+// pl counts an account's rated games per mode. The first 7 are placement: a win or a loss moves the rating by 50 more. Only one's own
+// count matters, never the other player's. Accounts from before have no pl and are past it.
+const placing=(a,m)=>!!a?.pl&&a.pl[m]<TRIAL,DIR={Win:1,Loss:-1,Draw:0},BACK={Win:'Loss',Loss:'Win',Draw:'Draw'};
+const normal=(res,was,foe)=>{const d=Math.round(K*({Win:1,Draw:.5,Loss:0}[res]-1/(1+10**((foe-was)/400))));return res==='Win'?Math.max(1,d):res==='Loss'?Math.min(-1,d):d};
+const total=(n,res,more,was)=>Math.max(n+(more?DIR[res]*EXTRA:0),-Math.max(0,was))||0; // nobody new drops below 0
+function rate(g,m,was,foe){
+  const a=p.me();g.n=normal(g.res,was,foe);g.gain=a.pl?total(g.n,g.res,placing(a,m),was):g.n;g.elo=was+g.gain;if(a.pl)a.pl={...a.pl,[m]:a.pl[m]+1};
+}
+// The other player's rating after game g, and what each side has to know for it: pn, how many placement games the sender had played.
+const theirs=(g,foe,pn)=>{const d=normal(BACK[g.res],foe,g.elo-g.gain);return pn>=0?foe+total(d,BACK[g.res],true,foe):foe+d};
+const pn=(m,done)=>{const a=p.me(),n=a.pl&&m?a.pl[m]-(done?1:0):TRIAL;return p.user()&&n<TRIAL?{pn:n}:{}};
+const heard=d=>Number.isInteger(d.pn)&&d.pn>=0&&d.pn<TRIAL?d.pn:-1;
+// While saving: another device may have played too, so the account's own count decides. Gives what else has to be written.
+function fit(d,g,m,was){if(!d?.pl)return{};if(g.n!==undefined)g.gain=total(g.n,g.res,placing(d,m),was);return{['pl.'+m]:d.pl[m]+1}}
+const place=(a,m)=>placing(a,m)?`Placement ${a.pl[m]}\u00a0of\u00a0${TRIAL}`:'';
+
+// ---- One sheet for everything ----
+let box=null,shut=null;
+function sheet(fill,bye){
+  close();const back=document.activeElement;if(!box){box=el('div');box.id='gsheet';document.body.append(box)}
+  const d=el('div');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','gst');box.replaceChildren(d);box.hidden=false;
+  shut=()=>{shut=null;box.hidden=true;box.replaceChildren();back?.isConnected&&back.focus?.({preventScroll:true})};
+  box.onclick=e=>{if(e.target===box)bye()};
+  box.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')return bye();if(e.key!=='Tab')return;const l=[...d.querySelectorAll('button:not(:disabled),input')],i=l.indexOf(document.activeElement),n=i+(e.shiftKey?-1:1);if(n<0||n>=l.length){e.preventDefault();l.at(n<0?-1:0).focus()}};
+  fill(d);(d.querySelector('input')||d.querySelector('button')).focus({preventScroll:true});
+}
+function close(){shut?.()}
+let leaving=null;addEventListener('hashchange',()=>leaving?.());
+// title, lines and buttons [text, answer, main]. Resolves with the answer inside the click, so a sign-in window may still open.
+const choice=(title,lines,buttons)=>new Promise(ok=>{
+  const end=v=>{leaving=null;close();ok(v)};leaving=()=>end('');
+  sheet(d=>{const h=el('h2','',title);h.id='gst';d.append(h,...lines.map(t=>el('p','',t)));for(const[t,v,main]of buttons){const b=el('button',main?'main':'',t);b.type='button';b.onclick=()=>end(v);d.append(b)}},()=>end(''));
+});
+// The question, once per account, before its first game that counts. The answer sets all three ratings.
+const open=()=>{const a=p.me();return!!p.user()&&a.lv===0&&!!a.pl&&!Object.values(a.pl).some(Boolean)};
+const question=()=>new Promise(ok=>{
+  const end=v=>{leaving=null;close();ok(v)};leaving=()=>end(0);
+  sheet(d=>{
+    const h=el('h2','','How good are you at chess?');h.id='gst';d.append(h);
+    LEVELS.forEach(([,t,k],i)=>{const b=el('button','gu-lv');b.type='button';const a=el('span','gu-pc');a.innerHTML=p.art(k);a.setAttribute('aria-hidden','true');b.append(a,el('b','',t));b.onclick=()=>end(i+1);d.append(b)});
+    const s=el('button','gu-skip','Skip');s.type='button';s.onclick=()=>end(SKIP);d.append(s);
+  },()=>end(SKIP));
+});
+async function answer(lv){
+  const a=p.me(),elo=LEVELS[lv-1][0];
+  try{await wait(p.write({lv,elo}),5e3);if(p.me()===a){a.lv=lv;a.elo=elo;p.changed()}}catch(e){console.warn(e)} // the start stays 500 then
+}
+
+// ---- Making a guest ----
+// Firebase says no while guests are switched off. That is remembered for an hour, so it's asked once and not before every game.
+const state=()=>{const l=p.get(ANON);return l?.on?'on':l?.off&&Math.abs(Date.now()-l.off)<HOUR?'off':''};
+let wanted=false,done=null,making=null;
+const may=()=>p.online&&!!p.cloud()&&!p.user()&&state()!=='off'&&(!p.cloud().auth.currentUser||p.cloud().auth.currentUser.isAnonymous);
+function make(){return making??=run().finally(()=>{making=null})}
+async function run(){
+  await p.known();if(p.user()||!may())return!!p.user();
+  const c=p.cloud(),there=c.auth.currentUser,opened=new Promise(ok=>done=ok);wanted=true;
+  try{
+    if(there)p.signed(there);else{await wait(c.signInAnonymously(c.auth),8e3);p.put(ANON,{on:true})}
+    await wait(opened,8e3);
+  }catch(e){
+    if(/operation-not-allowed|admin-restricted|configuration-not-found/.test(e?.code))p.put(ANON,{off:Date.now()});
+    else if(/too-many-requests|quota/.test(e?.code))p.put(ANON,{off:Date.now()-HOUR+6e5}); // ten minutes
+  }finally{wanted=false;done=null}
+  return!!p.user();
+}
+// Writes the new account. commit(name,extra) tries it, taken(name) says if a name is in use. A database with older rules refuses
+// lv and pl: then it's an account the old way, without question and placement.
+const digits=n=>String(10**(n-1)+crypto.getRandomValues(new Uint32Array(1))[0]%(9*10**(n-1)));
+async function born(anon,commit,taken){
+  const fresh={lv:0,pl:{bullet:0,blitz:0,rapid:0}};let extra=fresh;
+  for(let n=0;;n++){
+    const name=anon?'Guest'+digits(n?5:4):'Player';
+    try{await commit(name,extra);return{name,...extra}}
+    catch(e){
+      if(e?.code!=='permission-denied'||n>7)throw e;
+      if(anon&&await taken(name))continue;if(extra!==fresh)throw e;extra={};
+    }
+  }
+}
+// Runs go() when everything before an online game is in place: a guest account if there's no account, and the question.
+// link: a challenge, which is unrated for guests, so they aren't asked. Without anything to do go() runs at once.
+let going=false;
+function first(go,{link=false,button}={}){
+  if(going)return;const ask=()=>open()&&!(link&&is());
+  if(p.user()?!ask():!may()&&p.cloud())return go();if(!p.online)return go();
+  going=true;button?.classList.add('gu-wait');
+  (async()=>{
+    if(!p.user())await make();button?.classList.remove('gu-wait');
+    if(ask()){const v=await question();if(!v)return false;await answer(v)}
+    return true;
+  })().catch(e=>{console.warn(e);return true}).then(ok=>{going=false;button?.classList.remove('gu-wait');if(ok)go()});
+}
+
+// ---- Signing up ----
+// Links Google to the guest. Other errors are the caller's. The ID stays, so there is nothing to move.
+async function join(provider){
+  const c=p.cloud();let r;
+  try{r=await c.linkWithPopup(c.auth.currentUser,provider)}
+  catch(e){if(/credential-already-in-use|email-already-in-use/.test(e.code))return switchTo(e,provider);throw e}
+  await c.auth.currentUser.getIdToken(true).catch(()=>{});
+  const name=p.get(WISH)||r.user.displayName||r.user.providerData?.[0]?.displayName||'';await p.joined();await rename(name);
+}
+// The sheet for the name. Closing it takes the suggestion, so nobody keeps a guest name by accident.
+const tidy=n=>{const t=String(n).split(' ')[0].normalize('NFKD').replace(/[^A-Za-z0-9_]/g,'').slice(0,12);return t.length>2&&!/^guest\d*$/i.test(t)?t:''};
+const rename=want=>new Promise(ok=>{
+  const first=tidy(want),end=()=>{leaving=null;close();ok()},late=async()=>{end();await p.settle(first||'Player');p.changed()};leaving=late;
+  sheet(d=>{
+    const h=el('h2','','Saved to your account');h.id='gst';const f=el('form'),i=el('input'),b=el('button','main','Save name'),m=el('small');m.setAttribute('role','status');
+    const l=el('label','','Your username');l.htmlFor=i.id='gname';Object.assign(i,{maxLength:16,autocomplete:'off',spellcheck:false,value:first});i.autocapitalize='off';
+    f.append(l,i,b,m);d.append(h,el('p','','Your rating, games, puzzles and badges are all there. Now pick a name.'),f);
+    f.onsubmit=async e=>{e.preventDefault();const n=i.value.trim();b.disabled=true;m.textContent='Checking...';
+      try{const x=await p.claim(n);if(x==='ok'){end();p.changed();p.toast(`Welcome, ${n}.`);return}m.textContent={taken:`${n} is taken. Try another one.`,guest:'Names like Guest1234 are for guests.',bad:'Use 3 to 16 letters, numbers or underscores.'}[x]}
+      catch(x){console.warn(x);m.textContent="That didn't save. Try again."}b.disabled=false};
+  },late);
+});
+// That Google account plays here already. Its ratings and games stay as they are, the guest's puzzles and badges are added.
+async function switchTo(e,provider){
+  const c=p.cloud(),name=p.me().name;await p.flush();
+  const a=await choice('You already have an account',[`That Google account has a Mini chess account already. It keeps its own ratings and games.`,`${name}'s puzzles and badges are added to it. ${name}'s ratings and games can't be moved and will be gone.`],[['Use my account','go',true],['Stay '+name,'']]);
+  if(a!=='go')return;if(p.busy())return p.toast('Finish this game first.');
+  const cred=c.GoogleAuthProvider.credentialFromError(e);
+  p.put(CARRY,{from:p.user()?.uid,...p.badges(),puzzles:p.puzzles()}); // stays here until it has arrived
+  try{cred?await c.signInWithCredential(c.auth,cred):await c.signInWithPopup(c.auth,provider)}catch(x){p.put(CARRY,null);throw x}
+}
+// Account id is about to open: puts the guest's badges next to its own. After it opened, landed() hands over the puzzles.
+function carry(id){
+  const l=p.get(CARRY),k='minichess-me-'+id;if(!l||l.from===id)return;const a=p.get(k)||{};
+  p.put(k,{...a,earned:[...new Set([...(Array.isArray(a.earned)?a.earned:[]),...(l.earned||[])])],flags:{...l.flags,...a.flags}});
+}
+function landed(add){const l=p.get(CARRY);if(!l||is())return;if(/^[01]+$/.test(l.puzzles||''))add(l.puzzles);p.put(CARRY,null);p.toast('Your puzzles and badges came along.')}
+
+// ---- Leaving, and one reminder ----
+async function leave(){
+  const n=p.me().name,a=await choice(`Sign out as ${n}?`,[`Nobody can sign in as ${n} again. The ratings, games, puzzles and badges will be gone for good.`],[['Save with Google','save',true],['Sign out and lose them','out'],['Cancel','']]);
+  if(a==='save')p.login();return a==='out';
+}
+// Once per browser: after the third rated win, or a new badge when a few games are played.
+function nudge(badge){
+  const h=p.me().hist;if(!is()||p.get(NUDGE)||!(h.filter(g=>g.rated&&g.res==='Win').length>2||badge&&(badge==='puzzle'||h.length>2)))return;
+  setTimeout(()=>{
+    if(!is()||p.busy()||shut||p.get(NUDGE))return;p.put(NUDGE,Date.now());
+    p.ask({key:'save',icon:p.me().icon,text:'Save your progress?',sub:'It lives in this browser and can disappear. Google sign-in keeps it.',ms:25e3,yes:()=>p.login(),no(){}});
+  },self.PACE===0?300:2500);
+}
+// Something worth keeping happened: a finished game or a puzzle badge. what: the game, or 'puzzle'.
+function worth(what,badges){
+  if(p.user())return nudge(badges&&(what==='puzzle'?what:'game'));
+  if((what==='puzzle'||what.moves.length>5)&&may())make().catch(()=>{});
+}
+// The first game of someone who is new to chess: how the picked piece moves.
+const HOW={p:'Pawns go ahead, take diagonally',n:'Knights jump in an L',b:'Bishops go diagonally',r:'Rooks go in straight lines',q:'Queens go in any direction',k:'The king goes one step'}; // one line at 320
+const hint=c=>{const a=p.me();return a.lv===1&&a.pl&&!Object.values(a.pl).some(Boolean)&&c?HOW[c.toLowerCase()]||'':''};
+
+return{LEVELS,LINE,TRIAL,is,member,named,placing,place,rate,theirs,pn,heard,fit,first,make,born,wants:()=>wanted,opened:()=>done?.(),state,join,rename,tidy,carry,landed,leave,worth,hint,open,close,
+  wish:n=>{if(n&&n!=='Player')p.put(WISH,n)},get up(){return!!shut}};
 }
 </script>
 <script id="engine">
@@ -2491,24 +2679,30 @@ const cur=()=>H[H.length-1];
 // The clock, see the script with the id clock-code. S.tc is the time control, S.clk the clock's own data, saved with the game.
 const MC=miniClock({load:k=>get(LS,k),store:(k,v)=>put(LS,k,v)});
 // Ratings per time control and the card about another player, see the script with the id ratings-code. grp(): the mode of the game shown.
-const RT=makeRatings({get chev(){return CHEV},tc:MC.tc,icons:MC.ICONS,names:MC.GROUPS,fallback:()=>MC.tc(MC.choice('online'))?.group||'blitz',when:g=>day(g.t),newId:()=>newId(),game:()=>S,uid:()=>user?.uid||'',send:o=>send(o),
+const RT=makeRatings({fit:(d,g,m,was)=>GU.fit(d,g,m,was),place:(a,m)=>GU.place(a,m),get chev(){return CHEV},tc:MC.tc,icons:MC.ICONS,names:MC.GROUPS,fallback:()=>MC.tc(MC.choice('online'))?.group||'blitz',when:g=>day(g.t),newId:()=>newId(),game:()=>S,uid:()=>user?.uid||'',send:o=>send(o),
   write:m=>cloud.updateDoc(mydoc(),{here:m}),read:async u=>(await cloud.getDocFromServer(at('users',u))).data(),known:(u,d)=>{people[u]=asPerson(d)},changed:()=>{draw();save();RT.card.refresh()}});
 const grp=()=>RT.group(S.tc),lastMode=()=>RT.last(me.hist),now1=()=>RT.of(me,grp());
 let gmode='',hmode='',fmode=''; // the mode picked for the graph, the game history and the friends list
 // After every hello from the other side: their rating in this game's mode, and games without a clock are never rated.
-function knew(d){S.foeElo=RT.foe(d,S.tc);if(!grp())S.rated=false;RT.who.meet(d)}
-const asPerson=d=>({name:String(d.name).slice(0,20),elo:d.elo,...RT.own(d),...PH.own(d),icon:icon(d.icon),og:d.og===true,badge:BG.theirs(d),seen:d.seen?.toMillis?.()||0,at:Date.now()});
+function knew(d){S.foeElo=RT.foe(d,S.tc);S.foePn=GU.heard(d);S.foeGu=d.gu===1;if(!grp()||!S.match&&(S.foeGu||GU.is()))S.rated=false;if(plain()&&!S.moves.length&&innerHeight<=600&&S.said1!==S.g){S.said1=S.g;toast(GU.LINE)}RT.who.meet(d)}
+const asPerson=d=>({name:String(d.name).slice(0,20),elo:d.elo,...RT.own(d),...RT.plays(d),...PH.own(d),icon:icon(d.icon),og:d.og===true,badge:BG.theirs(d),seen:d.seen?.toMillis?.()||0,at:Date.now()});
 const CHEV='<svg class="rc-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg>',more=n=>`<button class="rc-go" aria-label="About ${esc(n)}">${CHEV}</button>`;
 const botOf=n=>{const a=n.match(BOTLIKE),z=n.match(TWIN),b=a?BOTS.find(b=>b.name===a[1]&&b.elo===+a[2]):z&&BOTS.find(b=>b.was===z[1]);return a||z?{id:b?.id||'any',name:a?a[1]:z[1]+' bot',elo:+(a?a[2]:b.elo),line:b?.line||'',all:b?[b.full,b.was+' bot']:[n.replace(', with help','')]}:null};
 // Computer players from Find match keep their name, icon, strength and profile, see the script with the id foes-code.
 const FO=makeFoes({names:ALIAS,ladder:LADDER,modes:RT.MODES,hist:()=>me.hist,get:k=>get(LS,k),put:(k,v)=>put(LS,k,v)});
 let againK=''; // what an open card last knew about the Rematch button
+// Guests, the question for new players and placement games, see the script with the id guest-code.
+const GU=makeGuest({cloud:()=>cloud,user:()=>user,me:()=>me,game:()=>S,get online(){return ONLINE&&self===top},known:()=>known,signed:u=>signed(u),get:k=>get(LS,k),put:(k,v)=>put(LS,k,v),toast:t=>toast(t),ask:o=>ask(o),art:k=>svg(k.toUpperCase()),
+  login:()=>$('login').onclick(),busy:()=>underway(),flush:()=>Promise.race([Promise.all([saving,ab.saved()]),new Promise(ok=>setTimeout(ok,3e3))]),puzzles:()=>pz.bits(),badges:()=>({earned:Object.keys(BADGES).filter(k=>k!=='og'&&has(k)),flags:me.flags||{}}),
+  claim:n=>claim(n),settle:n=>settle(n),write:o=>cloud.updateDoc(mydoc(),o),changed:()=>{save();refresh()},joined:async()=>{acct();palsOff=false;watch();if(wantOg&&claimable())sendOg();wantOg=false;PH.panel();refresh()}});
+// Does this game count for me? Not in a challenge as a guest.
+const counts=()=>!!user&&!(GU.is()&&!S.match),plain=()=>S.mode==='net'&&!!S.foe&&!S.match&&!!grp()&&!S.rated&&!!user&&(GU.is()||!!S.foeGu);
 // Who a finished game was against, as far as it's known.
 const oldFoe=g=>{const b=!g.rated&&botOf(g.opp),n=g.opp;return b?{bot:b,name:b.name}:{name:n.replace(GUEST,''),opp:n,guest:GUEST.test(n),vs:g.vs||'',uid:g.vs||'',icon:people[g.vs]?.icon||(ALIAS.includes(n)?aliasIcon(n):''),badge:!g.vs&&FO.who(n)?.badges||''}};
 function liveFoe(){
   if(S.mode==='replay')return oldFoe({opp:S.foe,vs:S.vs,rated:S.was});
   const p=seat(S.side==='w'?'b':'w'),b=p.bot&&botOf(botName());if(b)return{bot:b,name:b.name};
-  return{name:p.name,opp:S.foe,guest:S.mode==='net'&&GUEST.test(S.foe),vs:S.mode==='net'?S.vs||'':'',icon:p.icon,badge:p.badge,mode:grp(),elo:S.foeElo,net:S.mode==='net',now:!!result()&&(S.mode==='net'||!!S.pool)&&!$('panel').classList.contains('rev')};
+  return{name:p.name,opp:S.foe,guest:S.mode==='net'&&GUEST.test(S.foe),vs:S.mode==='net'?S.vs||'':'',icon:p.icon,badge:p.badge,mode:grp(),elo:S.foeElo,pn:S.mode==='net'&&S.foePn>=0?S.foePn+(S.logged&&S.rated?1:0):-1,net:S.mode==='net',now:!!result()&&(S.mode==='net'||!!S.pool)&&!$('panel').classList.contains('rev')};
 }
 // Up to three worn badges, as keys joined by commas. mod/badges keeps them in users/<uid>.bd.
 const pins=v=>typeof v==='string'?[...new Set(v.split(','))].filter(k=>Object.hasOwn(BADGES,k)).slice(0,3).map(medal).join(''):'';
@@ -2519,7 +2713,8 @@ function aboutCard(x){
   const is=b?g=>!g.rated&&b.all.includes(g.opp.replace(', with help','')):g=>u&&g.vs?g.vs===u:(!g.vs||!u)&&(g.opp===x.opp||!!p&&g.opp===p.name)&&(g.rated||!botOf(g.opp));
   const acts=[],on=f?.ok&&p&&Date.now()-p.seen<AROUND;
   if(u&&p&&!palsOff){
-    if(!f)acts.push({text:'Add friend',main:true,run:async say=>{const ids=[u,user.uid].sort();try{await cloud.setDoc(at('friends',ids.join('_')),{ids,from:user.uid,ok:false});say('Friend request sent.')}catch(e){console.warn(e);say("That didn't work. Try again.")}}});
+    if(!f&&GU.is()){if(!GU.named(p.name))acts.push({text:'Sign in to add friends',run:()=>{RT.card.close();$('login').onclick()}})}
+    else if(!f){if(!GU.named(p.name))acts.push({text:'Add friend',main:true,run:async say=>{const ids=[u,user.uid].sort();try{await cloud.setDoc(at('friends',ids.join('_')),{ids,from:user.uid,ok:false});say('Friend request sent.')}catch(e){console.warn(e);say("That didn't work. Try again.")}}})}
     else if(!f.ok)acts.push(f.mine?{text:'Friend request sent',off:true}:{text:'Accept friend request',main:true,run:()=>{unask('f'+f.id);befriend(f)}});
     else if(!underway()&&!x.now)acts.push({text:'Challenge',main:true,run:()=>{RT.card.close();show('friends');challenge(f)}});
   }
@@ -2527,8 +2722,8 @@ function aboutCard(x){
   if(x.now)acts.push({text:$('again').textContent,main:!acts.some(a=>a.main),off:$('again').disabled,run:()=>{RT.card.close();$('again').click()}});
   if(u&&p)acts.push(...PH.acts(u));
   const w=b||u||x.guest||x.net?null:FO.who(x.opp);
-  return{name:p?.name||x.name,pic:face(b?{bot:b.id}:{icon:p?p.icon:x.icon,uid:u}),tip:PH.note(u),badge:BG.medals((p||x).badge),sub:b?`Bot, ${b.elo}`:x.guest?'Guest':f?.ok&&p?on?'online':'offline':w?'Favourite: '+MC.GROUPS[w.fav]:'',on,line:b?.line||w?.bio,
-    ...(p?{ratings:p}:w?{ratings:{...w.ratings,...(x.mode&&Number.isFinite(+x.elo)?{[x.mode]:+x.elo}:{})}}:!b&&!x.guest&&x.mode&&x.elo?{ratings:{[x.mode]:x.elo},modes:[x.mode]}:{}),head:(u?'You against them':`You against ${x.name}`)+(me.hist.length>=200?', last 200 games':''),rec:RT.record(me.hist,is),wait:wait?stuck?'Your games did not load.':'Loading your games':'',acts,open:b||underway()||re==='mine'?null:playback};
+  return{name:p?.name||x.name,pic:face(b?{bot:b.id}:{icon:p?p.icon:x.icon,uid:u}),tip:PH.note(u),badge:BG.medals((p||x).badge),sub:b?`Bot, ${b.elo}`:x.guest||p&&GU.named(p.name)?'Guest':f?.ok&&p?on?'online':'offline':w?'Favourite: '+MC.GROUPS[w.fav]:'',on,line:b?.line||w?.bio,
+    ...(p?{ratings:x.pn>=0&&p.pl?{...p,[x.mode]:x.elo,pl:{...p.pl,[x.mode]:x.pn}}:p}:w?{ratings:{...w.ratings,...(x.mode&&Number.isFinite(+x.elo)?{[x.mode]:+x.elo}:{})}}:!b&&!x.guest&&x.mode&&x.elo?{ratings:{[x.mode]:x.elo,...(x.pn>=0?{pl:{[x.mode]:x.pn}}:{})},modes:[x.mode]}:{}),head:(u?'You against them':`You against ${x.name}`)+(me.hist.length>=200?', last 200 games':''),rec:RT.record(me.hist,is),wait:wait?stuck?'Your games did not load.':'Loading your games':'',acts,open:b||underway()||re==='mine'?null:playback};
 }
 async function openCard(k,from){
   const g=k[0]==='h'?me.hist[+k.slice(1)]:null,u=k[0]==='u'?k.slice(1):g?.vs||'',get=k==='foe'?liveFoe:g?()=>oldFoe(g):()=>pal(u);if(k[0]==='h'&&!g)return;
@@ -2538,7 +2733,7 @@ async function openCard(k,from){
 document.addEventListener('click',e=>{const c=e.target.closest('[data-card]');if(c&&!e.target.closest('[data-pal]'))openCard(c.dataset.card,e.target.closest('button')||c)});
 addEventListener('hashchange',()=>RT.card.close());
 // Profile photos, see the script with the id photo-code. face() asks PH.pic() first whenever it knows the account.
-const PH=makePhoto({cloud:()=>cloud,uid:()=>user?.uid||'',me:()=>me,get people(){return people},person:(u,ms)=>person(u,ms),toast:t=>toast(t),esc:s=>esc(s),when:t=>day(t),base:self.PHOTO_CHECK||'check/',
+const PH=makePhoto({guest:()=>GU.is(),login:()=>$('login').onclick(),cloud:()=>cloud,uid:()=>user?.uid||'',me:()=>me,get people(){return people},person:(u,ms)=>person(u,ms),toast:t=>toast(t),esc:s=>esc(s),when:t=>day(t),base:self.PHOTO_CHECK||'check/',
   store:{get:k=>get(LS,k),put:(k,v)=>put(LS,k,v)},save:()=>put(LS,mekey(),me),changed:()=>{draw();drawPals();showAsk();RT.card.refresh();PH.panel()}});
 PH.mount($('phpan'));
 let G=null;
@@ -2596,14 +2791,13 @@ function log(){
   const rated=!!grp()&&able,g={id:S.id||newId(),t:Date.now(),opp:S.mode==='net'||S.pool?S.foe||'Friend':botName()+(S.helped?', with help':''),side:S.side,res,end,rated,gain:0,elo:now1(),moves:S.moves.slice(),...(isRank(S.s)?{s:S.s}:{}),...(MC.tc(S.tc)?.group?{tc:S.tc}:{}),...(S.mode==='net'&&S.vs?{vs:S.vs}:{})};
   S.gain=0;
   if(rated){owe({uid:S.uid,foe,g});if(user?.uid!==S.uid){S.owed=true;return}}
-  if(rated){rate(g,foe);S.gain=g.gain;S.foeElo=foe-g.gain}
-  const had=Object.keys(BADGES).filter(has);noted(g,had);me.hist.push(g);gained=me.part?[]:Object.keys(BADGES).filter(k=>has(k)&&!had.includes(k));if(user)record(g);ER.later(); // without all the games an old badge would look new
+  if(rated){rate(g,foe);S.gain=g.gain;S.foeElo=GU.theirs(g,foe,S.foePn)}
+  const had=Object.keys(BADGES).filter(has);noted(g,had);me.hist.push(g);gained=me.part?[]:Object.keys(BADGES).filter(k=>has(k)&&!had.includes(k));if(user)record(g);ER.later();GU.worth(g,gained.length); // without all the games an old badge would look new
   if(me.hist.length>200)me.hist.shift();
 }
 function rate(g,foe){
   const m=RT.group(g.tc),was=RT.of(me,m);if(!m){g.rated=false;g.gain=0;g.elo=me.elo;return}
-  const d=Math.round(K*({Win:1,Draw:.5,Loss:0}[g.res]-1/(1+10**((foe-was)/400))));
-  g.gain=g.res==='Win'?Math.max(1,d):g.res==='Loss'?Math.min(-1,d):d;g.elo=me[m]=was+g.gain;
+  GU.rate(g,m,was,foe);me[m]=g.elo;
 }
 // Rated games that aren't in the account yet, because the connection failed or the player wasn't signed in when the
 // game ended. They are written down here first and sent again at the next sign-in. The game's ID is its name in the database,
@@ -2619,7 +2813,7 @@ async function settleUp(){
     const there=(await cloud.getDoc(cloud.doc(cloud.db,'users',uid,'games',g.id))).exists();if(user!==u)return;
     if(there){paid(g.id);continue}
     rate(g,foe);me.hist=[...me.hist,g].sort((a,b)=>a.t-b.t).slice(-200);record(g);
-    if(S.id===g.id){S.gain=g.gain;S.foeElo=foe-g.gain;S.owed=false;if(!g.rated)S.rated=false}
+    if(S.id===g.id){S.gain=g.gain;S.foeElo=GU.theirs(g,foe,S.foePn);S.owed=false;if(!g.rated)S.rated=false}
   }
 }
 // An online game that isn't over: against someone, or a Play online game against a computer player.
@@ -2656,14 +2850,14 @@ function face(who){
 // Name, rating, badge and picture of the player, everywhere outside a game. Runs with every draw but only acts on a change.
 let shown='';
 function whoami(){
-  const k=JSON.stringify([me.name,me.pt||0,PH.pic(user?.uid).length,RT.all(me),lastMode(),gmode,MC.choice('online'),me.icon,worn(),me.set]);if(k===shown)return;shown=k;
+  const k=JSON.stringify([me.pl,me.name,me.pt||0,PH.pic(user?.uid).length,RT.all(me),lastMode(),gmode,MC.choice('online'),me.icon,worn(),me.set]);if(k===shown)return;shown=k;
   for(const e of document.querySelectorAll('.mypic'))e.innerHTML=face({icon:me.icon,uid:user?.uid});
   for(const e of document.querySelectorAll('.myname'))e.textContent=me.name;
   for(const e of document.querySelectorAll('.myelo')){
     const home=!!e.closest('#mecard'),m=home?lastMode():MC.tc(MC.choice('online')).group;e.textContent=RT.of(me,m);
     if(home){const i=document.createElement('i');i.innerHTML=MC.ICONS[m];e.classList.add('rm-one');e.prepend(i);e.title=MC.GROUPS[m]}
   }
-  RT.tiles($('elo'),RT.all(me),{on:gmode||lastMode(),pick:m=>{gmode=m;dayPick=0;whoami();$('elo').querySelector('[aria-pressed=true]').focus();gameList();chart()}});for(const e of document.querySelectorAll('.mybadge'))e.innerHTML=BG.medals(worn());
+  RT.tiles($('elo'),{...RT.all(me),pl:me.pl},{on:gmode||lastMode(),pick:m=>{gmode=m;dayPick=0;whoami();$('elo').querySelector('[aria-pressed=true]').focus();gameList();chart()}});for(const e of document.querySelectorAll('.mybadge'))e.innerHTML=BG.medals(worn());
   $('icons').innerHTML=['plain',...Object.keys(ICONS)].map(k=>`<button data-v="${k}" aria-pressed="${k===(icon(me.icon)||'plain')}" aria-label="${k==='plain'?'King':ICONS[k].name}"><span class="pic">${face({icon:k})}</span></button>`).join('');
 }
 // How a game ended, with names where that says more than a colour.
@@ -2674,7 +2868,7 @@ function awayText(){
   const n=Math.max(0,Math.ceil(S.gone.left/1e3));
   return S.gone.who==='me'?`You have ${n} seconds to reconnect`:S.gone.who==='both'?`Can't reach ${foeShort()}. ${n}`:`${foeShort()} left. ${n}`;
 }
-function firstText(){const v=ab.first();return v===null||result()?'':(human()?'Make your first move. ':'Waiting for the first move. ')+Math.max(0,Math.ceil(v))}
+function firstText(){const h=sel!==null&&look===null&&!result()&&(S.pool||S.mode==='net')?GU.hint(cur().b[sel]):'';if(h)return h;const v=ab.first();return v===null||result()?'':(human()?'Make your first move. ':'Waiting for the first move. ')+Math.max(0,Math.ceil(v))}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 function draw(){
   pre.sync();
@@ -2697,7 +2891,7 @@ function draw(){
   $('resign').disabled=!!end||S.mode==='net'&&!S.foe||!!S.ab?.ask;$('resign').lastChild.data=ab.label();ab.paint($('ofind'));
   $('again').textContent=re==='mine'?'Waiting...':re==='no'?'Declined':S.mode==='net'||S.pool||end&&S.mode!=='replay'?'Rematch':'New game';$('again').disabled=!!re||(S.match||S.pool)&&!ab.open()||!!S.pool&&!end||S.mode==='net'&&(!end||link!=='on');
   $('gain').hidden=!live||!(S.gain||S.owed||(S.mode==='net'&&S.foe||S.pool)&&!S.rated);
-  $('gain').classList.toggle('live',!end);$('gain').textContent=S.owed?'This rated game will count once you are signed in.':S.pool&&!S.rated?'Unrated game. Sign in to play for rating.':S.mode==='net'&&!S.rated&&!grp()?'Unrated game. It has no clock.':S.mode==='net'&&!S.rated?'Unrated game. Both players need to sign in for rated.':`${S.gain>0?'+':''}${S.gain} rating. You're at ${now1()} in ${MC.GROUPS[grp()]}.`;
+  $('gain').classList.toggle('live',!end);$('gain').classList.toggle('gu-line',plain());$('gain').textContent=plain()?GU.LINE:S.owed?'This rated game will count once you are signed in.':S.pool&&!S.rated?'Unrated game. Sign in to play for rating.':S.mode==='net'&&!S.rated&&!grp()?'Unrated game. It has no clock.':S.mode==='net'&&!S.rated?'Unrated game. Both players need to sign in for rated.':GU.place(me,grp())?`${S.gain>0?'+':''}${S.gain}, now ${now1()} in ${MC.GROUPS[grp()]}. ${GU.place(me,grp())}`:`${S.gain>0?'+':''}${S.gain} rating. You're at ${now1()} in ${MC.GROUPS[grp()]}.`;
   $('invite').hidden=S.mode!=='net'||!S.host||!!S.foe||!!S.match||!!S.direct;$('code').textContent=S.code||'';$('prev').disabled=!at;$('next').disabled=live;
   const took={w:'',b:''};
   S.moves.slice(0,at).forEach((m,i)=>{const b=H[i].b,c=takesEp(b,m.f,m.t)?isW(b[m.f])?'p':'P':b[m.t];if(c!=='.')took[isW(c)?'b':'w']+=svg(c)});
@@ -2720,7 +2914,7 @@ function draw(){
   if(pop){
     const won=end.endsWith(mine()+' wins'),k=$('over').children;
     k[1].textContent=end===GONE0?'Game aborted':end.startsWith('Cancelled')?'Game cancelled':end.startsWith('Draw')?'Draw':S.mode==='two'?end.split('. ')[1]:won?'You win':'You lose';
-    k[2].textContent=(end.startsWith('Draw')?end.replace(/^Draw(,| by)? ?/,'By ').replace('By not','Not').replace('By 50','50'):end===GONE0?ab.note():end.startsWith('Cancelled')?end.split('. ')[1]+'. No rating change':tale(end).split('. ')[0])+(S.gain?`. ${S.gain>0?'+':''}${S.gain} ${MC.GROUPS[grp()]} rating, now ${now1()}`:'');
+    k[2].textContent=(end.startsWith('Draw')?end.replace(/^Draw(,| by)? ?/,'By ').replace('By not','Not').replace('By 50','50'):end===GONE0?ab.note():end.startsWith('Cancelled')?end.split('. ')[1]+'. No rating change':tale(end).split('. ')[0])+(S.gain?`. ${S.gain>0?'+':''}${S.gain} ${MC.GROUPS[grp()]} rating, now ${now1()}${(t=>t&&`. ${t}`)(GU.place(me,grp()))}`:'');
     $('newb').hidden=!gained.length;$('newb').innerHTML=gained.slice(0,3).map(medal).join('')+(gained.length>1?`${gained.length} new badges`:gained.length?'New badge: '+BADGES[gained[0]][0]:'');
     {const p=S.mode==='two'?null:seat(S.side==='w'?'b':'w');$('orival').hidden=!p;if(p){$('orival').innerHTML=`<span class="pic">${face(p)}</span><b></b>${CHEV}`;$('orival').children[1].textContent=p.name;$('orival').children[1].insertAdjacentHTML('afterend',BG.medals(p.badge));$('orival').setAttribute('aria-label','About '+p.name)}}
     $('oreview').hidden=S.moves.length<2||end===GONE0;$('oagain').disabled=$('again').disabled;$('oagain').textContent=$('again').textContent;
@@ -2850,7 +3044,7 @@ pz=mountPuzzles($('puzzles'),{svg,back:()=>show('menu'),solved(){
   const now=pzBadges(),fresh=now.filter(k=>!pzHad.includes(k));pzHad=now;sendPz();ER.later();if(!fresh.length)return;
   me.earned=[...new Set([...(me.earned||[]),...fresh])];put(LS,mekey(),me);
   $('toast').innerHTML=fresh.slice(0,3).map(medal).join('')+`<span>${fresh.length>1?`${fresh.length} new badges`:`New badge: ${BADGES[fresh[0]][0]}<small>${BADGES[fresh[0]][1]}</small>`}</span>`;
-  $('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,5000);
+  $('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,5000);GU.worth('puzzle',true);
 }});
 let toastT=0,pzHad=[];
 const pzBadges=()=>Object.keys(BADGES).filter(k=>k.startsWith('pz')&&has(k));
@@ -2936,7 +3130,9 @@ const MODE={bullet:['Bullet','#8c2432'],blitz:['Blitz','#47329e'],rapid:['Rapid'
 const modeOf=g=>typeof MC==='undefined'?'':MC.tc(g.tc)?.group||'';
 const played=m=>Math.max(+me.flags?.['n'+m]||0,me.hist.filter(g=>modeOf(g)===m).length);
 // The best rating reached in a mode. The account only has a rating of its own for a mode once a rated game was played in it.
-const peak=m=>typeof RT==='undefined'?0:Math.max(+me[m]||0,...me.hist.filter(g=>g.rated&&modeOf(g)===m).map(g=>+g.elo||0));
+// For accounts with placement games nothing before the seventh counts, or a lucky start would hand out badges.
+const rungs=m=>{const l=me.hist.filter(g=>g.rated&&modeOf(g)===m),all=!me.part&&me.hist.length<190;return me.pl?l.slice(Math.max(0,all?6:6-(me.pl[m]-l.length))):l};
+const peak=m=>typeof RT==='undefined'||me.pl?.[m]<7?0:Math.max(+me[m]||0,...rungs(m).map(g=>+g.elo||0));
 // Runs once when a game is over, before it joins the history. Keeps what the last 200 games can't tell later: the badges so far,
 // the number of games per mode, and how much time was left.
 function noted(g,had){
@@ -2954,7 +3150,7 @@ hard:['Machine slayer','Beat Otto, the 2000 bot, without undo or hints.','gold',
 quick:['Speedrun','Win by checkmate in 10 moves or fewer.','silver','#12548a','win',()=>won(g=>g.end.startsWith('Checkmate')&&g.moves.length<=20)],
 streak:['On fire','Win 3 rated games in a row.','gold','#5a1a10','win',()=>{let n=0;return online().some(g=>(n=g.res==='Win'?n+1:0)>2)}],
 giant:['Giant killer','Beat someone rated about 200 above you.','gold','#4a2f86','win',()=>won(g=>g.rated&&g.gain>=15)],
-climb:['Climber','Reach a rating of 600.','silver','#1d6a72','win',()=>typeof RT!=='undefined'&&RT.best(me)>=600||online().some(g=>g.elo>=600)],
+climb:['Climber','Reach a rating of 600.','silver','#1d6a72','win',()=>me.pl?RT.MODES.some(m=>peak(m)>=600):typeof RT!=='undefined'&&RT.best(me)>=600||online().some(g=>g.elo>=600)],
 materook:['Tower power','Deliver checkmate with a rook.','bronze','#7c1628','mate',()=>any(o=>o.by?.includes('r'))],
 matequeen:['Her majesty','Deliver checkmate with a queen.','bronze','#5b2a80','mate',()=>any(o=>o.by?.includes('q'))],
 matebishop:['Sniper','Deliver checkmate with a bishop.','silver','#1c5b50','mate',()=>any(o=>o.by?.includes('b'))],
@@ -2983,7 +3179,7 @@ oops:['Oops','Stalemate someone when you were ahead by a queen or more.','bronze
 hike:['King\'s holiday','Win after walking your king all the way to the other side.','silver','#137089','fun',()=>any((o,g)=>g.res==='Win'&&o.far)],
 vegan:['Vegetarian','Win by checkmate without taking a single piece.','gold','#3f5f1c','fun',()=>any(o=>o.mate&&!o.took)]};
 for(const[m,[n,c]]of Object.entries(MODE)){
-  [700,1000,1300,1600].forEach((r,i)=>BADGES[m+r]=[`${n} ${r}`,`Reach a rating of ${r} in ${n}.`,['bronze','silver','gold','ruby'][i],c,'rate',()=>peak(m)>=r,()=>[peak(m)||500,r]]);
+  [700,1000,1300,1600].forEach((r,i)=>BADGES[m+r]=[`${n} ${r}`,`Reach a rating of ${r} in ${n}.`,['bronze','silver','gold','ruby'][i],c,'rate',()=>peak(m)>=r,()=>[peak(m)||Math.min(r-1,typeof RT==='undefined'?500:RT.of(me,m)),r]]);
   [10,50,100].forEach((r,i)=>BADGES[m+r]=[`${r} ${n} games`,`Finish ${r} ${n} games.`,['bronze','silver','gold'][i],c,'play',()=>played(m)>=r,()=>[played(m),r]]);
 }
 function pzN(){return pz?pz.count(0)[0]:0}
@@ -3096,7 +3292,7 @@ const has=id=>Object.hasOwn(BADGES,id)&&(me.earned?.includes(id)||BADGES[id][5](
 const BADGE_GROUPS=[['Early player','og'],['Wins','win'],['Checkmates','mate'],['Special moves','skill'],['Games played','play'],['Ratings','rate'],['Puzzles','pz'],['Just for fun','fun']];
 let settled=false; // the account is open, or there is none
 const BG=makeBadges({BADGES,medal:(k,off)=>medal(k,off),has,early,groups:BADGE_GROUPS.map(([t,g])=>[t,k=>BADGES[k][4]===g]),me:()=>me,uid:()=>user?.uid||'',part:()=>!!user&&!!me.part,listed:k=>k!=='og'||claimable(),save:()=>put(LS,mekey(),me),changed:()=>{save();draw();if(!$('club').hidden)club()},
-  more:{chaos:()=>ER.only(()=>[new Set(me.hist.filter(g=>g.res==='Win'&&g.s&&fair(g)).map(g=>g.s)).size,10])},tests:Object.fromEntries([['climb',()=>online().some(g=>g.elo>=600)],...Object.keys(MODE).flatMap(m=>[...[700,1000,1300,1600].map(n=>[m+n,()=>me.hist.some(g=>g.rated&&modeOf(g)===m&&g.elo>=n)]),...[10,50,100].map(n=>[m+n,()=>me.hist.filter(g=>modeOf(g)===m).length>=n])])]),
+  more:{chaos:()=>ER.only(()=>[new Set(me.hist.filter(g=>g.res==='Win'&&g.s&&fair(g)).map(g=>g.s)).size,10])},tests:Object.fromEntries([['climb',()=>(me.pl?RT.MODES.flatMap(rungs):online()).some(g=>g.elo>=600)],...Object.keys(MODE).flatMap(m=>[...[700,1000,1300,1600].map(n=>[m+n,()=>rungs(m).some(g=>g.elo>=n)]),...[10,50,100].map(n=>[m+n,()=>me.hist.filter(g=>modeOf(g)===m).length>=n])])]),
   before:'og first easy medium hard quick streak giant climb passing crown horse revolt queenless chaos ten fifty brill sharp pzfirst pzeasy pzmedium pzhard pzexpert pzbrutal pzall pzclean'.split(' '),
   ready:()=>settled,busy:()=>['play','puzzles'].some(v=>!$(v).hidden)||!$('ask').hidden,
   write:bd=>cloud.updateDoc(mydoc(),{bd}),load:()=>{if(!user||!me.part)return'';if(!filling&&!stuck)fill();return stuck?'Your games did not load.':'Loading your games'},again:ask=>ask?stuck:(stuck=false),go:()=>show('badges')});
@@ -3117,10 +3313,13 @@ let note='';
 const say=t=>{note=t;acct()};
 function acct(){
   if(!$('club').hidden)club();
-  $('acct').hidden=self!==top||!!user&&!note;$('login').hidden=!!user;$('bye').hidden=!user;$('unrated').style.display=user?'none':'grid';
-  $('login').disabled=$('login2').disabled=!cloud;
-  $('acctmsg').textContent=note||'Sign in to play rated games and keep your rating on every device.';
-  $('bye').firstChild.textContent=user?`Signed in as ${user.email||'you'}. Your rating and games are saved to your account.`:'';
+  const gu=GU.is(),on=gu||GU.state()==='on';
+  $('acct').hidden=self!==top||GU.member()&&!note;$('login').hidden=GU.member();$('bye').hidden=!user;$('unrated').style.display=GU.member()?'none':'grid';
+  $('login').disabled=$('login2').disabled=!cloud;$('login').textContent=gu?'Save your progress':'Sign in with Google';$('nedit').classList.toggle('gu-off',gu);$('fqr').classList.toggle('gu-off',gu);if(gu){fold('nedit','nform',false);fold('fqr','qrbox',false)}
+  $('acctmsg').textContent=note||(gu?`You play as a guest. ${me.name} lives in this browser and can disappear when its data is cleared, in Safari also after a week without a visit. Google sign-in keeps everything and lets you pick a name.`:on?'Sign in to keep your rating and games on every device.':'Sign in to play rated games and keep your rating on every device.');
+  $('unrated').lastElementChild.textContent=gu?'Adding friends needs an account. Challenge links work without one.':on?'Sign in to add friends and keep your rating.':'Sign in for rated games. You can still play without it, just unrated.';
+  $('gurule').textContent=on?'Guests have ratings too, but a challenge with a guest is unrated.':'Against a friend, both of you have to be.';fnote();
+  $('bye').firstChild.textContent=gu?`Playing as ${me.name}, a guest.`:user?`Signed in as ${user.email||'you'}. Your rating and games are saved to your account.`:'';
 }
 async function accounts(){
   if(!ONLINE)return;
@@ -3149,13 +3348,13 @@ let wantOg=false; // pressed Claim while signed out
 function club(){
   const mine=has('og'),on=BG.wears('og'),b=$('claim');$('ogpic').innerHTML=medal('og');
   b.disabled=mine?on:!claimable()||!cloud;b.textContent=mine?on?'Wearing it':'Wear it next to your name':claimable()?'Claim OG badge':'Claiming has ended';
-  $('ogmsg').textContent=mine?on?'Claimed, and next to your name.':"Claimed. It's yours.":!claimable()?'':!ONLINE?"Free, on the game's own website.":user?'Free':'Free. You sign in first.';
+  $('ogmsg').textContent=mine?on?'Claimed, and next to your name.':"Claimed. It's yours.":!claimable()?'':!ONLINE?"Free, on the game's own website.":GU.member()?'Free':'Free. You sign in first.';
 }
 $('claim').onclick=async()=>{
   if(has('og')){if(BG.put('og'))club();return}
   if(!claimable())return;
-  if(user){sendOg();draw();club();return}
-  wantOg=true;await $('login').onclick();if(!cloud.auth.currentUser)wantOg=false;
+  if(GU.member()){sendOg();draw();club();return}
+  wantOg=true;await $('login').onclick();if(!cloud.auth.currentUser||GU.is())wantOg=false;
 };
 const look2=()=>({board:me.board,set:me.set});
 // Loads the player's account, or creates it and brings this browser's bot games along.
@@ -3165,33 +3364,34 @@ async function signed(u){
   if(id===(user?.uid||'')){note='';acct();return}
   note='';
   if(!u){user=null;ER.left();PH.signed();watch();openPz('');me=guestMe();refresh();return}
-  say('Signing you in...');const wore=user?[]:BG.list();let want='',theirs='',strikes=[],og=false,cloudPz='';const guest=me.icon,was=me;
+  const anon=!!u.isAnonymous,nobody=()=>{user=null;ER.left();PH.signed();watch();openPz('');me=guestMe();refresh()};if(!anon)say('Signing you in...');const wore=user?[]:BG.list();let want='',theirs='',strikes=[],og=false,cloudPz='';const guest=me.icon,was=me;
   try{
     const{doc,collection,getDoc,writeBatch,db}=cloud,ref=doc(db,'users',u.uid),games=collection(ref,'games');
     const s=await getDoc(ref);if(gone())return;
     if(s.exists()){theirs=s.data().icon;strikes=s.data().ab;og=s.data().og===true;cloudPz=s.data().pz||'';
-      const h=await savedGames(u.uid,FEW);if(gone())return;ER.take(id);
-      me={name:s.data().name,elo:s.data().elo,...RT.own(s.data()),...PH.own(s.data()),...h,...look2()};
+      const h=await savedGames(u.uid,FEW);if(gone())return;ER.take(id);GU.carry(id);
+      me={name:s.data().name,elo:s.data().elo,lv:s.data().lv,...RT.own(s.data()),...RT.plays(s.data()),...PH.own(s.data()),...h,...look2()};
+    }else if(anon&&!GU.wants()){going=null;nobody();return; // a visitor who began to be a guest once. That goes on when it's needed
     }else{
-      const name='Player';want=me.name!=='Player'?me.name:(u.displayName||'Player').split(' ')[0];
-      const hist=me.hist.map(({id,due,...g})=>({...g,rated:false,gain:0,elo:FIRST})),w=writeBatch(db);
-      w.set(ref,{name,elo:FIRST,rated:0});for(const g of hist)w.set(doc(games),packG(g));
-      await w.commit();ER.take(id,true);
+      // Older bot games come along unrated. A guest keeps the name for signing up.
+      const hist=me.hist.map(({id,due,...g})=>({...g,rated:false,gain:0,elo:FIRST}));if(anon)GU.wish(me.name);GU.carry(id);
+      const{name,...start}=await GU.born(anon,(name,x)=>{const w=writeBatch(db);w.set(ref,{name,elo:FIRST,rated:0,...x});for(const g of hist)w.set(doc(games),packG(g));if(anon)w.set(at('tags',name.toLowerCase()),{uid:id});return w.commit()},async n=>(await getDoc(at('tags',n.toLowerCase()))).exists());
+      want=anon?name:me.name!=='Player'&&!user?me.name:(u.displayName||'Player').split(' ')[0];ER.take(id,true);
       // The account is made, so the games belong to it now, even if someone else signs in this very moment.
       if(gone()){put(LS,'minichess-me',{...get(LS,'minichess-me'),name:'Player',hist:[]});return}
-      me={name,elo:FIRST,hist,upTo:Math.max(0,...hist.map(g=>g.t)),full:Date.now(),...look2()};put(LS,'minichess-me',{...me,name:'Player',hist:[]});
+      me={name,elo:FIRST,...start,hist,upTo:Math.max(0,...hist.map(g=>g.t)),full:Date.now(),...look2()};put(LS,'minichess-me',{...me,name:'Player',hist:[]});
     }
     user=u;note='';ab.merge(id,strikes);PH.signed();Object.assign(me,local());ER.signed(id,s.data()?.got);
     // The account's icon wins, unless this browser has a newer choice that never got through. New accounts keep the guest's.
     if(want&&!me.icon)me.icon=icon(guest);if(!me.iconDue&&isIcon(theirs))me.icon=theirs;
-    openPz(id,cloudPz);BG.signed(s.data()?.bd,want?wore:[]);await settle(want||me.name);if(gone())return;await settleUp().catch(e=>console.warn(e));if(gone())return;watch();if(me.icon&&me.icon!==theirs)sendIcon();
-    if(og){me.og=true;me.ogDue=false}else if(me.ogDue||early()||wantOg&&claimable())sendOg();wantOg=false;offerAdd();ER.later();
-  }catch(e){console.warn(e);if(gone())return;going=null;const far=!!user||me!==was;user=null;ER.left();openPz('');if(far)me=guestMe();say("Signed in, but your account couldn't be loaded. Playing unrated for now.");return}
-  refresh();
+    openPz(id,cloudPz);BG.signed(s.data()?.bd,want?wore:[]);GU.landed(t=>{pz.add(t);sendPz()});if(!anon)await settle(want||(me.pl&&GU.named(me.name)?GU.tidy(u.displayName)||'Player':me.name));if(gone())return;await settleUp().catch(e=>console.warn(e));if(gone())return;watch();if(me.icon&&me.icon!==theirs)sendIcon();
+    if(og){me.og=true;me.ogDue=false}else if(!anon&&(me.ogDue||early()||wantOg&&claimable()))sendOg();wantOg=false;offerAdd();ER.later();
+  }catch(e){console.warn(e);if(gone())return;going=null;const far=!!user||me!==was;user=null;ER.left();openPz('');if(far)me=guestMe();say(anon?GU.wants()?'':"Your guest progress couldn't be loaded. Playing unrated for now.":"Signed in, but your account couldn't be loaded. Playing unrated for now.");GU.opened();return}
+  refresh();GU.opened();
 }
 function refresh(){acct();BG.refresh();drawQr();draw();if(!$('profile').hidden)profile()}
 // The database rules allow a fixed list of fields, so the back rank travels as the first entry of the move list.
-function packG({s,id,due,...g}){return s?{...g,moves:[{s},...g.moves]}:g}
+function packG({s,id,due,n,...g}){return s?{...g,moves:[{s},...g.moves]}:g}
 function unpackG(g){const[a,...moves]=g.moves||[];return isRank(a?.s)?{...g,moves,s:a.s}:g}
 let saving=Promise.resolve();
 // Rated games go one after the other, each on top of the last.
@@ -3235,7 +3435,7 @@ $('gretry').onclick=()=>{fill();profile()};
 const TAG=/^[A-Za-z0-9_]{3,16}$/,at=(...p)=>cloud.doc(cloud.db,...p);
 let palsOff=false; // the database doesn't have the rules for names and friends yet
 async function claim(n){
-  if(!TAG.test(n)||n.toLowerCase()==='player')return'bad';
+  if(!TAG.test(n)||n.toLowerCase()==='player')return'bad';if(GU.named(n))return'guest';
   if(ALIAS.some(x=>x.toLowerCase()===n.toLowerCase()))return'taken';
   const low=n.toLowerCase(),old=me.name.toLowerCase(),t=(await cloud.getDoc(at('tags',low))).data();
   if(t&&t.uid!==user.uid)return'taken';
@@ -3250,29 +3450,29 @@ async function claim(n){
 // After signing in: keep the name if it's ours, claim it if it's free, or add a number if someone else has it.
 async function settle(want){
   try{
-    const n=want.normalize('NFKD').replace(/[^A-Za-z0-9_]/g,'').slice(0,12)||'Player';
+    const n=want.normalize('NFKD').replace(/[^A-Za-z0-9_]/g,'').slice(0,12).replace(/^guest\d*$/i,'')||'Player';
     if(TAG.test(want)&&(await cloud.getDoc(at('tags',want.toLowerCase()))).data()?.uid===user.uid&&want===me.name)return;
     for(const x of[TAG.test(want)?want:n,n+(1000+Math.random()*9000|0),n+(1000+Math.random()*9000|0)])
       if(await claim(x)==='ok'){if(x!==want)$('nmsg').textContent=`Your username is ${x} for now. ${want==='Player'?'':'The one you had was taken or had characters that aren\'t allowed. '}Pick any free one here.`;return}
   }catch(e){console.warn(e);if(e.code==='permission-denied')palsOff=true}
 }
 $('nform').onsubmit=async e=>{
-  e.preventDefault();const n=$('name').value.trim(),m=$('nmsg'),shut=()=>{fold('nedit','nform',false);$('nedit').focus()};if(!user||n===me.name){m.textContent='';shut();return}
+  e.preventDefault();const n=$('name').value.trim(),m=$('nmsg'),shut=()=>{fold('nedit','nform',false);$('nedit').focus()};if(!GU.member()||n===me.name){m.textContent='';shut();return}
   $('nsave').disabled=true;m.textContent='Checking...';
-  try{const x=await claim(n);m.textContent={ok:`${n} is yours. Nobody else can use it.`,taken:`${n} is taken. Try another one.`,bad:'Use 3 to 16 letters, numbers or underscores.'}[x];if(x==='ok'){draw();shut()}}
+  try{const x=await claim(n);m.textContent={ok:`${n} is yours. Nobody else can use it.`,taken:`${n} is taken. Try another one.`,guest:'Names like Guest1234 are for guests.',bad:'Use 3 to 16 letters, numbers or underscores.'}[x];if(x==='ok'){draw();shut()}}
   catch(e){console.warn(e);m.textContent=palsOff?"Usernames aren't switched on yet.":"That didn't save. Someone may have just taken it, so try again."}
   $('nsave').disabled=false;
 };
 $('login').onclick=$('login2').onclick=async()=>{
   const p=new cloud.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-  try{await cloud.signInWithPopup(cloud.auth,p)}
+  try{await(GU.is()?GU.join(p):cloud.signInWithPopup(cloud.auth,p))}
   catch(e){
-    if(/popup-closed|cancelled-popup/.test(e.code))return;console.warn(e);
+    if(/popup-closed|cancelled-popup|user-cancelled/.test(e.code))return;console.warn(e);
     say(e.code==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups and try again.':e.code==='auth/unauthorized-domain'?"This website isn't on the project's authorized domains list yet.":/configuration-not-found|operation-not-allowed/.test(e.code)?"Google sign-in isn't switched on for this project yet.":"Sign-in didn't work. Try again.");
     location.hash='profile';
   }
 };
-$('logout').onclick=async()=>{forfeit();await Promise.race([Promise.all([saving,ab.saved()]),new Promise(ok=>setTimeout(ok,3000))]);await Promise.race([goodbye(),new Promise(ok=>setTimeout(ok,1500))]);pass='';cloud.signOut(cloud.auth)};
+$('logout').onclick=async()=>{if(GU.is()&&!await GU.leave())return;forfeit();await Promise.race([Promise.all([saving,ab.saved()]),new Promise(ok=>setTimeout(ok,3000))]);await Promise.race([goodbye(),new Promise(ok=>setTimeout(ok,1500))]);pass='';cloud.signOut(cloud.auth)};
 // Resolves once we know whether someone is signed in, or after 5 seconds.
 let known;
 
@@ -3366,13 +3566,13 @@ $('offline').hidden=ONLINE;if(!ONLINE)$('online').style.display='none';
 let peer=null,conn=null,link='wait',netJob=0,redial=null;
 const ID='minichess5x6-',GID=get(SS,'minichess-id')||Math.random().toString(36).slice(2);put(SS,'minichess-id',GID);
 const lib=()=>self.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
-const foeName=d=>String(d.name||'Friend').slice(0,20)+(d.signed?'':' (guest)');
+const foeName=d=>String(d.name||'Friend').slice(0,20)+(d.signed||d.gu===1?'':' (guest)');
 const send=o=>{try{if(conn?.open)conn.send(o)}catch{}};
 // Both players have a fixed address during a game, so each can check whether the other is still there.
 const address=host=>ID+S.code+(host?'':'G');
 const setLink=l=>{link=l;if(l!=='on'&&S.mode==='net')ticker()?.drop();draw()};
 function leave(){re='';unask('re');netJob++;const p=peer;peer=conn=null;p?.destroy()}
-const pack=()=>({v:3,ab:1,tc:S.tc,clk:ticker()?.snap(),late:!!S.late,signed:!!user,rated:!!S.rated,g:S.g,s:S.s,moves:S.moves,over:S.over,name:me.name,...RT.mine(me,S.tc,S.logged?S.gain||0:0),...RT.who.add(),badge:BG.list()[0]||'',bd:BG.list(),icon:icon(me.icon)});
+const pack=()=>({v:3,ab:1,tc:S.tc,clk:ticker()?.snap(),late:!!S.late,signed:counts(),...(GU.is()?{gu:1}:{}),...GU.pn(grp(),S.logged&&S.rated),rated:!!S.rated,g:S.g,s:S.s,moves:S.moves,over:S.over,name:me.name,...RT.mine(me,S.tc,S.logged?S.gain||0:0),...RT.who.add(),badge:BG.list()[0]||'',bd:BG.list(),icon:icon(me.icon)});
 async function connect(){
   leave();const id=netJob;setLink(S.host?'wait':'find');
   await known;if(id!==netJob)return;
@@ -3400,7 +3600,7 @@ async function connect(){
     if(d?.t==='hi'){
       if(S.guest&&S.guest!==d.id){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
       S.guest=String(d.id);if(conn!==c){const o=conn;conn=c;o?.close()}
-      S.foe=foeName(d);S.foeBadge=BG.heard(d);S.foeIcon=icon(d.icon);if(d.g===0||!S.moves.length&&!d.moves?.length)S.rated=!!user&&!!d.signed;S.foeIn=!!d.signed;S.v2=d.v>1;S.id??=newId();if(!(d.v>2)){S.tc='';S.clk=null}knew(d);met(d);link='on';
+      S.foe=foeName(d);S.foeBadge=BG.heard(d);S.foeIcon=icon(d.icon);if(d.g===0||!S.moves.length&&!d.moves?.length)S.rated=counts()&&!!d.signed;S.foeIn=!!d.signed;S.v2=d.v>1;S.id??=newId();if(!(d.v>2)){S.tc='';S.clk=null}knew(d);met(d);link='on';
       send({t:'state',side:S.side==='w'?'b':'w',...pack()});draw();return;
     }
     if(conn===c)hear(d);
@@ -3437,7 +3637,7 @@ function hear(d){
   else if(d.t==='state'&&!S.host&&!(d.v>1)){const c=conn;conn=null;c?.close();S.older=true;S.gone=null;setLink('older');setTimeout(()=>link==='older'&&redial?.(),6e3)}
   else if(d.t==='state'&&!S.host){
     if(d.g!==S.g){re='';unask('re');Object.assign(S,{g:d.g,s:isRank(d.s)?d.s:'',moves:[],over:'',logged:false,gain:0,tc:MC.tc(d.tc)?d.tc:d.tc?'none':'',...anew()});if(d.tc&&!MC.tc(d.tc))send({t:'notc'});S.side=d.side==='w'?'w':'b';S.flip=S.side==='b'}
-    S.foe=foeName(d);S.foeBadge=BG.heard(d);S.foeIcon=icon(d.icon);S.rated=!!d.rated&&!!user;S.v2=d.v>1;S.id??=newId();sel=null;const n=S.moves.length;knew(d);met(d);link='on';draw();
+    S.foe=foeName(d);S.foeBadge=BG.heard(d);S.foeIcon=icon(d.icon);S.rated=!!d.rated&&counts();S.v2=d.v>1;S.id??=newId();sel=null;const n=S.moves.length;knew(d);met(d);link='on';draw();
     if(S.moves.length>n)send({t:'ok'});
   }
   else if(d.t==='move'&&d.g===S.g&&d.n===S.moves.length&&!human()&&!result()){
@@ -3454,11 +3654,11 @@ function hear(d){
   else if(d.t==='no'&&re==='mine'){re='no';draw()}
 }
 // Either player asks and the other has to agree. The host then deals the new game.
-function wantRematch(){re='mine';unask('re');send({t:'again',signed:!!user});draw()}
-function agree(){if(S.host)rematch();else send({t:'yes',signed:!!user})}
+function wantRematch(){re='mine';unask('re');send({t:'again',signed:counts()});draw()}
+function agree(){if(S.host)rematch();else send({t:'yes',signed:counts()})}
 function rematch(){
   re='';unask('re');
-  Object.assign(S,{g:S.g+1,tc:MC.tc(S.tc)?S.tc:'',s:shuffle(S.s),rated:!!user&&!!S.foeIn&&!!grp(),moves:[],over:'',logged:false,gain:0,...anew(),side:S.side==='w'?'b':'w'});S.flip=S.side==='b';
+  Object.assign(S,{g:S.g+1,tc:MC.tc(S.tc)?S.tc:'',s:shuffle(S.s),rated:counts()&&!!S.foeIn&&!!grp(),moves:[],over:'',logged:false,gain:0,...anew(),side:S.side==='w'?'b':'w'});S.flip=S.side==='b';
   sel=null;closePromo();build();ticker()?.start();send({t:'state',side:S.side==='w'?'b':'w',...pack()});draw();
 }
 function netGame(o){
@@ -3480,7 +3680,7 @@ const BEAT=24e4,AROUND=54e4;
 const oops=e=>{console.warn(e);if(e.code==='permission-denied')palsOff=true;drawPals()};
 function watch(){
   for(const f of ears)f();ears=[];pals=[];told.clear();endDare();for(const k of[...asks.keys()])if(k!=='re')unask(k);drawPals();
-  if(!user||palsOff)return;
+  if(!GU.member()||palsOff)return;
   const{collection,query,where,onSnapshot,db}=cloud,my=user.uid;
   ears.push(onSnapshot(query(collection(db,'friends'),where('ids','array-contains',my)),s=>{
     pals=s.docs.map(d=>{const x=d.data();return{id:d.id,uid:x.ids.find(i=>i!==my),ok:x.ok,mine:x.from===my}});freshPals();
@@ -3503,12 +3703,12 @@ function watch(){
 let pass='',later=0; // the player's own sign-in token, kept at hand because a closing page can't wait for one. Never shown or stored.
 const beatOf=()=>{const l=get(LS,'minichess-beat');return l?.uid===user?.uid?l:{}};
 function beat(){
-  if(!user||palsOff||document.hidden)return;const u=user;u.getIdToken().then(t=>{if(user===u)pass=t},()=>{});
+  if(!GU.member()||palsOff||document.hidden)return;const u=user;u.getIdToken().then(t=>{if(user===u)pass=t},()=>{});
   const l=beatOf(),gap=Date.now()-(+l.t||0);if(gap>=0&&gap<BEAT||Math.abs(Date.now()-(+l.left||0))<2500)return; // the goodbye has to land first
   put(LS,'minichess-beat',{...l,uid:u.uid,t:Date.now()});cloud.updateDoc(mydoc(),{seen:cloud.serverTimestamp()}).catch(()=>{});
 }
 function goodbye(){
-  clearTimeout(later);if(!user||palsOff||!pass||underway())return;
+  clearTimeout(later);if(!GU.member()||palsOff||!pass||underway())return;
   const l=beatOf(),wait=6e4-(Date.now()-(+l.left||0));if(!l.t)return;
   if(wait>0&&wait<=6e4){later=setTimeout(()=>{if(document.hidden)goodbye()},wait);return}
   put(LS,'minichess-beat',{uid:user.uid,t:0,left:Date.now()});
@@ -3524,7 +3724,7 @@ async function person(uid,max=6e4){
   return people[uid]=d?asPerson(d):p||{name:'Someone',elo:FIRST,seen:0,at:0};
 }
 async function freshPals(){
-  drawPals();if(!user||palsOff)return;const my=user.uid;
+  drawPals();if(!GU.member()||palsOff)return;const my=user.uid;
   await Promise.all(pals.map(p=>person(p.uid,2e4)));if(user?.uid!==my)return;drawPals();
   for(const k of[...asks.keys()])if(k[0]==='f'&&!pals.some(p=>'f'+p.id===k&&!p.ok))unask(k);
   for(const p of pals)if(!p.ok&&!p.mine&&!told.has(p.id)){told.add(p.id);ask({key:'f'+p.id,text:`${people[p.uid].name} wants to be friends`,icon:people[p.uid].icon,uid:p.uid,sub:`${MC.GROUPS[lastMode()]} rating ${RT.of(people[p.uid],lastMode())}`,ms:2e4,yes:()=>befriend(p),no:()=>unfriend(p)})}
@@ -3537,9 +3737,9 @@ function drawPals(){
   const about=p=>{const x=people[p.uid]||{name:'...',elo:'',seen:0},on=Date.now()-x.seen<AROUND;return{...p,...x,elo:x.elo===''?'':RT.of(x,fm),on}},all=pals.map(about);
   const wait=all.filter(p=>!p.ok).sort((a,b)=>a.mine-b.mine),ok=all.filter(p=>p.ok),asking=wait.filter(p=>!p.mine).length,n=$('dockn');
   n.hidden=!asking;n.textContent=asking>9?'9+':asking;$('tofriends').setAttribute('aria-label','Friends'+(asking?`, ${many(asking,'request')} waiting`:''));
-  $('pfriends').querySelector('small').textContent=user&&!palsOff?asking?`${many(asking,'request')} waiting`:ok.length?many(ok.length,'friend'):'Add someone':'Add people and challenge them';
-  $('finvite').querySelector('small').textContent=user?'Share a link that adds you':'Share the game';
-  document.querySelector('.addpal').hidden=$('mypals').hidden=!user;$('fwait').hidden=!wait.length;$('fcount').textContent=ok.length||'';$('fboard').hidden=!ok.length;$('fboard').setAttribute('aria-pressed',board);
+  $('pfriends').querySelector('small').textContent=GU.member()&&!palsOff?asking?`${many(asking,'request')} waiting`:ok.length?many(ok.length,'friend'):'Add someone':'Add people and challenge them';
+  $('finvite').querySelector('small').textContent=GU.member()?'Share a link that adds you':'Share the game';
+  document.querySelector('.addpal').hidden=$('mypals').hidden=!GU.member();$('fwait').hidden=!wait.length;$('fcount').textContent=ok.length||'';$('fboard').hidden=!ok.length;$('fboard').setAttribute('aria-pressed',board);
   const btn=(p,a,t,c='',al='')=>`<button data-pal="${esc(p.id)}" data-a="${a}" class="${c}"${al?` aria-label="${al} ${esc(p.name)}"`:''}>${t}</button>`;
   const row=(p,sub,end,o={})=>`<div class="pal ${o.c||''}">${o.first||''}${p.uid?`<button class="pic" data-card="u${esc(p.uid)}" aria-label="About ${esc(p.name)}">${face({icon:p.icon,uid:p.uid||p.me&&user?.uid})}</button>`:`<span class="pic">${face({icon:p.icon,uid:p.uid||p.me&&user?.uid})}</span>`}<div${p.uid?` data-card="u${esc(p.uid)}"`:''}><span class="who"><b>${esc(p.name)}</b>${BG.medals(p.badge)}${p.uid?`<i class="rc-go">${CHEV}</i>`:''}</span><small>${sub}</small></div>${end}</div>`;
   const state=p=>`<span class="${p.on?'on':''}">${p.on?'online':'offline'}</span>`;
@@ -3561,7 +3761,7 @@ document.addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape'&&menuFor){menuFor=sure='';drawPals()}});
 // Looks a player up by their exact username and sends a request, or accepts theirs.
 async function addPal(n){
-  const low=n.toLowerCase();if(!n||!user)return false;
+  const low=n.toLowerCase();if(!n||!GU.member())return false;
   if(!TAG.test(n)){palSay('Usernames are 3 to 16 letters, numbers or underscores.');return false}
   try{
     const uid=(await cloud.getDoc(at('tags',low))).data()?.uid,p=pals.find(p=>p.uid===uid);
@@ -3581,12 +3781,12 @@ document.querySelector('.addpal').onsubmit=async e=>{e.preventDefault();const i=
 // Add-me links look like #add=Name. The name comes from outside, so it must pass TAG and is only ever shown as text.
 // It waits in sessionStorage, which is how it survives signing in or a reload.
 const SITE='https://nolimitalex.github.io/mini-chess/',home=()=>ONLINE?location.origin+location.pathname:SITE;
-const addLink=()=>home()+(user&&!palsOff&&TAG.test(me.name)?'#add='+me.name:'');
+const addLink=()=>home()+(GU.member()&&!palsOff&&TAG.test(me.name)?'#add='+me.name:'');
 function dropAdd(){try{sessionStorage.removeItem('minichess-add')}catch{}$('addask').hidden=true;unask('add')}
 function offerAdd(){
   if(underway())return;
-  const n=get(SS,'minichess-add'),ok=typeof n==='string'&&TAG.test(n);$('addask').hidden=!ok||!!user;if(!ok)return;
-  if(!user){$('addask').textContent=`Sign in to add ${n} as a friend.`;return}
+  const n=get(SS,'minichess-add'),ok=typeof n==='string'&&TAG.test(n);$('addask').hidden=!ok||GU.member();if(!ok)return;
+  if(!GU.member()){$('addask').textContent=`Sign in to add ${n} as a friend.`;return}
   if(palsOff){dropAdd();return palSay("Friends aren't switched on yet.")}
   ask({key:'add',text:`Add ${n} as a friend?`,sub:'This sends them a friend request.',no:dropAdd,yes:()=>{dropAdd();show('friends');addPal(n)}});
 }
@@ -3666,7 +3866,7 @@ async function seek(){
     setTimeout(()=>{if(S.mode==='net'&&S.match&&S.code===code&&!S.foe)seek()},14000);
   }});
 }
-$('ofind').onclick=()=>engaged(true)?0:ONLINE?seek():show('friends');$('fstop').onclick=endSeek;$('back2').onclick=backIn;
+$('ofind').onclick=()=>engaged(true)?0:ONLINE?ab.open()?GU.first(seek,{button:$('ofind')}):seek():show('friends');$('fstop').onclick=endSeek;$('back2').onclick=backIn;
 // Leaving. Whoever closes the page, crashes or loses the connection has 30 seconds to come back, and 90 in total per game.
 // There is no judge, so the one who stayed may only claim the win after a fresh check: a second line to the connection service has
 // to open, reach the player's own address, and get no answer from the other one's. Both sides can't pass that at the same time.
@@ -3782,8 +3982,8 @@ setInterval(()=>{
   vigil();RT.who.tick();ab.tick(S.mode!=='net'||!!conn?.open&&!S.gone);if(ab.paint($('ofind')))draw();
   if(S.mode==='cpu'&&!result()&&!human()&&(S.pool||clocked()))computer(); // also moves while you look at another screen
 },400);
-$('host').onclick=()=>engaged()||netGame({host:true,tc:MC.choice('friend'),code:code5()});
-const join=c=>engaged()||netGame({host:false,code:c.toUpperCase(),side:'b',flip:true,g:0});
+$('host').onclick=()=>engaged()||GU.first(()=>netGame({host:true,tc:MC.choice('friend'),code:code5()}),{link:true,button:$('host')});
+const join=c=>engaged()||GU.first(()=>netGame({host:false,code:c.toUpperCase(),side:'b',flip:true,g:0}),{link:true,button:$('jf')});
 $('jf').onsubmit=e=>{e.preventDefault();const c=$('jc').value.trim();if(/^[a-z0-9]{5}$/i.test(c))join(c);else $('jc').focus()};
 $('copy').onclick=async()=>{
   const u=location.href.split('#')[0]+'#join-'+S.code;
@@ -3799,7 +3999,7 @@ $('cpu').onclick=()=>{put(LS,'minichess-pick',pick);fresh({mode:'cpu',tc:MC.choi
 $('two').onclick=()=>{if(!($('twobox').hidden=!$('twobox').hidden))$('twobox').scrollIntoView({block:'nearest'})};$('twogo').onclick=()=>fresh({mode:'two',tc:MC.choice('two')});
 const omode=()=>{$('omode').innerHTML=MC.ICONS[MC.tc(MC.choice('online')).group]};omode();
 for(const k of['online','two','bot','friend'])MC.picker($('tc'+k),{kind:k,onPick:k==='online'?()=>{omode();whoami()}:k==='friend'?fnote:null});
-function fnote(){$('tcnote').textContent=MC.choice('friend')==='none'?'Games with no clock are unrated.':'Rated when you are both signed in.'}fnote();
+function fnote(){$('tcnote').textContent=MC.choice('friend')==='none'?'Games with no clock are unrated.':GU.is()?GU.LINE:'Rated when you are both signed in.'}fnote();
 $('again').onclick=()=>{
   if(S.mode==='net')return wantRematch();
   if(S.mode==='replay'&&underway())return backIn();

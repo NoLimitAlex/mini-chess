@@ -13,7 +13,8 @@ Chess on a board 5 squares wide and 6 tall: one of each piece and five pawns a s
 - Tap an opponent to see their card: ratings, badges and your games against each other
 - Game review: every move labelled from Brilliant to Blunder, with accuracy, the better move and an explanation
 - Hints, undo and move-by-move replay
-- Badges to earn and wear
+- 57 badges to earn, up to 3 shown next to your name
+- Profile photos, checked on the phone before they go up
 - Six boards and five piece sets
 
 ## Run it
@@ -41,6 +42,12 @@ Two people connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, 
 Players can sign in with Google (Firebase Authentication). Their rating and games are then saved in Firestore. A game between two people is rated when both are signed in. A Play online game against a computer player is rated when you are. Bullet, Blitz and Rapid each have their own rating, and a game only moves the one it belongs to. Games with no clock and games under Play bots are never rated. Leaving an online game for more than 30 seconds (90 in total per game) loses it, and before both players have moved it is only cancelled. Until then either player can also abort. Three Play online games stopped early within 15 minutes pause Play online for a while. The times are kept in the browser and, for signed-in players, in the account. The two browsers settle this between them, with no server as a judge. Without an account, games are unrated and saved in the browser.
 
 `firestore.rules` must be published in the Firebase console under Firestore > Rules. The rules keep each player to their own data and let a rating move only together with the rated game it comes from, by 20 points at most. Results are reported by the players' own browsers, so a determined cheater could still fake one.
+
+## Badges and photos
+
+Badges are worked out from the games, reviews and puzzles on the device. Every earned one is also saved in the account (got), so it is there on the next device. The up to three worn ones (bd) are kept there too, so friends and opponents see them. The rules check their form, not whether they were earned.
+
+A photo is cropped and shrunk on the phone. A small image model in `check/` looks at it there, and the photo isn't sent anywhere for that. Explicit photos are refused. If the check isn't sure, or someone reports the photo, only accepted friends see it and everyone else gets a heavy blur, until a moderator has looked at it under Settings, Rules, Photo checks. A changed page can skip the check, reporting is there for that. Moderators are the documents in `admins`, made by hand in the Firebase console: the document ID is the account ID shown under Photo checks. The check uses TensorFlow.js (Apache 2.0) and the NSFWJS model (MIT), see `check/LICENSES.txt`.
 
 ## Rules
 

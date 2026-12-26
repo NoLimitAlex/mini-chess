@@ -1796,6 +1796,8 @@ function makeRoad(root,o){
     setTimeout(()=>{if(!eng)return;eng.set({tiles:R.order.map(R.state)});eng.hop(c.at,to,()=>{push();pinsFor();passed(c.at,to);if(to>=N)tell('All solved. Your pawn is a queen now.',4200);else if(nw)tell(`Welcome to the ${NAMES[worldOf(to)].toLowerCase()}.`,3400)})},calmQ.matches?0:420)}
   const api={
     free(){spare=true;off()},
+    // Only into the browser's store. Whatever fails here is simply fetched when the road opens.
+    warm(){if(plain||broken||eng||starting)return;refresh();for(const f of['road3d.js','common.bin',`w${worldOf(R.at)+1}.bin`])fetch(new URL(o.base+f,document.baseURI),{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})},
     // came: where you stood before, when a puzzle was solved or passed on
     open(from){spare=false;refresh();on=true;root.hidden=false;document.documentElement.classList.add('rd-on');layout();button();shownW=-1;head(eng&&!plain?eng.world:worldOf(R.at));friends();came=from||null;o.freshen?.();
       if(plain){drawList();toRow(R.at);if(came){if(came.at<R.at)passed(came.at,R.at);came=null}}else if(eng){eng.start();if(came)arrive();else{push(true);pinsFor()}}else start3d()},
@@ -3236,6 +3238,8 @@ RD=makeRoad($('road'),{list:pz.list,levels:PUZZLE_LEVELS.map((name,l)=>({name,n:
   freshen(){const l=user&&!palsOff?pals.filter(p=>p.ok&&!people[p.uid]):[];if(l.length)Promise.all(l.map(p=>person(p.uid))).then(()=>drawPals(),()=>{})},
   card:(u,b)=>openCard('u'+u,b),solve:i=>show('puzzles-'+RD.numberOf(i)),store:{get:k=>get(LS,k),put:(k,v)=>put(LS,k,v)},base:'road/9a4752e3/'});
 let roadT=0;
+// The road's files are fetched quietly once someone stays on a screen without a game, so Puzzles opens at once.
+const warm=()=>{if(navigator.connection?.saveData)return;if(document.hidden||hunt||location.hash==='#play')setTimeout(warm,4e3);else RD.warm()};setTimeout(warm,4e3);
 function puzzles(on,n){
   clearTimeout(roadT);if(!on){RD.leave();if(location.hash==='#play')RD.free();else roadT=setTimeout(RD.free,6e4);return}
   const i=n?RD.snap()&&RD.rule.order[n-1]:-1,ok=n&&i!==undefined&&RD.rule.state(i)!=='lock';if(n&&!ok)history.replaceState(null,'','#puzzles');

@@ -9,7 +9,8 @@ Chess on a board 5 squares wide and 6 tall: one of each piece and five pawns a s
 - **Puzzles:** 60, from easy to brutal
 - **Play against a person:** create a game and send the link or code
 - **Pass and play:** two people, one screen
-- Profile with an Elo rating, progress graph and replayable game history
+- Profile with separate Bullet, Blitz and Rapid ratings, a progress graph for each and a replayable game history
+- Tap an opponent to see their card: ratings, badges and your games against each other
 - Game review: every move labelled from Brilliant to Blunder, with accuracy, the better move and an explanation
 - Hints, undo and move-by-move replay
 - Badges to earn and wear
@@ -33,13 +34,13 @@ The bots played 4,920 games against each other to get their ratings. Dougie is f
 
 ## How online play works
 
-Two people connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, MIT) and its free public server introduce them. Each side checks the moves it receives. After 7 to 11 seconds without anyone, a computer player takes the other side.
+Two people connect directly over WebRTC. [PeerJS](https://peerjs.com) (bundled, MIT) and its free public server introduce them. Each side checks the moves it receives. Each game has one of nine time controls, from 30 seconds to 5 minutes, and the search looks for the same one first and after 2 seconds for others in its group too. The devices keep the clocks between them, without a server. After 4 to 8 seconds without anyone, more often close to 4, a computer player takes the other side.
 
 ## Accounts and ratings
 
-Players can sign in with Google (Firebase Authentication). Their rating and games are then saved in Firestore. A game between two people is rated when both are signed in. A Play online game against a computer player is rated when you are. Games under Play bots are never rated. Leaving an online game for more than 30 seconds (90 in total per game) loses it, and before both players have moved it is only cancelled. The two browsers settle this between them, with no server as a judge. Without an account, games are unrated and saved in the browser.
+Players can sign in with Google (Firebase Authentication). Their rating and games are then saved in Firestore. A game between two people is rated when both are signed in. A Play online game against a computer player is rated when you are. Bullet, Blitz and Rapid each have their own rating, and a game only moves the one it belongs to. Games with no clock and games under Play bots are never rated. Leaving an online game for more than 30 seconds (90 in total per game) loses it, and before both players have moved it is only cancelled. Until then either player can also abort. Three Play online games stopped early within 15 minutes pause Play online for a while. The times are kept in the browser and, for signed-in players, in the account. The two browsers settle this between them, with no server as a judge. Without an account, games are unrated and saved in the browser.
 
-`firestore.rules` must be published in the Firebase console under Firestore > Rules. The rules keep each player to their own data and limit a rating change to 20 points per game. Results are reported by the players' own browsers, so a determined cheater could still fake one.
+`firestore.rules` must be published in the Firebase console under Firestore > Rules. The rules keep each player to their own data and let a rating move only together with the rated game it comes from, by 20 points at most. Results are reported by the players' own browsers, so a determined cheater could still fake one.
 
 ## Rules
 

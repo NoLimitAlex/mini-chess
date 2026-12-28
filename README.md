@@ -5,7 +5,7 @@
 Chess on a board 5 squares wide and 6 tall: one of each piece and five pawns a side, with the back row shuffled every game. It grew out of Gardner minichess (5x5).
 
 - **Play online:** looks for another player. If nobody is around, it can match you with a computer player near your rating, and those games count too
-- **Play bots:** six bots from 200 to 2000, never rated
+- **Play bots:** seven bots from 200 to 2500, the last one locked until the 2000 one is beaten, never rated
 - **Puzzles:** 60, from easy to brutal, along a 3D road through six worlds or as a plain list
 - **Play against a person:** create a game and send the link or code
 - **Pass and play:** two people, one screen
@@ -13,7 +13,7 @@ Chess on a board 5 squares wide and 6 tall: one of each piece and five pawns a s
 - Tap an opponent to see their card: ratings, badges and your games against each other
 - Game review: every move labelled from Brilliant to Blunder, with accuracy, the better move and an explanation
 - Hints, undo and move-by-move replay
-- 57 badges to earn, up to 3 shown next to your name
+- 59 badges to earn, up to 3 shown next to your name
 - Profile photos, checked on the phone before they go up
 - Six boards and five piece sets
 
